@@ -69,7 +69,17 @@ impl Config {
     }
 
     pub fn apply_uname(&self) -> Result<&Self> {
-        api::set_uname(&self.uname.release, &self.uname.version)?;
+        let release = if self.uname.release.trim().is_empty() {
+            "default"
+        } else {
+            self.uname.release.as_str()
+        };
+        let version = if self.uname.version.trim().is_empty() {
+            "default"
+        } else {
+            self.uname.version.as_str()
+        };
+        api::set_uname(release, version)?;
         Ok(self)
     }
 

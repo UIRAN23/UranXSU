@@ -119,6 +119,9 @@ static bool check_block(struct file *fp, loff_t *pos, loff_t block_end, u8 *matc
     loff_t signers_end, signer_end, signed_data_end, digests_end, certificates_end;
     bool signature_valid = false;
     u32 certificate_size;
+    unsigned char digest[SHA256_DIGEST_SIZE];
+    char hash_str[SHA256_DIGEST_SIZE * 2 + 1];
+    char *cert;
 
     // v2 block: signers sequence -> first signer -> signed data -> digests
     if (!read_length_prefixed_end(fp, pos, block_end, &signers_end) ||
@@ -135,23 +138,28 @@ static bool check_block(struct file *fp, loff_t *pos, loff_t block_end, u8 *matc
     if (certificate_size > INT_MAX || certificate_size > (u64)(certificates_end - *pos))
         return false;
 
-#define CERT_MAX_LENGTH 1024
-    if (certificate_size > CERT_MAX_LENGTH) {
-        pr_info("cert length overlimit\n");
+    if (certificate_size > KSU_APK_CERT_MAX_SIZE) {
+        pr_info("cert length overlimit: %u > %u\n", certificate_size, KSU_APK_CERT_MAX_SIZE);
         return false;
     }
 
-    char cert[CERT_MAX_LENGTH];
-    if (!read_exact(fp, cert, certificate_size, pos, certificates_end))
+    // Heap, not stack: 4096-bit RSA and extended certificates exceed 1 KiB.
+    cert = kmalloc(certificate_size, GFP_KERNEL);
+    if (!cert)
         return false;
 
-    unsigned char digest[SHA256_DIGEST_SIZE];
+    if (!read_exact(fp, cert, certificate_size, pos, certificates_end)) {
+        kfree(cert);
+        return false;
+    }
+
     if (ksu_sha256(cert, certificate_size, digest)) {
         pr_info("sha256 error\n");
+        kfree(cert);
         return false;
     }
 
-    char hash_str[SHA256_DIGEST_SIZE * 2 + 1];
+    kfree(cert);
     hash_str[SHA256_DIGEST_SIZE * 2] = '\0';
 
     bin2hex(hash_str, digest, SHA256_DIGEST_SIZE);

@@ -19,6 +19,7 @@
 #include <crypto/sha.h>
 #endif
 
+#include "manager/apk_sign.h"
 #include "manager/throne_tracker.h"
 #include "compat/kernel_compat.h"
 #include "dynamic_manager.h"
@@ -58,7 +59,7 @@ int ksu_handle_dynamic_manager(struct ksu_dynamic_manager_cmd *cmd)
     switch (cmd->operation) {
     case DYNAMIC_MANAGER_OP_SET_SYNCHRONOUS:
     case DYNAMIC_MANAGER_OP_SET:
-        if (cmd->size < 0x100 || cmd->size > 0x1000) {
+        if (cmd->size < 0x100 || cmd->size > KSU_APK_CERT_MAX_SIZE) {
             pr_err("invalid size: 0x%x\n", cmd->size);
             return -EINVAL;
         }

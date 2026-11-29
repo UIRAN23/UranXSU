@@ -100,12 +100,22 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
         pr_debug("Address 0x%lx maps to a PUD-level huge page\n", addr);
         return __pud_to_phys(*pud) + ((addr & ~PUD_MASK));
     }
+#elif defined(pud_sect)
+    if (pud_sect(*pud)) {
+        pr_debug("Address 0x%lx maps to a PUD-level huge page\n", addr);
+        return __pud_to_phys(*pud) + ((addr & ~PUD_MASK));
+    }
 #endif
 
     pmd = pmd_offset(pud, addr);
     pr_debug("pmd of 0x%lx p=0x%lx v=0x%lx", addr, (uintptr_t)pmd, (uintptr_t)pmd_val(*pmd));
 #if defined(pmd_leaf)
     if (pmd_leaf(*pmd)) {
+        pr_debug("Address 0x%lx maps to a PMD-level huge page\n", addr);
+        return __pmd_to_phys(*pmd) + ((addr & ~PMD_MASK));
+    }
+#elif defined(pmd_sect)
+    if (pmd_sect(*pmd)) {
         pr_debug("Address 0x%lx maps to a PMD-level huge page\n", addr);
         return __pmd_to_phys(*pmd) + ((addr & ~PMD_MASK));
     }
@@ -335,16 +345,33 @@ static int ksu_patch_text_cb(void *arg)
 
 int ksu_patch_text(void *dst, void *src, size_t len, int flags)
 {
-    int ret;
     struct patch_text_info info = {
         .dst = dst,
         .src = src,
         .len = len,
         .cpu_count = ATOMIC_INIT(0),
         .flags = flags,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 8, 0)
+        .vmap_base = NULL,
+        .writable_addr = NULL,
+#endif
     };
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 8, 0)
+    int ret;
+
+    ret = ksu_prepare_patch_vmap(&info);
+    if (ret)
+        return ret;
+
+    ret = stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);
+
+    vunmap(info.vmap_base);
+
+    return ret;
+#else
     return stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);
+#endif
 }
 
 /*

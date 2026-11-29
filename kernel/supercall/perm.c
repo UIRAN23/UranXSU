@@ -3,6 +3,7 @@
 #include "supercall/internal.h"
 #include "manager/manager_identity.h"
 #include "policy/allowlist.h"
+#include "selinux/avc_compat.h"
 
 #include "compat/kernel_compat.h"
 
@@ -14,6 +15,12 @@ bool only_manager(void)
 bool only_root(void)
 {
     return ksu_get_uid_t(current_uid()) == 0;
+}
+
+bool require_load_policy_perm(void)
+{
+    return ksu_avc_has_perm_compat(ksu_avc_current_sid(), SECINITSID_SECURITY, SECCLASS_SECURITY, SECURITY__LOAD_POLICY,
+                                   NULL) == 0;
 }
 
 bool manager_or_root(void)

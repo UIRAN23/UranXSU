@@ -20,7 +20,7 @@
 #include <ss/mls.h>
 #include <ss/conditional.h>
 
-#include "avc.h"
+#include "selinux/avc_compat.h"
 #include "linux/kallsyms.h"
 #include "objsec.h"
 #include "hook/patch_memory.h"
@@ -32,10 +32,11 @@
 
 static bool ksu_selinux_hide_keep_backup __read_mostly = false;
 
-static int ksu_security_context_to_sid(struct policydb *orig_policydb, struct sidtab *orig_sidtab,
-                                       struct policydb *policydb, struct sidtab *sidtab, const char *scontext,
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0) && !defined(KSU_COMPAT_HAS_SELINUX_POLICY_STRUCT)
+static int ksu_security_context_to_sid(struct policydb *policydb, struct sidtab *sidtab, const char *scontext,
                                        u32 scontext_len, u32 *sid, u32 def_sid, gfp_t gfp_flags, u32 *orig_sid_p,
                                        int *orig_rc_p);
+#endif
 static int ksu_security_sid_to_context(struct policydb *policydb, struct sidtab *sidtab, u32 sid, char **scontext,
                                        u32 *scontext_len);
 static __nocfi void ksu_security_compute_av_user(struct policydb *policydb, struct sidtab *sidtab, u32 ssid, u32 tsid,
@@ -141,13 +142,11 @@ static void security_compute_av_user_with_policy(struct selinux_policy *policy, 
 // android has backport in 4.14
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0) ||                                                                   \
     (LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0) && !defined(KSU_COMPAT_USE_SELINUX_STATE))
-#define ksu_avc_has_perm_compat(...) avc_has_perm(__VA_ARGS__)
 #define ksu_security_bounded_transition_compat(...) security_bounded_transition(__VA_ARGS__)
-#define ksu_security_validate_transition_compat(...) security_validate_transition(__VA_ARGS__)
+#define ksu_security_validate_transition_compat(...) security_validate_transition_fn(__VA_ARGS__)
 #else
-#define ksu_avc_has_perm_compat(...) avc_has_perm(&selinux_state, __VA_ARGS__)
 #define ksu_security_bounded_transition_compat(...) security_bounded_transition(&selinux_state, __VA_ARGS__)
-#define ksu_security_validate_transition_compat(...) security_validate_transition(&selinux_state, __VA_ARGS__)
+#define ksu_security_validate_transition_compat(...) security_validate_transition_fn(&selinux_state, __VA_ARGS__)
 #endif
 
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 18, 0)
@@ -164,6 +163,10 @@ static inline u32 current_sid(void)
     return tsec->sid;
 }
 #endif
+
+static typeof(&cap_capable) cap_capable_fn;
+static typeof(&audit_log_n_untrustedstring) audit_log_n_untrustedstring_fn;
+static typeof(&security_validate_transition) security_validate_transition_fn;
 
 typedef ssize_t (*write_op_fn)(struct file *, char *, size_t);
 
@@ -211,23 +214,9 @@ static ssize_t my_write_context(struct file *file, char *buf, size_t size)
     length = security_sid_to_context_with_policy(backup_sepolicy, sid, &canon, &len);
     if (length)
         goto out;
-#elif defined(KSU_COMPAT_USE_SELINUX_STATE)
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0) || defined(KSU_COMPAT_SIDTAB_AS_REFERENCE)
-    length = ksu_security_context_to_sid(&selinux_state.ss->policydb, selinux_state.ss->sidtab, backup_policydb,
-                                         backup_sidtab, buf, size, &sid, SECSID_NULL, GFP_KERNEL, NULL, NULL);
 #else
-    length = ksu_security_context_to_sid(&selinux_state.ss->policydb, &selinux_state.ss->sidtab, backup_policydb,
-                                         backup_sidtab, buf, size, &sid, SECSID_NULL, GFP_KERNEL, NULL, NULL);
-#endif
-    if (length)
-        goto out;
-
-    length = ksu_security_sid_to_context(backup_policydb, backup_sidtab, sid, &canon, &len);
-    if (length)
-        goto out;
-#else
-    length = ksu_security_context_to_sid(&policydb, sidtab_ptr, backup_policydb, backup_sidtab, buf, size, &sid,
-                                         SECSID_NULL, GFP_KERNEL, NULL, NULL);
+    length = ksu_security_context_to_sid(backup_policydb, backup_sidtab, buf, size, &sid, SECSID_NULL, GFP_KERNEL, NULL,
+                                         NULL);
     if (length)
         goto out;
 
@@ -298,36 +287,14 @@ static ssize_t my_write_access(struct file *file, char *buf, size_t size)
     }
 
     security_compute_av_user_with_policy(backup_sepolicy, ssid, tsid, tclass, &avd);
-#elif defined(KSU_COMPAT_USE_SELINUX_STATE)
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0) || defined(KSU_COMPAT_SIDTAB_AS_REFERENCE)
-    length = ksu_security_context_to_sid(&selinux_state.ss->policydb, selinux_state.ss->sidtab, backup_policydb,
-                                         backup_sidtab, scon, sconlen, &ssid, SECSID_NULL, GFP_KERNEL, NULL, NULL);
 #else
-    length = ksu_security_context_to_sid(&selinux_state.ss->policydb, &selinux_state.ss->sidtab, backup_policydb,
-                                         backup_sidtab, scon, sconlen, &ssid, SECSID_NULL, GFP_KERNEL, NULL, NULL);
-#endif
+    length = ksu_security_context_to_sid(backup_policydb, backup_sidtab, scon, sconlen, &ssid, SECSID_NULL, GFP_KERNEL,
+                                         NULL, NULL);
     if (length)
         goto out;
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0) || defined(KSU_COMPAT_SIDTAB_AS_REFERENCE)
-    length = ksu_security_context_to_sid(&selinux_state.ss->policydb, selinux_state.ss->sidtab, backup_policydb,
-                                         backup_sidtab, tcon, tconlen, &tsid, SECSID_NULL, GFP_KERNEL, NULL, NULL);
-#else
-    length = ksu_security_context_to_sid(&selinux_state.ss->policydb, &selinux_state.ss->sidtab, backup_policydb,
-                                         backup_sidtab, tcon, tconlen, &tsid, SECSID_NULL, GFP_KERNEL, NULL, NULL);
-#endif
-    if (length)
-        goto out;
-
-    ksu_security_compute_av_user(backup_policydb, backup_sidtab, ssid, tsid, tclass, &avd);
-#else
-    length = ksu_security_context_to_sid(&policydb, sidtab_ptr, backup_policydb, backup_sidtab, scon, sconlen, &ssid,
-                                         SECSID_NULL, GFP_KERNEL, NULL, NULL);
-    if (length)
-        goto out;
-
-    length = ksu_security_context_to_sid(&policydb, sidtab_ptr, backup_policydb, backup_sidtab, tcon, tconlen, &tsid,
-                                         SECSID_NULL, GFP_KERNEL, NULL, NULL);
+    length = ksu_security_context_to_sid(backup_policydb, backup_sidtab, tcon, tconlen, &tsid, SECSID_NULL, GFP_KERNEL,
+                                         NULL, NULL);
     if (length)
         goto out;
 
@@ -513,9 +480,9 @@ int __nocfi ksu_handle_selinux_inode_setxattr(struct dentry *dentry, const char 
 
     // Keep native force parsing for callers with CAP_MAC_ADMIN
 #ifdef CAP_OPT_NOAUDIT
-    if (!cap_capable(current_cred(), &init_user_ns, CAP_MAC_ADMIN, CAP_OPT_NOAUDIT))
+    if (!cap_capable_fn || !cap_capable_fn(current_cred(), &init_user_ns, CAP_MAC_ADMIN, CAP_OPT_NOAUDIT))
 #else
-    if (!cap_capable(current_cred(), &init_user_ns, CAP_MAC_ADMIN, SECURITY_CAP_NOAUDIT))
+    if (!cap_capable_fn || !cap_capable_fn(current_cred(), &init_user_ns, CAP_MAC_ADMIN, SECURITY_CAP_NOAUDIT))
 #endif
         goto call_orig;
 
@@ -560,13 +527,16 @@ int __nocfi ksu_handle_selinux_inode_setxattr(struct dentry *dentry, const char 
         struct audit_buffer *ab;
         size_t audit_size = value ? size : 0;
 
+        if (!audit_log_n_untrustedstring_fn)
+            goto call_orig;
+
         // Strip only final NUL so embedded NUL bytes remain in audit log
         if (audit_size && ((const char *)value)[audit_size - 1] == '\0')
             audit_size--;
         ab = audit_log_start(audit_context(), GFP_ATOMIC, AUDIT_SELINUX_ERR);
         if (ab) {
             audit_log_format(ab, "op=setxattr invalid_context=");
-            audit_log_n_untrustedstring(ab, value, audit_size);
+            audit_log_n_untrustedstring_fn(ab, value, audit_size);
             audit_log_end(ab);
         }
     }
@@ -576,6 +546,8 @@ int __nocfi ksu_handle_selinux_inode_setxattr(struct dentry *dentry, const char 
     rc = ksu_avc_has_perm_compat(sid, newsid, isec->sclass, FILE__RELABELTO, &ad);
     if (rc)
         return rc;
+    if (!security_validate_transition_fn)
+        goto call_orig;
     rc = ksu_security_validate_transition_compat(isec->sid, newsid, sid, isec->sclass);
     if (rc)
         return rc;
@@ -608,6 +580,12 @@ static int selinux_hide_init_setxattr()
         return ret;
 
 #ifdef CONFIG_KALLSYMS_ALL
+    cap_capable_fn = (void *)find_kernel_symbol_exact("cap_capable");
+    audit_log_n_untrustedstring_fn = (void *)find_kernel_symbol_exact("audit_log_n_untrustedstring");
+    security_validate_transition_fn = (void *)find_kernel_symbol_exact("security_validate_transition");
+    if (!cap_capable_fn || !audit_log_n_untrustedstring_fn || !security_validate_transition_fn)
+        pr_warn("selinux_hide: some setxattr helpers unavailable\n");
+
     inode_doinit_with_dentry_fn = ksu_resolve_symbol_for_functable_hook("inode_doinit_with_dentry");
     if (!inode_doinit_with_dentry_fn)
         return -ENOENT;
@@ -615,6 +593,9 @@ static int selinux_hide_init_setxattr()
 #else
     extern int inode_doinit_with_dentry(struct inode * inode, struct dentry * opt_dentry);
 
+    cap_capable_fn = &cap_capable;
+    audit_log_n_untrustedstring_fn = &audit_log_n_untrustedstring;
+    security_validate_transition_fn = &security_validate_transition;
     inode_doinit_with_dentry_fn = &inode_doinit_with_dentry;
 #endif
     return 0;
@@ -956,6 +937,7 @@ static int string_to_context_struct(struct policydb *pol, struct policydb *orig_
     bool orig_valid = true;
     bool live_valid = true;
     int rc = -EINVAL, orig_rc = -EINVAL;
+    int is_original;
 
     context_init(ctx);
     context_init(orig_ctx);
@@ -980,7 +962,10 @@ static int string_to_context_struct(struct policydb *pol, struct policydb *orig_
         goto out;
     ctx->user = usrdatum->value;
 
-    if (ksu_user_is_original(orig_pol, policy_generation, usrdatum->value))
+    is_original = ksu_user_is_original(orig_pol, policy_generation, usrdatum->value);
+    if (is_original < 0)
+        usrdatum = symtab_search(&orig_pol->p_users, scontextp);
+    if (is_original && usrdatum)
         orig_ctx->user = usrdatum->value;
     else
         orig_valid = false;
@@ -1001,7 +986,10 @@ static int string_to_context_struct(struct policydb *pol, struct policydb *orig_
         goto out;
     ctx->role = role->value;
 
-    if (ksu_role_is_original(orig_pol, policy_generation, role->value))
+    is_original = ksu_role_is_original(orig_pol, policy_generation, role->value);
+    if (is_original < 0)
+        role = symtab_search(&orig_pol->p_roles, scontextp);
+    if (is_original && role)
         orig_ctx->role = role->value;
     else
         orig_valid = false;
@@ -1018,8 +1006,10 @@ static int string_to_context_struct(struct policydb *pol, struct policydb *orig_
         live_valid = false;
     } else {
         ctx->type = typdatum->value;
-        // Type values stay stable when KSU copies the live policy
-        if (ksu_type_is_original(orig_pol, policy_generation, typdatum->value))
+        is_original = ksu_type_is_original(orig_pol, policy_generation, typdatum->value);
+        if (is_original < 0)
+            typdatum = symtab_search(&orig_pol->p_types, scontextp);
+        if (is_original && typdatum && !typdatum->attribute)
             orig_ctx->type = typdatum->value;
         else
             orig_valid = false;
@@ -1112,22 +1102,40 @@ static inline void ksu_unlock_sepolicy_legacy(void)
 #endif
 }
 
-// remove static in susfs
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0) && !defined(KSU_COMPAT_HAS_SELINUX_POLICY_STRUCT)
+/* The caller holds the legacy policy read lock. */
+static void ksu_get_live_policy_legacy(struct policydb **pdb, struct sidtab **sidtab)
+{
+#if defined(KSU_COMPAT_USE_SELINUX_STATE)
+    *pdb = &selinux_state.ss->policydb;
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0) || defined(KSU_COMPAT_SIDTAB_AS_REFERENCE)
+    *sidtab = selinux_state.ss->sidtab;
+#else
+    *sidtab = &selinux_state.ss->sidtab;
+#endif
+#else
+    *pdb = &policydb;
+    *sidtab = sidtab_ptr;
+#endif
+}
+#endif
+
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) || defined(KSU_COMPAT_HAS_SELINUX_POLICY_STRUCT)
 static int security_context_to_sid_with_policy(struct selinux_policy *policy, const char *scontext, u32 scontext_len,
                                                u32 *sid, u32 def_sid, gfp_t gfp_flags, u32 *orig_sid_p, int *orig_rc_p)
 #else
-static int ksu_security_context_to_sid(struct policydb *orig_policydb, struct sidtab *orig_sidtab,
-                                       struct policydb *policydb, struct sidtab *sidtab, const char *scontext,
+static int ksu_security_context_to_sid(struct policydb *policydb, struct sidtab *sidtab, const char *scontext,
                                        u32 scontext_len, u32 *sid, u32 def_sid, gfp_t gfp_flags, u32 *orig_sid_p,
                                        int *orig_rc_p)
 #endif
 {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) || defined(KSU_COMPAT_HAS_SELINUX_POLICY_STRUCT)
     struct selinux_policy *orig_policy;
-    struct policydb *policydb, *orig_policydb;
-    struct sidtab *sidtab, *orig_sidtab;
+    struct policydb *policydb;
+    struct sidtab *sidtab;
 #endif
+    struct policydb *orig_policydb;
+    struct sidtab *orig_sidtab;
     char *scontext2;
     struct context context, orig_context;
     int rc = 0, orig_rc = -EINVAL;
@@ -1160,6 +1168,7 @@ retry:
     policy_generation = orig_policy->latest_granting;
 #else
     ksu_lock_sepolicy_legacy();
+    ksu_get_live_policy_legacy(&orig_policydb, &orig_sidtab);
     policy_generation = ksu_get_legacy_policy_generation();
 #endif
 
@@ -1232,7 +1241,7 @@ static int backup_string_to_context_struct(struct policydb *pol, struct policydb
     struct type_datum *typdatum;
     struct user_datum *usrdatum;
     char *scontextp, *p, oldc;
-    int rc = 0;
+    int rc, is_original;
 
     context_init(ctx);
 
@@ -1255,8 +1264,11 @@ static int backup_string_to_context_struct(struct policydb *pol, struct policydb
     if (!usrdatum)
         goto out;
 
-    if (!ksu_user_is_original(live_pol, policy_generation, usrdatum->value))
+    is_original = ksu_user_is_original(live_pol, policy_generation, usrdatum->value);
+    if (is_original <= 0) {
+        rc = is_original ?: -EINVAL;
         goto out;
+    }
     ctx->user = usrdatum->value;
 
     /* Extract role. */
@@ -1272,8 +1284,11 @@ static int backup_string_to_context_struct(struct policydb *pol, struct policydb
     role = symtab_search(&pol->p_roles, scontextp);
     if (!role)
         goto out;
-    if (!ksu_role_is_original(live_pol, policy_generation, role->value))
+    is_original = ksu_role_is_original(live_pol, policy_generation, role->value);
+    if (is_original <= 0) {
+        rc = is_original ?: -EINVAL;
         goto out;
+    }
     ctx->role = role->value;
 
     /* Extract type. */
@@ -1288,8 +1303,11 @@ static int backup_string_to_context_struct(struct policydb *pol, struct policydb
     if (!typdatum || typdatum->attribute)
         goto out;
 
-    if (!ksu_type_is_original(live_pol, policy_generation, typdatum->value))
+    is_original = ksu_type_is_original(live_pol, policy_generation, typdatum->value);
+    if (is_original <= 0) {
+        rc = is_original ?: -EINVAL;
         goto out;
+    }
 
     ctx->type = typdatum->value;
 
@@ -1315,7 +1333,7 @@ out:
     return rc;
 }
 
-// Parse once using the original symbol snapshot prepared before policy publication.
+// Reuse symbol values when the snapshot matches the live policy, otherwise parse both policies.
 static int security_context_to_sid_live(const char *scontext, u32 scontext_len, u32 *sid)
 {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) || defined(KSU_COMPAT_HAS_SELINUX_POLICY_STRUCT)
@@ -1326,7 +1344,7 @@ static int security_context_to_sid_live(const char *scontext, u32 scontext_len, 
     struct context context;
     char *scontext2;
     u32 backup_sid, policy_generation;
-    int rc;
+    int rc, orig_rc;
 
     /* An empty security context is never valid. */
     if (!scontext_len)
@@ -1351,17 +1369,7 @@ retry:
     ksu_lock_sepolicy_legacy();
     backup_pol = backup_policydb;
     backup_sidtabp = backup_sidtab;
-#if defined(KSU_COMPAT_USE_SELINUX_STATE)
-    live_pol = &selinux_state.ss->policydb;
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0) || defined(KSU_COMPAT_SIDTAB_AS_REFERENCE)
-    live_sidtab = selinux_state.ss->sidtab;
-#else
-    live_sidtab = &selinux_state.ss->sidtab;
-#endif
-#else
-    live_pol = &policydb;
-    live_sidtab = sidtab_ptr;
-#endif
+    ksu_get_live_policy_legacy(&live_pol, &live_sidtab);
     policy_generation = ksu_get_legacy_policy_generation();
 #endif
     rc = backup_string_to_context_struct(backup_pol, live_pol, backup_sidtabp, scontext2, scontext_len, &context,
@@ -1400,7 +1408,17 @@ out_unlock:
     ksu_unlock_sepolicy_legacy();
 #endif
     kfree(scontext2);
-    return rc;
+    if (rc != -EAGAIN)
+        return rc;
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) || defined(KSU_COMPAT_HAS_SELINUX_POLICY_STRUCT)
+    rc = security_context_to_sid_with_policy(backup_sepolicy, scontext, scontext_len, &backup_sid, SECSID_NULL,
+                                             GFP_KERNEL, sid, &orig_rc);
+#else
+    rc = ksu_security_context_to_sid(backup_pol, backup_sidtabp, scontext, scontext_len, &backup_sid, SECSID_NULL,
+                                     GFP_KERNEL, sid, &orig_rc);
+#endif
+    return rc ?: orig_rc;
 }
 
 /*

@@ -921,7 +921,7 @@
     <string name="home_ksud_mismatch_warning">ملف /data/adb/ksud المثبت يختلف عن إصدار المدير. انقر للمزامنة.</string>
     <string name="home_ksud_missing_warning">ملف /data/adb/ksud مفقود أو تالف. انقر للتثبيت والإصلاح.</string>
     <string name="home_ksud_daemon">خدمة ksud الخلفية</string>
-    <string name="home_ksud_dialog_body">الحالة: %1$s\\nالمدمج: %2$s\\nالمثبت: %3$s</string>
+    <string name="home_ksud_dialog_body">الحالة: %1$s\nالمدمج: %2$s\nالمثبت: %3$s</string>
     <string name="ksud_status_up_to_date">محدث</string>
     <string name="ksud_status_needs_sync">المزامنة مطلوبة</string>
     <string name="ksud_status_missing">مفقود</string>
@@ -940,7 +940,7 @@
     <string name="custom_texts_filter_all">الكل (%1$d)</string>
     <string name="custom_texts_filter_modified">المعدلة (%1$d)</string>
     <string name="custom_texts_reset_group">إعادة تعيين القسم</string>
-    <string name="custom_texts_reset_group_confirm">إعادة تعيين كافة النصوص المخصصة في القسم \\\"%1$s\\\"؟</string>
+    <string name="custom_texts_reset_group_confirm">إعادة تعيين كافة النصوص المخصصة في القسم \"%1$s\"؟</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">لم يتم العثور على تسميات مطابقة</string>
     <string name="system_health_title">صحة النظام والنسخ الاحتياطي</string>
@@ -999,8 +999,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">حالة المزامنة: %1$s\\nمدمج في APK: %2$s (%3$s)\\nالمثبت على القرص: %4$s\\nالمحمل عند الإقلاع: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">الوضع: %1$s\\nتشفير LKM للنواة: %2$s\\nتشفير LKM المدمج: %3$s\\nإصدار UAPI: النواة %4$s / المدير %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">حالة المزامنة: %1$s\nمدمج في APK: %2$s (%3$s)\nالمثبت على القرص: %4$s\nالمحمل عند الإقلاع: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">الوضع: %1$s\nتشفير LKM للنواة: %2$s\nتشفير LKM المدمج: %3$s\nإصدار UAPI: النواة %4$s / المدير %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">وحدة النواة القابلة التحميل (LKM)</string>
     <string name="health_lkm_mode_late">وحدة LKM متأخرة التحميل</string>
     <string name="health_lkm_mode_gki">النواة المدمجة (GKI)</string>

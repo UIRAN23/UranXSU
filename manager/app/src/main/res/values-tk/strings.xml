@@ -438,8 +438,8 @@
     <string name="module_shortcut_created">Gysga ýol iş stolunda döredildi.</string>
     <string name="module_shortcut_updated">Gysga ýol täzelendi.</string>
     <string name="module_shortcut_delete">Gysga ýoly öçür</string>
-    <string name="module_shortcut_permission_tip_xiaomi">Xiaomi sazlamalarynda bu programma üçin \\\"Iş stolunyň gysga ýollaryny döretmek\\\" rugsadyny beriň.</string>
-    <string name="module_shortcut_permission_tip_oppo">OPPO sazlamalarynda bu programma üçin \\\"Iş stolu gysga ýoly\\\" rugsadyny beriň.</string>
+    <string name="module_shortcut_permission_tip_xiaomi">Xiaomi sazlamalarynda bu programma üçin \"Iş stolunyň gysga ýollaryny döretmek\" rugsadyny beriň.</string>
+    <string name="module_shortcut_permission_tip_oppo">OPPO sazlamalarynda bu programma üçin \"Iş stolu gysga ýoly\" rugsadyny beriň.</string>
     <string name="module_shortcut_permission_tip_default">Gysga ýol döretmek başa barmasa, ulgam sazlamalarynda bu programma üçin iş stolu gysga ýol rugsadyny ýakyň.</string>
     <string name="download_channel_name">Modul göçürip alyşlary</string>
     <string name="download_progress_title">%s göçürilip alynýar</string>
@@ -470,7 +470,7 @@
     <string name="susfs_standard_logging">Hasaba alyş</string>
     <string name="susfs_standard_logging_desc">SUSFS ýadrosynyň žurnalyny işledýär. SUSFS bilen baglanyşykly näsazlyklary habar bermezden ozal ony işlediň.</string>
     <string name="susfs_standard_avc_log_spoofing">AVC log galpçylagy</string>
-    <string name="susfs_standard_avc_log_spoofing_desc">Avc logda \\'su\\' tcontext galpçylamak. Programmalara köne Android açyklygy arkaly su ýüze çykarmagyny gadagan ediň.</string>
+    <string name="susfs_standard_avc_log_spoofing_desc">Avc logda \'su\' tcontext galpçylamak. Programmalara köne Android açyklygy arkaly su ýüze çykarmagyny gadagan ediň.</string>
     <string name="susfs_standard_hide_sus_mnts">SU däl prosessler üçin SUS dakylmalary gizle</string>
     <string name="susfs_standard_hide_sus_mnts_desc">SU däl prosessler üçin sus dakylmalary gizleýär. Bu dolandyryjy aýyrmak sazlamalaryndan aýlanyp geçer. Bellenen häp-hereket diňe aýyrmak sanawyndaky programmalar üçin gizlemekdir.</string>
     <string name="susfs_standard_uname">Uname</string>
@@ -486,7 +486,7 @@
     <string name="susfs_standard_not_set">Bellenmedik</string>
     <string name="susfs_entry_manual_add">Ýazgy goş</string>
     <string name="susfs_entry_no_entries">Ýazgy ýok</string>
-    <string name="susfs_entry_no_entries_hint">Goşmak üçin \\\"Ýazgy goş\\\" düwmesine basyň</string>
+    <string name="susfs_entry_no_entries_hint">Goşmak üçin \"Ýazgy goş\" düwmesine basyň</string>
     <string name="susfs_entry_detail">Ýazgy jikme-jikligi</string>
     <string name="susfs_entry_cancel">Ýatyr</string>
     <string name="susfs_entry_path_label">Ýol</string>
@@ -506,8 +506,8 @@
     <string name="susfs_redirect_redirected_path">Maksat ýoly</string>
     <string name="susfs_redirect_uid_scheme">UID shemasy</string>
     <string name="susfs_redirect_description">Saýlanan UID shemasyna laýyk gelýän prosesler üçin maksat ýoluny açmagy ulanyjy tarapyndan kesgitlenen ýola gönükdiriň.</string>
-    <string name="susfs_redirect_uid_schemes_description">UID shemalary:\\n0: Goşmaça däl prosesler (UID &lt; 10000)\\n1: SU domeniň daşyndaky UID 0 root prosesleri\\n2: Ähli SU däl prosesler (ünsli ulanyň)\\n3: UID ≥ 10000 bolan dakylmadyk goşmaça prosesleri (ünsli ulanyň)\\n4: Esasy başlatylan köp prosesleri öz içine alýan dakylmadyk ähli prosesler (ünsli ulanyň)</string>
-    <string name="susfs_redirect_important_notes">Möhüm bellikler:\\n• Ýazgy goşmazdan ozal hem maksat hem-de gönükdirilen ýollar bar bolmaly.\\n• Iki ýol üçin hem SELinux rugsatlaryny sazlamaly.\\n• Gönükdirme diňe saýlanan UID shemasyna laýyk gelýän proseslere täsir edýär.</string>
+    <string name="susfs_redirect_uid_schemes_description">UID shemalary:\n0: Goşmaça däl prosesler (UID &lt; 10000)\n1: SU domeniň daşyndaky UID 0 root prosesleri\n2: Ähli SU däl prosesler (ünsli ulanyň)\n3: UID ≥ 10000 bolan dakylmadyk goşmaça prosesleri (ünsli ulanyň)\n4: Esasy başlatylan köp prosesleri öz içine alýan dakylmadyk ähli prosesler (ünsli ulanyň)</string>
+    <string name="susfs_redirect_important_notes">Möhüm bellikler:\n• Ýazgy goşmazdan ozal hem maksat hem-de gönükdirilen ýollar bar bolmaly.\n• Iki ýol üçin hem SELinux rugsatlaryny sazlamaly.\n• Gönükdirme diňe saýlanan UID shemasyna laýyk gelýän proseslere täsir edýär.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">Goşmaça däl</string>
     <string name="susfs_uid_scheme_root_except_su">SU-dan başga Root</string>
@@ -536,9 +536,9 @@
     <string name="dynamic_manager_manual_config_summary">Ýörite gol ululygyny we heşini belläň</string>
     <string name="dynamic_manager_clear_config">Dinamiki dolandyryjyny arassala</string>
     <string name="dynamic_manager_clear_config_summary">Dinamiki dolandyryjy sazlamasyny öçür</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\n%2$s tarapyndan dolandyrylýar</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\n%2$s tarapyndan dolandyrylýar</string>
     <string name="dynamic_manager_grant_confirm_title">Rugsat bermegi tassyklaň?</string>
-    <string name="dynamic_manager_grant_confirm_message">Saýlanan programma dinamiki dolandyryjy bolar. Eger dinamiki dolandyryjy eýýäm bellenen bolsa, ol derrew ýatyrylar.\\n\\nBu enjam üçin iň ýokary rugsat derejesini berýär. Munuň nämäni aňladýandygyny bilmeýän bolsaňyz, ýatyryň.</string>
+    <string name="dynamic_manager_grant_confirm_message">Saýlanan programma dinamiki dolandyryjy bolar. Eger dinamiki dolandyryjy eýýäm bellenen bolsa, ol derrew ýatyrylar.\n\nBu enjam üçin iň ýokary rugsat derejesini berýär. Munuň nämäni aňladýandygyny bilmeýän bolsaňyz, ýatyryň.</string>
     <string name="dynamic_manager_clear_confirm_title">Dinamiki dolandyryjyny arassala</string>
     <string name="dynamic_manager_clear_confirm_message">Dinamiki dolandyryjy sazlamasyny arassalamak isleýändigine ynamyňyz barmy?</string>
     <string name="manage_managers">Dolandyryjylary dolandyr</string>
@@ -551,7 +551,7 @@
     <string name="beta_update_check_failed">Beta täzeleniş barlagy başa barmady. Täzeden ýüklemek üçin aşak çekip görüň.</string>
     <string name="manager_update_stable">Durnukly täzeleniş</string>
     <string name="manager_update_beta">Beta täzelenişi</string>
-    <string name="manager_update_details">Wersiýa: %1$s (%2$d)\\nArhitektura: %3$s</string>
+    <string name="manager_update_details">Wersiýa: %1$s (%2$d)\nArhitektura: %3$s</string>
     <string name="settings_check_beta_update">Beta täzelenişlerini barla</string>
     <string name="settings_check_beta_update_summary">Esasy şahadan beta gurluşlaryny awtomatiki barla</string>
     <string name="enable_floating_bottom_bar">Üzýän aşaky panel</string>
@@ -905,7 +905,7 @@
     <string name="home_ksud_mismatch_warning">Gurnalan /data/adb/ksud dolandyryjy ýygyndysyndan tapawutlanýar. Sinhronizirlemek üçin basyň.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud ýok ýa-da zeper ýeten. Gurnamak we abatlamak üçin basyň.</string>
     <string name="home_ksud_daemon">ksud Daemon</string>
-    <string name="home_ksud_dialog_body">Ýagdaýy: %1$s\\nGoş edilen: %2$s\\nGurnalan: %3$s</string>
+    <string name="home_ksud_dialog_body">Ýagdaýy: %1$s\nGoş edilen: %2$s\nGurnalan: %3$s</string>
     <string name="ksud_status_up_to_date">Täzelenen</string>
     <string name="ksud_status_needs_sync">Sinhronizasiýa zerur</string>
     <string name="ksud_status_missing">Ýok</string>
@@ -924,7 +924,7 @@
     <string name="custom_texts_filter_all">Ählisi (%1$d)</string>
     <string name="custom_texts_filter_modified">Üýtgedilen (%1$d)</string>
     <string name="custom_texts_reset_group">Bölümi deslapky ýagdaýa getirmek</string>
-    <string name="custom_texts_reset_group_confirm">\\\"%1$s\\\" bölümindäki ähli hususy tekstleri deslapky ýagdaýa getirmelimi?</string>
+    <string name="custom_texts_reset_group_confirm">\"%1$s\" bölümindäki ähli hususy tekstleri deslapky ýagdaýa getirmelimi?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Hiç hili laýyk gelýän belligi tapylmady</string>
     <string name="system_health_title">Sistema saglygy we ätiýaçlyk göçürme</string>
@@ -983,8 +983,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Sinhronizasiýa ýagdaýy: %1$s\\nAPK-da bar: %2$s (%3$s)\\nDiskde gurnalan: %4$s\\nAçylanda ýüklenen: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Režim: %1$s\\nÝadra LKM heşi: %2$s\\nJemi LKM heşi: %3$s\\nUAPI wersiýasy: Ýadra %4$s / Manager %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Sinhronizasiýa ýagdaýy: %1$s\nAPK-da bar: %2$s (%3$s)\nDiskde gurnalan: %4$s\nAçylanda ýüklenen: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Režim: %1$s\nÝadra LKM heşi: %2$s\nJemi LKM heşi: %3$s\nUAPI wersiýasy: Ýadra %4$s / Manager %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Ýüklenýän ýadra moduli (LKM)</string>
     <string name="health_lkm_mode_late">Giç ýüklenýän LKM</string>
     <string name="health_lkm_mode_gki">İçerki ýadra (GKI)</string>

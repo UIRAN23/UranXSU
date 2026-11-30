@@ -474,7 +474,7 @@
     <string name="susfs_standard_logging">লগিং</string>
     <string name="susfs_standard_logging_desc">SUSFS কার্নেল লগ সক্ষম করে। SUSFS সম্পর্কিত বাগ রিপোর্ট করার আগে এটি সক্ষম করুন।</string>
     <string name="susfs_standard_avc_log_spoofing">AVC লগ স্পুফিং</string>
-    <string name="susfs_standard_avc_log_spoofing_desc">avc লগে \\'su\\' tcontext স্পুফ করুন। পুরানো অ্যান্ড্রয়েড এক্সপ্লয়েট দ্বারা অ্যাপগুলিকে su সনাক্ত করা থেকে বিরত রাখুন।</string>
+    <string name="susfs_standard_avc_log_spoofing_desc">avc লগে \'su\' tcontext স্পুফ করুন। পুরানো অ্যান্ড্রয়েড এক্সপ্লয়েট দ্বারা অ্যাপগুলিকে su সনাক্ত করা থেকে বিরত রাখুন।</string>
     <string name="susfs_standard_hide_sus_mnts">নন-SU প্রক্রিয়ার জন্য SUS মাউন্ট লুকান</string>
     <string name="susfs_standard_hide_sus_mnts_desc">নন-su প্রক্রিয়াগুলির জন্য sus মাউন্ট লুকিয়ে রাখে। এটি ম্যানেজার umount সেটিংস বাইপাস করবে। ডিফল্ট আচরণ হলো শুধুমাত্র umount তালिकाओंের অ্যাপগুলির জন্য লুকানো।</string>
     <string name="susfs_standard_uname">ইউনেম (Uname)</string>
@@ -490,7 +490,7 @@
     <string name="susfs_standard_not_set">সেট করা নেই</string>
     <string name="susfs_entry_manual_add">এন্ট্রি যোগ করুন</string>
     <string name="susfs_entry_no_entries">কোনো এন্ট্রি নেই</string>
-    <string name="susfs_entry_no_entries_hint">একটি যোগ করতে \\\"এন্ট্রি যোগ করুন\\\" এ ক্লিক করুন</string>
+    <string name="susfs_entry_no_entries_hint">একটি যোগ করতে \"এন্ট্রি যোগ করুন\" এ ক্লিক করুন</string>
     <string name="susfs_entry_detail">এন্ট্রির বিবরণ</string>
     <string name="susfs_entry_cancel">বাতিল করুন</string>
     <string name="susfs_entry_select_subtype">এন্ট্রির সাবটাইপ নির্বাচন করুন</string>
@@ -513,8 +513,8 @@
     <string name="susfs_redirect_redirected_path">টার্গেট পাথ</string>
     <string name="susfs_redirect_uid_scheme">UID স্কিম</string>
     <string name="susfs_redirect_description">নির্বাচিত UID স্কিমের সাথে মিলে যাওয়া প্রক্রিয়াগুলির জন্য টার্গেট পাথ খোলার কাজটি ব্যবহারকারী-সংজ্ঞায়িত পাথে রিডাইরেক্ট করুন।</string>
-    <string name="susfs_redirect_uid_schemes_description">UID স্কিমসমূহ:\\n0: নন-অ্যাপ প্রক্রিয়া (UID &lt; 10000)\\n1: SU ডোমেনের বাইরের UID 0 রুট প্রক্রিয়া\\n2: সমস্ত নন-SU প্রক্রিয়া (সাবধানে ব্যবহার করুন)\\n3: UID ≥ 10000 সহ আনমাউন্ট করা অ্যাপ প্রক্রিয়া (সাবধানে ব্যবহার করুন)\\n4: বেশিরভাগ init-স্পawn করা প্রক্রিয়া সহ সমস্ত আনমাউন্ট করা প্রক্রিয়া (সাবধানে ব্যবহার করুন)</string>
-    <string name="susfs_redirect_important_notes">গুরুত্বপূর্ণ নোট:\\n• একটি এন্ট্রি যোগ করার আগে টার্গেট এবং রিডাইরেক্ট করা উভয় পাথই বিদ্যমান থাকতে হবে।\\n• আপনাকে উভয় প্যাথের জন্যই SELinux অনুমতি কনফিগার করতে হবে।\\n• রিডাইরেক্ট শুধুমাত্র নির্বাচিত UID স্কিমের সাথে মিলে যাওয়া প্রক্রিয়াগুলিকে প্রভাবিত করে।</string>
+    <string name="susfs_redirect_uid_schemes_description">UID স্কিমসমূহ:\n0: নন-অ্যাপ প্রক্রিয়া (UID &lt; 10000)\n1: SU ডোমেনের বাইরের UID 0 রুট প্রক্রিয়া\n2: সমস্ত নন-SU প্রক্রিয়া (সাবধানে ব্যবহার করুন)\n3: UID ≥ 10000 সহ আনমাউন্ট করা অ্যাপ প্রক্রিয়া (সাবধানে ব্যবহার করুন)\n4: বেশিরভাগ init-স্পawn করা প্রক্রিয়া সহ সমস্ত আনমাউন্ট করা প্রক্রিয়া (সাবধানে ব্যবহার করুন)</string>
+    <string name="susfs_redirect_important_notes">গুরুত্বপূর্ণ নোট:\n• একটি এন্ট্রি যোগ করার আগে টার্গেট এবং রিডাইরেক্ট করা উভয় পাথই বিদ্যমান থাকতে হবে।\n• আপনাকে উভয় প্যাথের জন্যই SELinux অনুমতি কনফিগার করতে হবে।\n• রিডাইরেক্ট শুধুমাত্র নির্বাচিত UID স্কিমের সাথে মিলে যাওয়া প্রক্রিয়াগুলিকে প্রভাবিত করে।</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">নন অ্যাপ</string>
     <string name="susfs_uid_scheme_root_except_su">SU বাদে রুট</string>
@@ -543,9 +543,9 @@
     <string name="dynamic_manager_manual_config_summary">একটি কাস্টম সিগনেচার সাইজ এবং হ্যাস সেট করুন</string>
     <string name="dynamic_manager_clear_config">ডাইনামিক ম্যানেজার পরিষ্কার করুন</string>
     <string name="dynamic_manager_clear_config_summary">ডাইনামিক ম্যানেজার কনফিগারেশন নিষ্ক্রিয় করুন</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\n%2$s দ্বারা পরিচালিত</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\n%2$s দ্বারা পরিচালিত</string>
     <string name="dynamic_manager_grant_confirm_title">অনুমোদন নিশ্চিত করবেন?</string>
-    <string name="dynamic_manager_grant_confirm_message">নির্বাচিত অ্যাপটি ডাইনামিক ম্যানেজার হয়ে উঠবে। যদি ইতিমধ্যে একটি ডাইনামিক ম্যানেজার কনফিগার করা থাকে, তবে এটি অবিলম্বে বাতিল হয়ে যাবে।\\n\\nএটি এই ডিভাইসের জন্য সর্বোচ্চ অনুমতি স্তর প্রদান করে। এর অর্থ কী তা যদি আপনি না জানেন, তবে বাতিল করুন।</string>
+    <string name="dynamic_manager_grant_confirm_message">নির্বাচিত অ্যাপটি ডাইনামিক ম্যানেজার হয়ে উঠবে। যদি ইতিমধ্যে একটি ডাইনামিক ম্যানেজার কনফিগার করা থাকে, তবে এটি অবিলম্বে বাতিল হয়ে যাবে।\n\nএটি এই ডিভাইসের জন্য সর্বোচ্চ অনুমতি স্তর প্রদান করে। এর অর্থ কী তা যদি আপনি না জানেন, তবে বাতিল করুন।</string>
     <string name="dynamic_manager_clear_confirm_title">ডাইনামিক ম্যানেজার পরিষ্কার করুন</string>
     <string name="dynamic_manager_clear_confirm_message">আপনি কি নিশ্চিত যে আপনি ডাইনামিক ম্যানেজার কনফিগারেশন পরিষ্কার করতে চান?</string>
     <string name="manage_managers">ম্যানেজার পরিচালনা করুন</string>
@@ -557,7 +557,7 @@
     <string name="beta_update_check_failed">বেটা আপডেট চেক ব্যর্থ হয়েছে। রিফ্রেশ করতে নিচে টানুন এবং আবার চেষ্টা করুন।</string>
     <string name="manager_update_stable">স্ট্যাবল আপডেট</string>
     <string name="manager_update_beta">বেটা আপডেট</string>
-    <string name="manager_update_details">সংস্করণ: %1$s (%2$d)\\nআর্কিটেকচার: %3$s</string>
+    <string name="manager_update_details">সংস্করণ: %1$s (%2$d)\nআর্কিটেকচার: %3$s</string>
     <string name="settings_check_beta_update">বেটা আপডেট চেক করুন</string>
     <string name="settings_check_beta_update_summary">মেইন ব্রাঞ্চ থেকে অটো-চেক বেটা বিল্ড</string>
     <string name="enable_floating_bottom_bar">ফ্লোটিং বটম বার</string>
@@ -637,7 +637,7 @@
     <string name="script_error_invalid_id">module.prop-এ আইডি অনুপস্থিত বা অবৈধ।</string>
     <string name="script_error_missing_prop">module.prop অনুপস্থিত।</string>
     <string name="script_error_missing_action">action.sh অনুপস্থিত।</string>
-    <string name="script_error_unsafe">জিপ ফাইলটিতে অনিরাপদ এন্ট্রি রয়েছে (অ্যাবসোলউট পাথ, \\\"..\\\", সিমলিংক বা বিশেষ ফাইল)।</string>
+    <string name="script_error_unsafe">জিপ ফাইলটিতে অনিরাপদ এন্ট্রি রয়েছে (অ্যাবসোলউট পাথ, \"..\", সিমলিংক বা বিশেষ ফাইল)।</string>
     <string name="script_error_too_large">এক্সট্র্যাক্ট করার জন্য জিপ ফাইলটি খুব বড় (সীমা: 64 MiB)।</string>
     <string name="script_error_corrupt">জিপ ফাইলটি ক্ষতিগ্রস্থ বা একটি সমর্থিত নয় এমন ফরম্যাট ব্যবহার করছে।</string>
     <string name="script_error_params">params.json অবৈধ: %s</string>
@@ -653,7 +653,7 @@
     <string name="script_last_run">সর্বশেষ চালানো হয়েছে: %1$s, প্রস্থান কোড %2$d</string>
     <string name="script_last_run_version">সর্বশেষ চালানো হয়েছে: %1$s (সংস্করণ কোড %2$d), প্রস্থান কোড %3$d</string>
     <string name="script_never_run">এই ডিভাইসে এখনও চালানো হয়নি</string>
-    <string name="script_run_confirm">এখন রুট অনুমতি সহ \\\"%s\\\" চালান?</string>
+    <string name="script_run_confirm">এখন রুট অনুমতি সহ \"%s\" চালান?</string>
     <string name="script_result_success">স্ক্রিপ্ট সফলভাবে শেষ হয়েছে।</string>
     <string name="script_result_not_applicable">এই স্ক্রিপ্টটি এই ডিভাইসের জন্য প্রযোজ্য নয় (প্রস্থান কোড 2)।</string>
     <string name="script_result_failed">স্ক্রিপ্টটি %d প্রস্থান কোডের সাথে ব্যর্থ হয়েছে।</string>
@@ -809,8 +809,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">সিঙ্ক স্থিতি: %1$s\\nAPK-তে অন্তর্ভুক্ত: %2$s (%3$s)\\nডিস্কে ইনস্টল করা: %4$s\\nবুট করার সময় লোড হয়েছে: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">মোড: %1$s\\nKernel LKM হ্যাশ: %2$s\\nঅন্তর্ভুক্ত LKM হ্যাশ: %3$s\\nUAPI সংস্করণ: Kernel %4$s / Manager %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">সিঙ্ক স্থিতি: %1$s\nAPK-তে অন্তর্ভুক্ত: %2$s (%3$s)\nডিস্কে ইনস্টল করা: %4$s\nবুট করার সময় লোড হয়েছে: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">মোড: %1$s\nKernel LKM হ্যাশ: %2$s\nঅন্তর্ভুক্ত LKM হ্যাশ: %3$s\nUAPI সংস্করণ: Kernel %4$s / Manager %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">লোডযোগ্য কার্নেল মডিউল (LKM)</string>
     <string name="health_lkm_mode_late">লেট-লোড LKM</string>
     <string name="health_lkm_mode_gki">অন্তর্নির্মিত কার্নেল (GKI)</string>

@@ -279,7 +279,7 @@
     <string name="license">Litsents: %s</string>
     <string name="no_license_text">Litsentsi tekst pole saadaval.</string>
     <string name="jailbreak_mode">Jailbreak režiim</string>
-    <string name="jailbreak_flash_warning">Olete **jailbreak režiimis**. Partitsiooni välkamine lukustatud bootloaderiga seadmes rikub AVB (Android Verified Boot) ja võib põhjustada seadme **käivitamis tõrke**.\\n\\nVeenduge enne jätkamist, et teie bootloader on avatud!</string>
+    <string name="jailbreak_flash_warning">Olete **jailbreak režiimis**. Partitsiooni välkamine lukustatud bootloaderiga seadmes rikub AVB (Android Verified Boot) ja võib põhjustada seadme **käivitamis tõrke**.\n\nVeenduge enne jätkamist, et teie bootloader on avatud!</string>
     <string name="jailbreak_flash_warning_countdown">Jätka (%1$d)</string>
     <string name="settings_shell_su_adb_only">Piira shelli root ADB-ga</string>
     <string name="settings_shell_su_adb_only_summary">Luba täiendavad kontrollid shellidele: Ainult adbd või KernelSU root-protsessi algatatud shelliprotsessid saavad root-õigused</string>
@@ -809,8 +809,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Sünkroonimise olek: %1$s\\nAPK-s sisalduv: %2$s (%3$s)\\nKettale installitud: %4$s\\nLaaditud käivitamisel: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Režiim: %1$s\\nTuuma LKM räsikood: %2$s\\nKaasatud LKM räsikood: %3$s\\nUAPI versioon: Tuum %4$s / Haldur %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Sünkroonimise olek: %1$s\nAPK-s sisalduv: %2$s (%3$s)\nKettale installitud: %4$s\nLaaditud käivitamisel: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Režiim: %1$s\nTuuma LKM räsikood: %2$s\nKaasatud LKM räsikood: %3$s\nUAPI versioon: Tuum %4$s / Haldur %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Laaditav tuumamoodul (LKM)</string>
     <string name="health_lkm_mode_late">Hiljem laaditav LKM</string>
     <string name="health_lkm_mode_gki">Sisseehitatud tuum (GKI)</string>

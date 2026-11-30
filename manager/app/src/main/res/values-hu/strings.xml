@@ -916,7 +916,7 @@
     <string name="home_ksud_mismatch_warning">A telepített /data/adb/ksud eltér a kezelő buildjétől. Koppintson a szinkronizáláshoz.</string>
     <string name="home_ksud_missing_warning">A /data/adb/ksud hiányzik vagy sérült. Koppintson a telepítéshez és javításhoz.</string>
     <string name="home_ksud_daemon">ksud Daemon</string>
-    <string name="home_ksud_dialog_body">Állapot: %1$s\\nCsomagolt: %2$s\\nTelepített: %3$s</string>
+    <string name="home_ksud_dialog_body">Állapot: %1$s\nCsomagolt: %2$s\nTelepített: %3$s</string>
     <string name="ksud_status_up_to_date">Naprakész</string>
     <string name="ksud_status_needs_sync">Szinkronizálás szükséges</string>
     <string name="ksud_status_missing">Hiányzik</string>
@@ -935,7 +935,7 @@
     <string name="custom_texts_filter_all">Összes (%1$d)</string>
     <string name="custom_texts_filter_modified">Módosítva (%1$d)</string>
     <string name="custom_texts_reset_group">Szakasz visszaállítása</string>
-    <string name="custom_texts_reset_group_confirm">Visszaállítja a(z) \\\"%1$s\\\" szakasz összes egyéni szövegét?</string>
+    <string name="custom_texts_reset_group_confirm">Visszaállítja a(z) \"%1$s\" szakasz összes egyéni szövegét?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Nem találhatók egyező címkék</string>
     <string name="system_health_title">Rendszerállapot és biztonsági mentés</string>
@@ -994,8 +994,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Szinkronizálási állapot: %1$s\\nAPK-ba csomagolva: %2$s (%3$s)\\nLemezre telepítve: %4$s\\nIndításkor betöltve: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Mód: %1$s\\nKernel LKM hash: %2$s\\nCsomagolt LKM hash: %3$s\\nUAPI verzió: Kernel %4$s / Manager %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Szinkronizálási állapot: %1$s\nAPK-ba csomagolva: %2$s (%3$s)\nLemezre telepítve: %4$s\nIndításkor betöltve: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Mód: %1$s\nKernel LKM hash: %2$s\nCsomagolt LKM hash: %3$s\nUAPI verzió: Kernel %4$s / Manager %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Betölthető kernelmodul (LKM)</string>
     <string name="health_lkm_mode_late">Későn betöltődő LKM</string>
     <string name="health_lkm_mode_gki">Beépített kernel (GKI)</string>

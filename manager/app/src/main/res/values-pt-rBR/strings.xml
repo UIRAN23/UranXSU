@@ -918,7 +918,7 @@
     <string name="home_ksud_mismatch_warning">O arquivo /data/adb/ksud instalado difere da compilação do gerenciador. Toque para sincronizar.</string>
     <string name="home_ksud_missing_warning">O arquivo /data/adb/ksud está ausente ou danificado. Toque para instalar e reparar.</string>
     <string name="home_ksud_daemon">Daemon do ksud</string>
-    <string name="home_ksud_dialog_body">Status: %1$s\\nEmpacotado: %2$s\\nInstalado: %3$s</string>
+    <string name="home_ksud_dialog_body">Status: %1$s\nEmpacotado: %2$s\nInstalado: %3$s</string>
     <string name="ksud_status_up_to_date">Atualizado</string>
     <string name="ksud_status_needs_sync">Sincronização necessária</string>
     <string name="ksud_status_missing">Ausente</string>
@@ -996,8 +996,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Status de sincronização: %1$s\\nEmpacotado no APK: %2$s (%3$s)\\nInstalado no disco: %4$s\\nCarregado na inicialização: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Modo: %1$s\\nHash do LKM do kernel: %2$s\\nHash do LKM empacotado: %3$s\\nVersão da UAPI: Kernel %4$s / Gerenciador %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Status de sincronização: %1$s\nEmpacotado no APK: %2$s (%3$s)\nInstalado no disco: %4$s\nCarregado na inicialização: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Modo: %1$s\nHash do LKM do kernel: %2$s\nHash do LKM empacotado: %3$s\nVersão da UAPI: Kernel %4$s / Gerenciador %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Módulo Carregável de Kernel (LKM)</string>
     <string name="health_lkm_mode_late">LKM de carregamento tardio</string>
     <string name="health_lkm_mode_gki">Kernel integrado (GKI)</string>

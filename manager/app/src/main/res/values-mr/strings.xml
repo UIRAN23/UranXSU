@@ -275,7 +275,7 @@
     <string name="license">परवाना: %s</string>
     <string name="no_license_text">कोणताही परवाना मजकूर उपलब्ध नाही.</string>
     <string name="jailbreak_mode">जेलब्रेक मोड</string>
-    <string name="jailbreak_flash_warning">तुम्ही **जेलब्रेक मोड** मध्ये आहात. **लॉक बूटलोडर** असलेल्या डिव्हाइसवर पार्टीशन फ्लॅश केल्यामुळे AVB (अँड्रॉइड व्हेरीफाइड बूट) खराब होईल आणि डिव्हाइस **बूट होण्यास अपयशी** ठरू शकते.\\n\\nपुढे जाण्यापूर्वी तुमचे बूटलोडर अनलॉक्ड असल्याची खात्री करा!</string>
+    <string name="jailbreak_flash_warning">तुम्ही **जेलब्रेक मोड** मध्ये आहात. **लॉक बूटलोडर** असलेल्या डिव्हाइसवर पार्टीशन फ्लॅश केल्यामुळे AVB (अँड्रॉइड व्हेरीफाइड बूट) खराब होईल आणि डिव्हाइस **बूट होण्यास अपयशी** ठरू शकते.\n\nपुढे जाण्यापूर्वी तुमचे बूटलोडर अनलॉक्ड असल्याची खात्री करा!</string>
     <string name="jailbreak_flash_warning_countdown">चालू ठेवा (%1$d)</string>
     <string name="settings_shell_su_adb_only">शेल रूट फक्त ADB वर मर्यादित करा</string>
     <string name="settings_shell_su_adb_only_summary">शेल्ससाठी अतिरिक्त तपासण्या सक्षम करा: फक्त adbd किंवा KernelSU रूट प्रक्रियेद्वारे सुरू केलेल्या शेल प्रक्रिया रूट प्रवेश मिळवू शकतात</string>
@@ -456,7 +456,7 @@
     <string name="script_error_invalid_id">module.prop मध्ये id गहाळ आहे किंवा वैध नाही.</string>
     <string name="script_error_missing_prop">module.prop गहाळ आहे.</string>
     <string name="script_error_missing_action">action.sh गहाळ आहे.</string>
-    <string name="script_error_unsafe">ZIP मध्ये असुरक्षित नोंदी आहेत (निरपेक्ष मार्ग, \\\"..\\\", सिमलिंक्स किंवा विशेष फाईल्स).</string>
+    <string name="script_error_unsafe">ZIP मध्ये असुरक्षित नोंदी आहेत (निरपेक्ष मार्ग, \"..\", सिमलिंक्स किंवा विशेष फाईल्स).</string>
     <string name="script_error_too_large">एक्स्ट्रॅक्ट करण्यासाठी ZIP खूप मोठी आहे (मर्यादा: 64 MiB).</string>
     <string name="script_error_corrupt">ZIP खराब झाली आहे किंवा असमर्थित स्वरूप वापरत आहे.</string>
     <string name="script_error_params">params.json वैध नाही: %s</string>
@@ -472,7 +472,7 @@
     <string name="script_last_run">शेवटची चाल: %1$s, एक्झिट कोड %2$d</string>
     <string name="script_last_run_version">शेवटची चाल: %1$s (versionCode %2$d), एक्झिट कोड %3$d</string>
     <string name="script_never_run">या डिव्हाइसवर अजून चालवली नाही</string>
-    <string name="script_run_confirm">\\\"%s\\\" आता रूट अधिकारांसह चालवायची?</string>
+    <string name="script_run_confirm">\"%s\" आता रूट अधिकारांसह चालवायची?</string>
     <string name="script_result_success">स्क्रिप्ट यशस्वीरित्या पूर्ण झाली.</string>
     <string name="script_result_not_applicable">ही स्क्रिप्ट या डिव्हाइसला लागू होत नाही (एक्झिट कोड 2).</string>
     <string name="script_result_failed">स्क्रिप्ट एक्झिट कोड %d सह अयशस्वी झाली.</string>

@@ -276,7 +276,7 @@
     <string name="license">مجوز: %s</string>
     <string name="no_license_text">متن مجوزی موجود نیست.</string>
     <string name="jailbreak_mode">حالت جیلبریک</string>
-    <string name="jailbreak_flash_warning">شما در **حالت جیلبریک** هستید. فلش کردن پارتیشن روی دستگاهی با **بوت‌لودر قفل‌شده** باعث خرابی AVB (بوت تأییدشده اندروید) می‌شود و ممکن است باعث **عدم بوت شدن** دستگاه شود.\\n\\nلطفاً پیش از ادامه از باز بودن بوت‌لودر خود اطمینان حاصل کنید!</string>
+    <string name="jailbreak_flash_warning">شما در **حالت جیلبریک** هستید. فلش کردن پارتیشن روی دستگاهی با **بوت‌لودر قفل‌شده** باعث خرابی AVB (بوت تأییدشده اندروید) می‌شود و ممکن است باعث **عدم بوت شدن** دستگاه شود.\n\nلطفاً پیش از ادامه از باز بودن بوت‌لودر خود اطمینان حاصل کنید!</string>
     <string name="jailbreak_flash_warning_countdown">ادامه (%1$d)</string>
     <string name="settings_shell_su_adb_only">محدودسازی روت شل به ADB</string>
     <string name="settings_shell_su_adb_only_summary">فعال‌سازی بررسی‌های اضافی برای شل‌ها: فقط فرآیندهای شل آغازشده توسط adbd یا یک فرآیند روت KernelSU می‌توانند به دسترسی روت دست پیدا کنند</string>
@@ -458,7 +458,7 @@
     <string name="script_error_invalid_id">В module.prop отсутствует или указан неверный идентификатор.</string>
     <string name="script_error_missing_prop">Отсутствует файл module.prop.</string>
     <string name="script_error_missing_action">Отсутствует файл action.sh.</string>
-    <string name="script_error_unsafe">ZIP-архив содержит небезопасные элементы (абсолютные пути, \\\"..\\\", символические ссылки или специальные файлы).</string>
+    <string name="script_error_unsafe">ZIP-архив содержит небезопасные элементы (абсолютные пути, \"..\", символические ссылки или специальные файлы).</string>
     <string name="script_error_too_large">ZIP-архив слишком велик для распаковки (лимит: 64 МиБ).</string>
     <string name="script_error_corrupt">ZIP-архив поврежден или использует неподдерживаемый формат.</string>
     <string name="script_error_params">Файл params.json недействителен: %s</string>
@@ -474,7 +474,7 @@
     <string name="script_last_run">Последний запуск: %1$s, код выхода %2$d</string>
     <string name="script_last_run_version">Последний запуск: %1$s (versionCode %2$d), код выхода %3$d</string>
     <string name="script_never_run">На этом устройстве еще не запускался</string>
-    <string name="script_run_confirm">Запустить \\\"%s\\\" с правами суперпользователя (root)?</string>
+    <string name="script_run_confirm">Запустить \"%s\" с правами суперпользователя (root)?</string>
     <string name="script_result_success">Скрипт успешно завершил работу.</string>
     <string name="script_result_not_applicable">Этот скрипт неприменим к данному устройству (код выхода 2).</string>
     <string name="script_result_failed">Скрипт завершился с ошибкой, код выхода %d.</string>
@@ -732,7 +732,7 @@
     <string name="home_ksud_mismatch_warning">فایل نصب‌شده /data/adb/ksud با نسخه مدیر متفاوت است. برای همگام‌سازی ضربه بزنید.</string>
     <string name="home_ksud_missing_warning">فایل /data/adb/ksud وجود ندارد یا آسیب دیده است. برای نصب و تعمیر ضربه بزنید.</string>
     <string name="home_ksud_daemon">سرویس‌دهنده ksud</string>
-    <string name="home_ksud_dialog_body">وضعیت: %1$s\\nبسته‌بندی شده: %2$s\\nنصب‌شده: %3$s</string>
+    <string name="home_ksud_dialog_body">وضعیت: %1$s\nبسته‌بندی شده: %2$s\nنصب‌شده: %3$s</string>
     <string name="ksud_status_up_to_date">به‌روز</string>
     <string name="ksud_status_needs_sync">نیاز به همگام‌سازی</string>
     <string name="ksud_status_missing">مفقود</string>
@@ -751,7 +751,7 @@
     <string name="custom_texts_filter_all">همه (%1$d)</string>
     <string name="custom_texts_filter_modified">تغییر یافته (%1$d)</string>
     <string name="custom_texts_reset_group">بازنشانی بخش</string>
-    <string name="custom_texts_reset_group_confirm">همه متن‌های سفارشی در بخش \\\"%1$s\\\" بازنشانی شوند؟</string>
+    <string name="custom_texts_reset_group_confirm">همه متن‌های سفارشی در بخش \"%1$s\" بازنشانی شوند؟</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">هیچ برچسب تطبیقی یافت نشد</string>
     <string name="system_health_title">سلامت سیستم و پشتیبان‌گیری</string>
@@ -810,8 +810,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">وضعیت همگام‌سازی: %1$s\\nفشرده‌شده در APK: %2$s (%3$s)\\nنصب‌شده روی دیسک: %4$s\\nبارگذاری‌شده در بوت: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">حالت: %1$s\\nهش ماژول هسته (LKM): %2$s\\nهش ماژول فشرده‌شده: %3$s\\nنسخه UAPI: هسته %4$s / مدیر %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">وضعیت همگام‌سازی: %1$s\nفشرده‌شده در APK: %2$s (%3$s)\nنصب‌شده روی دیسک: %4$s\nبارگذاری‌شده در بوت: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">حالت: %1$s\nهش ماژول هسته (LKM): %2$s\nهش ماژول فشرده‌شده: %3$s\nنسخه UAPI: هسته %4$s / مدیر %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">ماژول بارگذاری‌شدنی هسته (LKM)</string>
     <string name="health_lkm_mode_late">بارگذاری دیرهنگام LKM</string>
     <string name="health_lkm_mode_gki">هسته توکار (GKI)</string>

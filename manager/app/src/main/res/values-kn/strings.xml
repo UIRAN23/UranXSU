@@ -310,7 +310,7 @@
     <string name="susfs_standard_not_set">ಹೊಂದಿಸಲಾಗಿಲ್ಲ</string>
     <string name="susfs_entry_manual_add">ನಮೂದನ್ನು ಸೇರಿಸಿ</string>
     <string name="susfs_entry_no_entries">ಯಾವುದೇ ನಮೂದುಗಳಿಲ್ಲ</string>
-    <string name="susfs_entry_no_entries_hint">ಒಂದನ್ನು ಸೇರಿಸಲು \\\"ನಮೂದನ್ನು ಸೇರಿಸಿ\\\" ಕ್ಲಿಕ್ ಮಾಡಿ</string>
+    <string name="susfs_entry_no_entries_hint">ಒಂದನ್ನು ಸೇರಿಸಲು \"ನಮೂದನ್ನು ಸೇರಿಸಿ\" ಕ್ಲಿಕ್ ಮಾಡಿ</string>
     <string name="susfs_entry_detail">ನಮೂದು ವಿವರ</string>
     <string name="susfs_entry_cancel">ರದ್ದುಮಾಡಿ</string>
     <string name="susfs_entry_select_subtype">ನಮೂದು ಉಪವಿಧಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
@@ -333,8 +333,8 @@
     <string name="susfs_redirect_redirected_path">ಗುರಿ ಪಾತ್</string>
     <string name="susfs_redirect_uid_scheme">UID ಸ್ಕೀಮ್</string>
     <string name="susfs_redirect_description">ಆಯ್ಕೆಮಾಡಿದ UID ಸ್ಕೀಮ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಪ್ರಕ್ರಿಯೆಗಳಿಗಾಗಿ ಗುರಿ ಪಾತ್ ತೆರೆಯುವುದನ್ನು ಬಳಕೆದಾರರು ವ್ಯಾಖ್ಯಾನಿಸಿದ ಪಾತ್‌ಗೆ ಮರುನಿರ್ದೇಶಿಸಿ.</string>
-    <string name="susfs_redirect_uid_schemes_description">UID ಸ್ಕೀಮ್‌ಗಳು:\\n0: ನಾನ್-ಅಪ್ಲಿಕೇಶನ್ ಪ್ರಕ್ರಿಯೆಗಳು (UID &lt; 10000)\\n1: SU ಡೊಮೇನ್ ಹೊರಗಿನ UID 0 ರೂಟ್ ಪ್ರಕ್ರಿಯೆಗಳು\\n2: ಎಲ್ಲಾ ನಾನ್-SU ಪ್ರಕ್ರಿಯೆಗಳು (ಎಚ್ಚರಿಕೆಯಿಂದ ಬಳಸಿ)\\n3: UID ≥ 10000 ಇರುವ ಮೌಂಟ್ ಮಾಡದ ಅಪ್ಲಿಕೇಶನ್ ಪ್ರಕ್ರಿಯೆಗಳು (ಎಚ್ಚರಿಕೆಯಿಂದ ಬಳಸಿ)\\n4: ಹೆಚ್ಚಿನ init-ಸ್ವಾನ್ ಪ್ರಕ್ರಿಯೆಗಳು ಸೇರಿದಂತೆ ಎಲ್ಲಾ ಮೌಂಟ್ ಮಾಡದ ಪ್ರಕ್ರಿಯೆಗಳು (ಎಚ್ಚರಿಕೆಯಿಂದ ಬಳಸಿ)</string>
-    <string name="susfs_redirect_important_notes">ಪ್ರಮುಖ ಟಿಪ್ಪಣಿಗಳು:\\n• ನಮೂದನ್ನು ಸೇರಿಸುವ ಮೊದಲು ಗುರಿ ಮತ್ತು ಮರುನಿರ್ದೇಶಿಸಲಾದ ಎರಡೂ ಪಾತ್‌ಗಳು ಅಸ್ತಿತ್ವದಲ್ಲಿರಬೇಕು.\\n• ನೀವು ಎರಡೂ ಪಾತ್‌ಗಳಿಗೆ SELinux ಅನುಮತಿಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಬೇಕು.\\n• ಮರುನಿರ್ದೇಶನವು ಆಯ್ಕೆಮಾಡಿದ UID ಸ್ಕೀಮ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಪ್ರಕ್ರಿಯೆಗಳ ಮೇಲೆ ಮಾತ್ರ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ.</string>
+    <string name="susfs_redirect_uid_schemes_description">UID ಸ್ಕೀಮ್‌ಗಳು:\n0: ನಾನ್-ಅಪ್ಲಿಕೇಶನ್ ಪ್ರಕ್ರಿಯೆಗಳು (UID &lt; 10000)\n1: SU ಡೊಮೇನ್ ಹೊರಗಿನ UID 0 ರೂಟ್ ಪ್ರಕ್ರಿಯೆಗಳು\n2: ಎಲ್ಲಾ ನಾನ್-SU ಪ್ರಕ್ರಿಯೆಗಳು (ಎಚ್ಚರಿಕೆಯಿಂದ ಬಳಸಿ)\n3: UID ≥ 10000 ಇರುವ ಮೌಂಟ್ ಮಾಡದ ಅಪ್ಲಿಕೇಶನ್ ಪ್ರಕ್ರಿಯೆಗಳು (ಎಚ್ಚರಿಕೆಯಿಂದ ಬಳಸಿ)\n4: ಹೆಚ್ಚಿನ init-ಸ್ವಾನ್ ಪ್ರಕ್ರಿಯೆಗಳು ಸೇರಿದಂತೆ ಎಲ್ಲಾ ಮೌಂಟ್ ಮಾಡದ ಪ್ರಕ್ರಿಯೆಗಳು (ಎಚ್ಚರಿಕೆಯಿಂದ ಬಳಸಿ)</string>
+    <string name="susfs_redirect_important_notes">ಪ್ರಮುಖ ಟಿಪ್ಪಣಿಗಳು:\n• ನಮೂದನ್ನು ಸೇರಿಸುವ ಮೊದಲು ಗುರಿ ಮತ್ತು ಮರುನಿರ್ದೇಶಿಸಲಾದ ಎರಡೂ ಪಾತ್‌ಗಳು ಅಸ್ತಿತ್ವದಲ್ಲಿರಬೇಕು.\n• ನೀವು ಎರಡೂ ಪಾತ್‌ಗಳಿಗೆ SELinux ಅನುಮತಿಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಬೇಕು.\n• ಮರುನಿರ್ದೇಶನವು ಆಯ್ಕೆಮಾಡಿದ UID ಸ್ಕೀಮ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಪ್ರಕ್ರಿಯೆಗಳ ಮೇಲೆ ಮಾತ್ರ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">ನಾನ್-ಅಪ್ಲಿಕೇಶನ್</string>
     <string name="susfs_uid_scheme_root_except_su">SU ಹೊರತುಪಡಿಸಿ ರೂಟ್</string>
@@ -363,9 +363,9 @@
     <string name="dynamic_manager_manual_config_summary">ಕಸ್ಟಮ್ ಸಿಗ್ನೇಚರ್ ಗಾತ್ರ ಮತ್ತು ಹ್ಯಾಶ್ ಅನ್ನು ಹೊಂದಿಸಿ</string>
     <string name="dynamic_manager_clear_config">ಡೈನಾಮಿಕ್ ಮ್ಯಾನೇಜರ್ ತೆರವುಗೊಳಿಸಿ</string>
     <string name="dynamic_manager_clear_config_summary">ಡೈನಾಮಿಕ್ ಮ್ಯಾನೇಜರ್ ಕಾನ್ಫಿಗರೇಶನ್ ಅನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\n%2$s ನಿಂದ ನಿರ್ವಹಿಸಲ್ಪಡುತ್ತದೆ</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\n%2$s ನಿಂದ ನಿರ್ವಹಿಸಲ್ಪಡುತ್ತದೆ</string>
     <string name="dynamic_manager_grant_confirm_title">ಅಧಿಕಾರವನ್ನು ದೃಢೀಕರಿಸುವುದೇ?</string>
-    <string name="dynamic_manager_grant_confirm_message">ಆಯ್ಕೆಮಾಡಿದ ಅಪ್ಲಿಕೇಶನ್ ಡೈನಾಮಿಕ್ ಮ್ಯಾನೇಜರ್ ಆಗುತ್ತದೆ. ಡೈನಾಮಿಕ್ ಮ್ಯಾನೇಜರ್ ಅನ್ನು ಈಗಾಗಲೇ ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ್ದರೆ, ಅದು ತಕ್ಷಣವೇ ಅಮಾನ್ಯಗೊಳ್ಳುತ್ತದೆ.\\n\\nಇದು ಈ ಸಾಧನಕ್ಕಾಗಿ ಅತ್ಯುನ್ನತ ಅನುಮತಿ ಮಟ್ಟವನ್ನು ನೀಡುತ್ತದೆ. ಇದರರ್ಥವೇನು ಎಂದು ನಿಮಗೆ ತಿಳಿದಿಲ್ಲದಿದ್ದರೆ, ರದ್ದುಮಾಡಿ.</string>
+    <string name="dynamic_manager_grant_confirm_message">ಆಯ್ಕೆಮಾಡಿದ ಅಪ್ಲಿಕೇಶನ್ ಡೈನಾಮಿಕ್ ಮ್ಯಾನೇಜರ್ ಆಗುತ್ತದೆ. ಡೈನಾಮಿಕ್ ಮ್ಯಾನೇಜರ್ ಅನ್ನು ಈಗಾಗಲೇ ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ್ದರೆ, ಅದು ತಕ್ಷಣವೇ ಅಮಾನ್ಯಗೊಳ್ಳುತ್ತದೆ.\n\nಇದು ಈ ಸಾಧನಕ್ಕಾಗಿ ಅತ್ಯುನ್ನತ ಅನುಮತಿ ಮಟ್ಟವನ್ನು ನೀಡುತ್ತದೆ. ಇದರರ್ಥವೇನು ಎಂದು ನಿಮಗೆ ತಿಳಿದಿಲ್ಲದಿದ್ದರೆ, ರದ್ದುಮಾಡಿ.</string>
     <string name="dynamic_manager_clear_confirm_title">ಡೈನಾಮಿಕ್ ಮ್ಯಾನೇಜರ್ ತೆರವುಗೊಳಿಸಿ</string>
     <string name="dynamic_manager_clear_confirm_message">ನೀವು ಖಂಡಿತವಾಗಿಯೂ ಡೈನಾಮಿಕ್ ಮ್ಯಾನೇಜರ್ ಕಾನ್ಫಿಗರೇಶನ್ ಅನ್ನು ತೆರವುಗೊಳಿಸಲು ಬಯಸುತ್ತೀರಾ?</string>
     <string name="manage_managers">ಮ್ಯಾನೇಜರ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಿ</string>
@@ -378,7 +378,7 @@
     <string name="beta_update_check_failed">ಬೀಟಾ ನವೀಕರಣ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ. ರಿಫ್ರೆಶ್ ಮಾಡಲು ಕೆಳಗೆ ಎಳೆದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="manager_update_stable">ಸ್ಟೇಬಲ್ ನವೀಕರಣ</string>
     <string name="manager_update_beta">ಬೀಟಾ ನವೀಕರಣ</string>
-    <string name="manager_update_details">ಆವೃತ್ತಿ: %1$s (%2$d)\\nಆರ್ಕಿಟೆಕ್ಚರ್: %3$s</string>
+    <string name="manager_update_details">ಆವೃತ್ತಿ: %1$s (%2$d)\nಆರ್ಕಿಟೆಕ್ಚರ್: %3$s</string>
     <string name="settings_check_beta_update">ಬೀಟಾ ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="settings_check_beta_update_summary">ಮುಖ್ಯ ಶಾಖೆಯಿಂದ ಬೀಟಾ ಬಿಲ್ಡ್‌ಗಳನ್ನು ಸ್ವಯಂ-ಪರಿಶೀಲಿಸಿ</string>
     <string name="enable_floating_bottom_bar">ತೇಲುವ ಕೆಳಗಿನ ಬಾರ್</string>
@@ -458,7 +458,7 @@
     <string name="script_error_invalid_id">module.prop ಕಾಣೆಯಾಗಿದೆ ಅಥವಾ ಅಮಾನ್ಯವಾದ id ಹೊಂದಿದೆ.</string>
     <string name="script_error_missing_prop">module.prop ಕಾಣೆಯಾಗಿದೆ.</string>
     <string name="script_error_missing_action">action.sh ಕಾಣೆಯಾಗಿದೆ.</string>
-    <string name="script_error_unsafe">ZIP ಅಸುರಕ್ಷಿತ ನಮೂನೆಗಳನ್ನು ಹೊಂದಿದೆ (निरपेक्ष ಮಾರ್ಗಗಳು, \\\"..\\\", ಸಿಮ್‌ಲಿಂಕ್‌ಗಳು ಅಥವಾ ವಿಶೇಷ ಫೈಲ್‌ಗಳು).</string>
+    <string name="script_error_unsafe">ZIP ಅಸುರಕ್ಷಿತ ನಮೂನೆಗಳನ್ನು ಹೊಂದಿದೆ (निरपेक्ष ಮಾರ್ಗಗಳು, \"..\", ಸಿಮ್‌ಲಿಂಕ್‌ಗಳು ಅಥವಾ ವಿಶೇಷ ಫೈಲ್‌ಗಳು).</string>
     <string name="script_error_too_large">ಹೊರತೆಗೆಯಲು ZIP ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ (ಮಿತಿ: 64 MiB).</string>
     <string name="script_error_corrupt">ZIP ಹಾನಿಗೊಳಗಾಗಿದೆ ಅಥವಾ ಬೆಂಬಲಿಸದ ಫಾರ್ಮ್ಯಾಟ್ ಅನ್ನು ಬಳಸುತ್ತದೆ.</string>
     <string name="script_error_params">params.json ಅಮಾನ್ಯವಾಗಿದೆ: %s</string>
@@ -474,7 +474,7 @@
     <string name="script_last_run">ಕೊನೆಯ ರನ್: %1$s, ಎಕ್ಸಿಟ್ ಕೋಡ್ %2$d</string>
     <string name="script_last_run_version">ಕೊನೆಯ ರನ್: %1$s (versionCode %2$d), ಎಕ್ಸಿಟ್ ಕೋಡ್ %3$d</string>
     <string name="script_never_run">ಈ ಸಾಧನದಲ್ಲಿ ಇನ್ನೂ ರನ್ ಮಾಡಲಾಗಿಲ್ಲ</string>
-    <string name="script_run_confirm">ರೂಟ್ ಸವಲತ್ತುಗಳೊಂದಿಗೆ \\\"%s\\\" ಅನ್ನು ಈಗಲೇ ರನ್ ಮಾಡಬೇಕೆ?</string>
+    <string name="script_run_confirm">ರೂಟ್ ಸವಲತ್ತುಗಳೊಂದಿಗೆ \"%s\" ಅನ್ನು ಈಗಲೇ ರನ್ ಮಾಡಬೇಕೆ?</string>
     <string name="script_result_success">ಸ್ಕ್ರಿಪ್ಟ್ ಯಶಸ್ವಿಯಾಗಿ ಮುಕ್ತಾಯಗೊಂಡಿದೆ.</string>
     <string name="script_result_not_applicable">ಈ ಸ್ಕ್ರಿಪ್ಟ್ ಈ ಸಾಧನಕ್ಕೆ ಅನ್ವಯಿಸುವುದಿಲ್ಲ (ಎಕ್ಸಿಟ್ ಕೋಡ್ 2).</string>
     <string name="script_result_failed">ಸ್ಕ್ರಿಪ್ಟ್ %d ಎಕ್ಸಿಟ್ ಕೋಡ್‌ನೊಂದಿಗೆ ವಿಫಲವಾಗಿದೆ.</string>

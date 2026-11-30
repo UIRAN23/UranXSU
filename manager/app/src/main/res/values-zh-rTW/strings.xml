@@ -913,7 +913,7 @@
     <string name="home_ksud_mismatch_warning">安裝的 /data/adb/ksud 與管理器版本不同。點擊以同步。</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud 遺失或受損。點擊以安裝並修復。</string>
     <string name="home_ksud_daemon">ksud 守護行程</string>
-    <string name="home_ksud_dialog_body">狀態：%1$s\\n內建：%2$s\\n已安裝：%3$s</string>
+    <string name="home_ksud_dialog_body">狀態：%1$s\n內建：%2$s\n已安裝：%3$s</string>
     <string name="ksud_status_up_to_date">已是最新版本</string>
     <string name="ksud_status_needs_sync">需要同步</string>
     <string name="ksud_status_missing">遺失</string>
@@ -932,7 +932,7 @@
     <string name="custom_texts_filter_all">全部 (%1$d)</string>
     <string name="custom_texts_filter_modified">已修改 (%1$d)</string>
     <string name="custom_texts_reset_group">重設區段</string>
-    <string name="custom_texts_reset_group_confirm">要重設區段 \\"%1$s\\" 中的所有自訂文字嗎？</string>
+    <string name="custom_texts_reset_group_confirm">要重設區段 \"%1$s\" 中的所有自訂文字嗎？</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">找不到相符的標籤</string>
     <string name="system_health_title">系統健康與備份</string>
@@ -991,8 +991,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">同步狀態：%1$s\\nAPK 內建：%2$s (%3$s)\\n磁碟已安裝：%4$s\\n開機載入：%5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">模式：%1$s\\n核心 LKM 雜湊：%2$s\\n內建 LKM 雜湊：%3$s\\nUAPI 版本：核心 %4$s / 管理員 %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">同步狀態：%1$s\nAPK 內建：%2$s (%3$s)\n磁碟已安裝：%4$s\n開機載入：%5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">模式：%1$s\n核心 LKM 雜湊：%2$s\n內建 LKM 雜湊：%3$s\nUAPI 版本：核心 %4$s / 管理員 %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">可載入核心模組 (LKM)</string>
     <string name="health_lkm_mode_late">延遲載入 LKM</string>
     <string name="health_lkm_mode_gki">內建核心 (GKI)</string>

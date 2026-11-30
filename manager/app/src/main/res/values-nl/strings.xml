@@ -638,7 +638,7 @@
     <string name="script_error_invalid_id">module.prop heeft een ontbrekende of ongeldige ID.</string>
     <string name="script_error_missing_prop">module.prop ontbreekt.</string>
     <string name="script_error_missing_action">action.sh ontbreekt.</string>
-    <string name="script_error_unsafe">Het ZIP-bestand bevat onveilige items (absolute paden, \\\"..\\\", symlinks of speciale bestanden).</string>
+    <string name="script_error_unsafe">Het ZIP-bestand bevat onveilige items (absolute paden, \"..\", symlinks of speciale bestanden).</string>
     <string name="script_error_too_large">Het ZIP-bestand is te groot om uit te pakken (limiet: 64 MiB).</string>
     <string name="script_error_corrupt">Het ZIP-bestand is beschadigd of gebruikt een niet-ondersteund formaat.</string>
     <string name="script_error_params">params.json is ongeldig: %s</string>
@@ -654,7 +654,7 @@
     <string name="script_last_run">Laatste uitvoering: %1$s, afsluitcode %2$d</string>
     <string name="script_last_run_version">Laatste uitvoering: %1$s (versiecode %2$d), afsluitcode %3$d</string>
     <string name="script_never_run">Nog niet uitgevoerd op dit apparaat</string>
-    <string name="script_run_confirm">\\\"%s\\\" nu uitvoeren met rootrechten?</string>
+    <string name="script_run_confirm">\"%s\" nu uitvoeren met rootrechten?</string>
     <string name="script_result_success">Het script is succesvol voltooid.</string>
     <string name="script_result_not_applicable">Dit script is niet van toepassing op dit apparaat (afsluitcode 2).</string>
     <string name="script_result_failed">Het script is mislukt met afsluitcode %d.</string>
@@ -912,7 +912,7 @@
     <string name="home_ksud_mismatch_warning">Geïnstalleerde /data/adb/ksud wijkt af van manager-build. Tik om te synchroniseren.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud ontbreekt of is beschadigd. Tik om te installeren en te herstellen.</string>
     <string name="home_ksud_daemon">ksud Daemon</string>
-    <string name="home_ksud_dialog_body">Status: %1$s\\nMeegeleverd: %2$s\\nGeïnstalleerd: %3$s</string>
+    <string name="home_ksud_dialog_body">Status: %1$s\nMeegeleverd: %2$s\nGeïnstalleerd: %3$s</string>
     <string name="ksud_status_up_to_date">Up-to-date</string>
     <string name="ksud_status_needs_sync">Synchronisatie vereist</string>
     <string name="ksud_status_missing">Ontbreekt</string>
@@ -931,7 +931,7 @@
     <string name="custom_texts_filter_all">Alles (%1$d)</string>
     <string name="custom_texts_filter_modified">Gewijzigd (%1$d)</string>
     <string name="custom_texts_reset_group">Sectie resetten</string>
-    <string name="custom_texts_reset_group_confirm">Alle aangepaste teksten in sectie \\"%1$s\\" resetten?</string>
+    <string name="custom_texts_reset_group_confirm">Alle aangepaste teksten in sectie \"%1$s\" resetten?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Geen overeenkomende labels gevonden</string>
     <string name="system_health_title">Systeemgezondheid en back-up</string>

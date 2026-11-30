@@ -333,8 +333,8 @@
     <string name="susfs_redirect_redirected_path">Paskirties kelias</string>
     <string name="susfs_redirect_uid_scheme">UID schema</string>
     <string name="susfs_redirect_description">Peradresuoti paskirties kelio atidarymą į vartotojo apibrėžtą kelią procesams, atitinkantiems pasirinktą UID schemą.</string>
-    <string name="susfs_redirect_uid_schemes_description">UID schemos:\\n0: Ne programų procesai (UID &lt; 10000)\\n1: UID 0 root procesai už SU domeno ribų\\n2: Visi ne-SU procesai (naudokite atsargiai)\\n3: Neprijungti programų procesai su UID ≥ 10000 (naudokite atsargiai)\\n4: Visi neprijungti procesai, įskaitant daugumą inicijuotų procesų (naudokite atsargiai)</string>
-    <string name="susfs_redirect_important_notes">Svarbios pastabos:\\n• Tiek paskirties, tiek peradresuotas kelias turi egzistuoti prieš pridėant įrašą.\\n• Turite sukonfigūruoti abu kelių SELinux leidimus.\\n• Peradresavimas veikia tik procesus, atitinkančius pasirinktą UID schemą.</string>
+    <string name="susfs_redirect_uid_schemes_description">UID schemos:\n0: Ne programų procesai (UID &lt; 10000)\n1: UID 0 root procesai už SU domeno ribų\n2: Visi ne-SU procesai (naudokite atsargiai)\n3: Neprijungti programų procesai su UID ≥ 10000 (naudokite atsargiai)\n4: Visi neprijungti procesai, įskaitant daugumą inicijuotų procesų (naudokite atsargiai)</string>
+    <string name="susfs_redirect_important_notes">Svarbios pastabos:\n• Tiek paskirties, tiek peradresuotas kelias turi egzistuoti prieš pridėant įrašą.\n• Turite sukonfigūruoti abu kelių SELinux leidimus.\n• Peradresavimas veikia tik procesus, atitinkančius pasirinktą UID schemą.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">Ne programa</string>
     <string name="susfs_uid_scheme_root_except_su">Root, išskyrus SU</string>
@@ -363,9 +363,9 @@
     <string name="dynamic_manager_manual_config_summary">Nustatyti pasirinktinį parašo dydį ir maišos reikšmę</string>
     <string name="dynamic_manager_clear_config">Išvalyti dinaminį tvarkytuvą</string>
     <string name="dynamic_manager_clear_config_summary">Išjungti dinaminio tvarkytuvo konfigūraciją</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\nvaldomas %2$s</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\nvaldomas %2$s</string>
     <string name="dynamic_manager_grant_confirm_title">Patvirtinti įgaliojimą?</string>
-    <string name="dynamic_manager_grant_confirm_message">Pasirinkta programa taps dinamine tvarkytuve. Jei dinaminė tvarkytuvė jau sukonfigūruota, ji bus nedelsiant panaikinta.\\n\\nTai suteikia aukščiausią leidimų lygį šiam įrenginiui. Jei nežinote, ką tai reiškia, atšaukite.</string>
+    <string name="dynamic_manager_grant_confirm_message">Pasirinkta programa taps dinamine tvarkytuve. Jei dinaminė tvarkytuvė jau sukonfigūruota, ji bus nedelsiant panaikinta.\n\nTai suteikia aukščiausią leidimų lygį šiam įrenginiui. Jei nežinote, ką tai reiškia, atšaukite.</string>
     <string name="dynamic_manager_clear_confirm_title">Išvalyti dinaminį tvarkytuvą</string>
     <string name="dynamic_manager_clear_confirm_message">Ar tikrai norite išvalyti dinaminio tvarkytuvo konfigūraciją?</string>
     <string name="manage_managers">Tvarkyti tvarkytuves</string>
@@ -378,7 +378,7 @@
     <string name="beta_update_check_failed">Beta atnaujinimų patikrinimas nepavyko. Patraukite žemyn, kad atnaujintumėte ir bandytumėte dar kartą.</string>
     <string name="manager_update_stable">Stabilus atnaujinimas</string>
     <string name="manager_update_beta">Beta atnaujinimas</string>
-    <string name="manager_update_details">Versija: %1$s (%2$d)\\nArchitektūra: %3$s</string>
+    <string name="manager_update_details">Versija: %1$s (%2$d)\nArchitektūra: %3$s</string>
     <string name="settings_check_beta_update">Tikrinti beta atnaujinimus</string>
     <string name="settings_check_beta_update_summary">Automatiškai tikrinti beta leidimus iš pagrindinės šakos</string>
     <string name="enable_floating_bottom_bar">Plūduriuojanti apatinė juosta</string>
@@ -731,7 +731,7 @@
     <string name="home_ksud_mismatch_warning">Įdiegtas /data/adb/ksud skiriasi nuo tvarkytuvės versijos. Bakstelėkite norėdami sinchronizuoti.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud trūksta arba jis sugadintas. Bakstelėkite norėdami įdiegti ir pataisyti.</string>
     <string name="home_ksud_daemon">ksud demonas</string>
-    <string name="home_ksud_dialog_body">Būsena: %1$s\\nKomplektuojama: %2$s\\nĮdiegta: %3$s</string>
+    <string name="home_ksud_dialog_body">Būsena: %1$s\nKomplektuojama: %2$s\nĮdiegta: %3$s</string>
     <string name="ksud_status_up_to_date">Naujausia versija</string>
     <string name="ksud_status_needs_sync">Reikalinga sinchronizacija</string>
     <string name="ksud_status_missing">Trūksta</string>
@@ -809,8 +809,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Sinchronizavimo būsena: %1$s\\nĮtraukta į APK: %2$s (%3$s)\\nĮdiegta diske: %4$s\\nĮkelta paleidžiant: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Režimas: %1$s\\nBranduolio LKM maišos kodas: %2$s\\nSupakuotas LKM maišos kodas: %3$s\\nUAPI versija: Branduolys %4$s / Tvarkytuvė %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Sinchronizavimo būsena: %1$s\nĮtraukta į APK: %2$s (%3$s)\nĮdiegta diske: %4$s\nĮkelta paleidžiant: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Režimas: %1$s\nBranduolio LKM maišos kodas: %2$s\nSupakuotas LKM maišos kodas: %3$s\nUAPI versija: Branduolys %4$s / Tvarkytuvė %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Įkeliamas branduolio modulis (LKM)</string>
     <string name="health_lkm_mode_late">Vėlyvojo įkėlimo LKM</string>
     <string name="health_lkm_mode_gki">Integruotas branduolys (GKI)</string>

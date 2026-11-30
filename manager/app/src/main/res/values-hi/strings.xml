@@ -638,7 +638,7 @@
     <string name="script_error_invalid_id">module.prop में id गायब है या अमान्य है।</string>
     <string name="script_error_missing_prop">module.prop गायब है।</string>
     <string name="script_error_missing_action">action.sh गायब है।</string>
-    <string name="script_error_unsafe">ZIP में असुरक्षित प्रविष्टियां हैं (निरपेक्ष पथ, \\\"..\\\", सिम्लिंक या विशेष फ़ाइलें)।</string>
+    <string name="script_error_unsafe">ZIP में असुरक्षित प्रविष्टियां हैं (निरपेक्ष पथ, \"..\", सिम्लिंक या विशेष फ़ाइलें)।</string>
     <string name="script_error_too_large">एक्सट्रैक्ट करने के लिए ZIP बहुत बड़ी है (सीमा: 64 MiB)।</string>
     <string name="script_error_corrupt">ZIP क्षतिग्रस्त है या समर्थित प्रारूप का उपयोग नहीं करती।</string>
     <string name="script_error_params">params.json अमान्य है: %s</string>
@@ -654,7 +654,7 @@
     <string name="script_last_run">अंतिम बार चलाया गया: %1$s, निकास कोड %2$d</string>
     <string name="script_last_run_version">अंतिम बार चलाया गया: %1$s (versionCode %2$d), निकास कोड %3$d</string>
     <string name="script_never_run">इस डिवाइस पर अभी तक नहीं चलाया गया है</string>
-    <string name="script_run_confirm">क्या अब रूट विशेषाधिकारों के साथ \\\"%s\\\" चलाएं?</string>
+    <string name="script_run_confirm">क्या अब रूट विशेषाधिकारों के साथ \"%s\" चलाएं?</string>
     <string name="script_result_success">स्क्रिप्ट सफलतापूर्वक समाप्त हुई।</string>
     <string name="script_result_not_applicable">यह स्क्रिप्ट इस डिवाइस पर लागू नहीं होती (निकास कोड 2)।</string>
     <string name="script_result_failed">स्क्रिप्ट निकास कोड %d के साथ विफल हो गई।</string>
@@ -912,7 +912,7 @@
     <string name="home_ksud_mismatch_warning">इंस्टॉल किया गया /data/adb/ksud मैनेजर बिल्ड से अलग है। सिंक करने के लिए टैप करें।</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud गायब है या क्षतिग्रस्त है। इंस्टॉल और मरम्मत करने के लिए टैप करें।</string>
     <string name="home_ksud_daemon">ksud डेमॉन</string>
-    <string name="home_ksud_dialog_body">स्थिति: %1$s\\nबंडल किया गया: %2$s\\nइंस्टॉल किया गया: %3$s</string>
+    <string name="home_ksud_dialog_body">स्थिति: %1$s\nबंडल किया गया: %2$s\nइंस्टॉल किया गया: %3$s</string>
     <string name="ksud_status_up_to_date">अप टू डेट</string>
     <string name="ksud_status_needs_sync">सिंक आवश्यक है</string>
     <string name="ksud_status_missing">गायब</string>
@@ -931,7 +931,7 @@
     <string name="custom_texts_filter_all">सभी (%1$d)</string>
     <string name="custom_texts_filter_modified">संशोधित (%1$d)</string>
     <string name="custom_texts_reset_group">सेक्शन रीसेट करें</string>
-    <string name="custom_texts_reset_group_confirm">सेक्शन \\\"%1$s\\\" के सभी कस्टम टेक्स्ट रीसेट करें?</string>
+    <string name="custom_texts_reset_group_confirm">सेक्शन \"%1$s\" के सभी कस्टम टेक्स्ट रीसेट करें?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">कोई मेल खाता लेबल नहीं मिला</string>
     <string name="system_health_title">सिस्टम स्वास्थ्य और बैकअप</string>
@@ -990,8 +990,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">सिंक स्थिति: %1$s\\nAPK में बंडल किया गया: %2$s (%3$s)\\nडिस्क पर इंस्टॉल किया गया: %4$s\\nबूट पर लोड हुआ: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">मोड: %1$s\\nकर्नेल LKM हैश: %2$s\\nबंडल किया गया LKM हैश: %3$s\\nUAPI संस्करण: कर्नेल %4$s / मैनेजर %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">सिंक स्थिति: %1$s\nAPK में बंडल किया गया: %2$s (%3$s)\nडिस्क पर इंस्टॉल किया गया: %4$s\nबूट पर लोड हुआ: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">मोड: %1$s\nकर्नेल LKM हैश: %2$s\nबंडल किया गया LKM हैश: %3$s\nUAPI संस्करण: कर्नेल %4$s / मैनेजर %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">लोड करने योग्य कर्नेल मॉड्यूल (LKM)</string>
     <string name="health_lkm_mode_late">लेट-लोड LKM</string>
     <string name="health_lkm_mode_gki">अंतर्निहित कर्नेल (GKI)</string>

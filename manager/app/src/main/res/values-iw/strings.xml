@@ -512,8 +512,8 @@
     <string name="susfs_redirect_redirected_path">נתיב יעד</string>
     <string name="susfs_redirect_uid_scheme">מתווה UID</string>
     <string name="susfs_redirect_description">הפנה את פתיחת נתיב היעד לנתיב המוגדר על ידי המשתמש עבור תהליכים התואמים למתווה ה-UID שנבחר.</string>
-    <string name="susfs_redirect_uid_schemes_description">מתווי UID:\\n0: תהליכים שאינם אפליקציות (UID &lt; 10000)\\n1: תהליכי root עם UID 0 מחוץ לדומיין SU\\n2: כל התהליכים שאינם SU (השתמש בזהירות)\\n3: תהליכי אפליקציה לא מעוגנים עם UID ≥ 10000 (השתמש בזהירות)\\n4: כל התהליכים הלא מעוגנים, כולל רוב התהליכים שנוצרו על ידי init (השתמש בזהירות)</string>
-    <string name="susfs_redirect_important_notes">הערות חשובות:\\n• גם נתיב היעד וגם הנתיב המופנה חייבים להתקיים לפני הוספת רשומה.\\n• עליך להגדיר את הרשאות SELinux עבור שני הנתיבים.\\n• ההפניה משפיעה רק על תהליכים התואמים למתווה ה-UID שנבחר.</string>
+    <string name="susfs_redirect_uid_schemes_description">מתווי UID:\n0: תהליכים שאינם אפליקציות (UID &lt; 10000)\n1: תהליכי root עם UID 0 מחוץ לדומיין SU\n2: כל התהליכים שאינם SU (השתמש בזהירות)\n3: תהליכי אפליקציה לא מעוגנים עם UID ≥ 10000 (השתמש בזהירות)\n4: כל התהליכים הלא מעוגנים, כולל רוב התהליכים שנוצרו על ידי init (השתמש בזהירות)</string>
+    <string name="susfs_redirect_important_notes">הערות חשובות:\n• גם נתיב היעד וגם הנתיב המופנה חייבים להתקיים לפני הוספת רשומה.\n• עליך להגדיר את הרשאות SELinux עבור שני הנתיבים.\n• ההפניה משפיעה רק על תהליכים התואמים למתווה ה-UID שנבחר.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">לא אפליקציה</string>
     <string name="susfs_uid_scheme_root_except_su">Root פרט ל-SU</string>
@@ -542,9 +542,9 @@
     <string name="dynamic_manager_manual_config_summary">הגדר גודל חתימה ו-hash מותאמים אישית</string>
     <string name="dynamic_manager_clear_config">נקה מנהל דינמי</string>
     <string name="dynamic_manager_clear_config_summary">השבת את תצורת המנהל הדינמי</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\nמנוהל על ידי %2$s</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\nמנוהל על ידי %2$s</string>
     <string name="dynamic_manager_grant_confirm_title">לאשר הרשאה?</string>
-    <string name="dynamic_manager_grant_confirm_message">האפליקציה הנבחרת תהפוך למנהל הדינמי. אם מנהל דינמי כבר מוגדר, תוקפו יפוג מיד.\\n\\nפעולה זו מעניקה את רמת ההרשאה הגבוהה ביותר עבור מכשיר זה. אם אינך יודע מה משמעות הדבר, בטל.</string>
+    <string name="dynamic_manager_grant_confirm_message">האפליקציה הנבחרת תהפוך למנהל הדינמי. אם מנהל דינמי כבר מוגדר, תוקפו יפוג מיד.\n\nפעולה זו מעניקה את רמת ההרשאה הגבוהה ביותר עבור מכשיר זה. אם אינך יודע מה משמעות הדבר, בטל.</string>
     <string name="dynamic_manager_clear_confirm_title">נקה מנהל דינמי</string>
     <string name="dynamic_manager_clear_confirm_message">האם أنت בטוח שברצונך לנקות את תצורת המנהל הדינמי?</string>
     <string name="manage_managers">ניהול מנהלים</string>
@@ -557,7 +557,7 @@
     <string name="beta_update_check_failed">בדיקת עדכוני בטא נכשלה. משוך למטה כדי לרענן ונסה שוב.</string>
     <string name="manager_update_stable">עדכון יציב</string>
     <string name="manager_update_beta">עדכון בטא</string>
-    <string name="manager_update_details">גרסה: %1$s (%2$d)\\nארכיטקטורה: %3$s</string>
+    <string name="manager_update_details">גרסה: %1$s (%2$d)\nארכיטקטורה: %3$s</string>
     <string name="settings_check_beta_update">בדוק עדכוני בטא</string>
     <string name="settings_check_beta_update_summary">בדוק אוטומטית גרסאות בטא מענף ה-main</string>
     <string name="enable_floating_bottom_bar">סרגל תחתון צף</string>
@@ -636,7 +636,7 @@
     <string name="script_error_invalid_id">ב-module.prop חסרה זהות או שהיא אינה חוקית.</string>
     <string name="script_error_missing_prop">הקובץ module.prop חסר.</string>
     <string name="script_error_missing_action">הקובץ action.sh חסר.</string>
-    <string name="script_error_unsafe">קובץ ה-ZIP מכיל ערכים לא בטוחים (נתיבים מוחלטים, \\\"..\\\", קיצורי דרך או קבצים מיוחדים).</string>
+    <string name="script_error_unsafe">קובץ ה-ZIP מכיל ערכים לא בטוחים (נתיבים מוחלטים, \"..\", קיצורי דרך או קבצים מיוחדים).</string>
     <string name="script_error_too_large">קובץ ה-ZIP גדול מדי לחילוץ (מגבלה: 64 MiB).</string>
     <string name="script_error_corrupt">קובץ ה-ZIP פגום או משתמש בפורמט שאינו נתמך.</string>
     <string name="script_error_params">הקובץ params.json אינו חוקי: %s</string>
@@ -652,7 +652,7 @@
     <string name="script_last_run">הפצה אחרונה: %1$s, קוד יציאה %2$d</string>
     <string name="script_last_run_version">הפצה אחרונה: %1$s (גרסה %2$d), קוד יציאה %3$d</string>
     <string name="script_never_run">טרם הופעל במכשיר זה</string>
-    <string name="script_run_confirm">להריץ את \\\"%s\\\" עם הרשאות root כעת?</string>
+    <string name="script_run_confirm">להריץ את \"%s\" עם הרשאות root כעת?</string>
     <string name="script_result_success">הסקיפט הסתיים בהצלחה.</string>
     <string name="script_result_not_applicable">סקיפט זה אינו ישים למכשיר זה (קוד יציאה 2).</string>
     <string name="script_result_failed">הסקיפט נכשל עם קוד יציאה %d.</string>
@@ -910,7 +910,7 @@
     <string name="home_ksud_mismatch_warning">הקובץ /data/adb/ksud המותקן שונה מבניית המנהל. הקש כדי לסנכרן.</string>
     <string name="home_ksud_missing_warning">הקובץ /data/adb/ksud חסר או פגום. הקש כדי להתקין ולתקן.</string>
     <string name="home_ksud_daemon">תאשם ksud Daemon / סוכן ksud</string>
-    <string name="home_ksud_dialog_body">סטטוס: %1$s\\nמצורף: %2$s\\nמותקן: %3$s</string>
+    <string name="home_ksud_dialog_body">סטטוס: %1$s\nמצורף: %2$s\nמותקן: %3$s</string>
     <string name="ksud_status_up_to_date">מעודכן</string>
     <string name="ksud_status_needs_sync">נדרש סנכרון</string>
     <string name="ksud_status_missing">חסר</string>
@@ -988,8 +988,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">מצב סנכרון: %1$s\\nכלול ב-APK: %2$s (%3$s)\\nמותקן בדיסק: %4$s\\nנטען בהפעלה: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">מצב: %1$s\\nהאש LKM של הקרנל: %2$s\\nהאש LKM כלול: %3$s\\nגרסת UAPI: קרנל %4$s / מנהל %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">מצב סנכרון: %1$s\nכלול ב-APK: %2$s (%3$s)\nמותקן בדיסק: %4$s\nנטען בהפעלה: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">מצב: %1$s\nהאש LKM של הקרנל: %2$s\nהאש LKM כלול: %3$s\nגרסת UAPI: קרנל %4$s / מנהל %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">מודול קרנל ניתן טעינה (LKM)</string>
     <string name="health_lkm_mode_late">LKM בטעינה מאוחרת</string>
     <string name="health_lkm_mode_gki">קרנל מובנה (GKI)</string>

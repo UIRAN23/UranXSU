@@ -457,7 +457,7 @@
     <string name="script_error_invalid_id">module.prop ima manjkajoč ali neveljaven ID.</string>
     <string name="script_error_missing_prop">Manjka datoteka module.prop.</string>
     <string name="script_error_missing_action">Manjka datoteka action.sh.</string>
-    <string name="script_error_unsafe">Datoteka ZIP vsebuje nevarne vnose (absolutne poti, \\\"..\\\", simbolne povezave ali posebne datoteke).</string>
+    <string name="script_error_unsafe">Datoteka ZIP vsebuje nevarne vnose (absolutne poti, \"..\", simbolne povezave ali posebne datoteke).</string>
     <string name="script_error_too_large">Datoteka ZIP je prevelika za razširitev (omejitev: 64 MiB).</string>
     <string name="script_error_corrupt">Datoteka ZIP je poškodovana ali uporablja nepodprto obliko zapisovanja.</string>
     <string name="script_error_params">params.json je neveljaven: %s</string>
@@ -473,7 +473,7 @@
     <string name="script_last_run">Zadnji zagon: %1$s, izhodna koda %2$d</string>
     <string name="script_last_run_version">Zadnji zagon: %1$s (versionCode %2$d), izhodna koda %3$d</string>
     <string name="script_never_run">Na tej napravi še ni bilo zagnano</string>
-    <string name="script_run_confirm">Želite takoj zagnati \\\"%s\\\" s skrbniškimi privilegiji (root)?</string>
+    <string name="script_run_confirm">Želite takoj zagnati \"%s\" s skrbniškimi privilegiji (root)?</string>
     <string name="script_result_success">Skripta se je uspešno zaključila.</string>
     <string name="script_result_not_applicable">Ta skripta ne velja za to napravo (izhodna koda 2).</string>
     <string name="script_result_failed">Skripta ni uspela z izhodno kodo %d.</string>
@@ -809,8 +809,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Stanje sinhronizacije: %1$s\\nVključeno v APK: %2$s (%3$s)\\nNameščeno na disku: %4$s\\nNaloženo ob zagonu: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Način: %1$s\\nRazpršitev jedra LKM: %2$s\\nPriložena razpršitev LKM: %3$s\\nUAPI različica: Jedro %4$s / Upravljalnik %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Stanje sinhronizacije: %1$s\nVključeno v APK: %2$s (%3$s)\nNameščeno na disku: %4$s\nNaloženo ob zagonu: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Način: %1$s\nRazpršitev jedra LKM: %2$s\nPriložena razpršitev LKM: %3$s\nUAPI različica: Jedro %4$s / Upravljalnik %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Naložljiv jedrni modul (LKM)</string>
     <string name="health_lkm_mode_late">Prezno nalaganje LKM</string>
     <string name="health_lkm_mode_gki">Vgrajeno jedro (GKI)</string>

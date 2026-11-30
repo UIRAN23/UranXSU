@@ -474,7 +474,7 @@
     <string name="susfs_standard_logging">Evidentiranje</string>
     <string name="susfs_standard_logging_desc">Omogućava SUSFS kernel zapisnik. Omogućite ga prije prijavljivanja grešaka vezanih za SUSFS.</string>
     <string name="susfs_standard_avc_log_spoofing">Krivotvorenje AVC dnevnika</string>
-    <string name="susfs_standard_avc_log_spoofing_desc">Krivotvori \\'su\\' tcontext u avc dnevniku. Spriječite aplikacije da detektuju su preko starih Android eksploitova.</string>
+    <string name="susfs_standard_avc_log_spoofing_desc">Krivotvori \'su\' tcontext u avc dnevniku. Spriječite aplikacije da detektuju su preko starih Android eksploitova.</string>
     <string name="susfs_standard_hide_sus_mnts">Sakrij SUS montiranja za procese bez SU-a</string>
     <string name="susfs_standard_hide_sus_mnts_desc">Sakriva sus montiranja za procese bez su-a. Ovo će zaobići postavke demontiranja (umount) upravitelja. Podrazumijevano ponašanje je skrivanje samo za aplikacije na listi za demontiranje.</string>
     <string name="susfs_standard_uname">Uname</string>
@@ -490,7 +490,7 @@
     <string name="susfs_standard_not_set">Nije postavljeno</string>
     <string name="susfs_entry_manual_add">Dodaj unos</string>
     <string name="susfs_entry_no_entries">Nema unosa</string>
-    <string name="susfs_entry_no_entries_hint">Kliknite \\\"Dodaj unos\\\" da biste dodali jedan</string>
+    <string name="susfs_entry_no_entries_hint">Kliknite \"Dodaj unos\" da biste dodali jedan</string>
     <string name="susfs_entry_detail">Detalji unosa</string>
     <string name="susfs_entry_cancel">Otkaži</string>
     <string name="susfs_entry_select_subtype">Odaberite podvrstu unosa</string>
@@ -513,8 +513,8 @@
     <string name="susfs_redirect_redirected_path">Ciljna putanja</string>
     <string name="susfs_redirect_uid_scheme">UID šema</string>
     <string name="susfs_redirect_description">Preusmjeri otvaranje ciljne putanje na putanju definisanu od strane korisnika za procese koji odgovaraju odabranoj UID šemi.</string>
-    <string name="susfs_redirect_uid_schemes_description">UID šeme:\\n0: Neprocesi aplikacija (UID &lt; 10000)\\n1: UID 0 root procesi izvan SU domena\\n2: Svi procesi bez SU-a (koristite oprezno)\\n3: Nemontirani procesi aplikacija sa UID ≥ 10000 (koristite oprezno)\\n4: Svi nemontirani procesi, uključujući većinu procesa pokrenutih preko init-a (koristite oprezno)</string>
-    <string name="susfs_redirect_important_notes">Važne napomene:\\n• I ciljna i preusmjerena putanja moraju postojati prije dodavanja unosa.\\n• Morate konfigurisati SELinux dozvole za obje putanje.\\n• Preusmjeravanje utiče samo na procese koji odgovaraju odabranoj UID šemi.</string>
+    <string name="susfs_redirect_uid_schemes_description">UID šeme:\n0: Neprocesi aplikacija (UID &lt; 10000)\n1: UID 0 root procesi izvan SU domena\n2: Svi procesi bez SU-a (koristite oprezno)\n3: Nemontirani procesi aplikacija sa UID ≥ 10000 (koristite oprezno)\n4: Svi nemontirani procesi, uključujući većinu procesa pokrenutih preko init-a (koristite oprezno)</string>
+    <string name="susfs_redirect_important_notes">Važne napomene:\n• I ciljna i preusmjerena putanja moraju postojati prije dodavanja unosa.\n• Morate konfigurisati SELinux dozvole za obje putanje.\n• Preusmjeravanje utiče samo na procese koji odgovaraju odabranoj UID šemi.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">Nije aplikacija</string>
     <string name="susfs_uid_scheme_root_except_su">Root osim SU-a</string>
@@ -543,9 +543,9 @@
     <string name="dynamic_manager_manual_config_summary">Postavite prilagođenu veličinu i heš potpisa</string>
     <string name="dynamic_manager_clear_config">Očisti dinamički upravitelj</string>
     <string name="dynamic_manager_clear_config_summary">Onemogući konfiguraciju dinamičkog upravitelja</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\nkojim upravlja %2$s</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\nkojim upravlja %2$s</string>
     <string name="dynamic_manager_grant_confirm_title">Potvrditi autorizaciju?</string>
-    <string name="dynamic_manager_grant_confirm_message">Odabrana aplikacija će postati dinamički upravitelj. Ako je dinamički upravitelj već konfigurisan, bit će odmah poništen.\\n\\nOvo daje najviši nivo dozvola za ovaj uređaj. Ako ne znate šta ovo znači, otkažite.</string>
+    <string name="dynamic_manager_grant_confirm_message">Odabrana aplikacija će postati dinamički upravitelj. Ako je dinamički upravitelj već konfigurisan, bit će odmah poništen.\n\nOvo daje najviši nivo dozvola za ovaj uređaj. Ako ne znate šta ovo znači, otkažite.</string>
     <string name="dynamic_manager_clear_confirm_title">Očisti dinamički upravitelj</string>
     <string name="dynamic_manager_clear_confirm_message">Jeste li sigurni da želite očistiti konfiguraciju dinamičkog upravitelja?</string>
     <string name="manage_managers">Upravljaj upraviteljima</string>
@@ -558,7 +558,7 @@
     <string name="beta_update_check_failed">Provjera beta ažuriranja nije uspjela. Povucite prema dolje da osvježite i pokušajte ponovo.</string>
     <string name="manager_update_stable">Stabilno ažuriranje</string>
     <string name="manager_update_beta">Beta ažuriranje</string>
-    <string name="manager_update_details">Verzija: %1$s (%2$d)\\nArhitektura: %3$s</string>
+    <string name="manager_update_details">Verzija: %1$s (%2$d)\nArhitektura: %3$s</string>
     <string name="settings_check_beta_update">Provjeri beta ažuriranja</string>
     <string name="settings_check_beta_update_summary">Automatski provjeri beta verzije iz glavne grane</string>
     <string name="enable_floating_bottom_bar">Plutajuća donja traka</string>
@@ -638,7 +638,7 @@
     <string name="script_error_invalid_id">module.prop ima nedostajući ili nevažeći ID.</string>
     <string name="script_error_missing_prop">module.prop nedostaje.</string>
     <string name="script_error_missing_action">action.sh nedostaje.</string>
-    <string name="script_error_unsafe">ZIP sadrži nesigurne stavke (apsolutne putanje, \\\"..\\\", simlinkove ili specijalne datoteke).</string>
+    <string name="script_error_unsafe">ZIP sadrži nesigurne stavke (apsolutne putanje, \"..\", simlinkove ili specijalne datoteke).</string>
     <string name="script_error_too_large">ZIP je prevelik za ekstrakciju (granica: 64 MiB).</string>
     <string name="script_error_corrupt">ZIP je oštećen ili koristi nepodržani format.</string>
     <string name="script_error_params">params.json je nevažeći: %s</string>
@@ -654,7 +654,7 @@
     <string name="script_last_run">Zadnje pokretanje: %1$s, izlazni kod %2$d</string>
     <string name="script_last_run_version">Zadnje pokretanje: %1$s (versionCode %2$d), izlazni kod %3$d</string>
     <string name="script_never_run">Još nije pokrenuto na ovom uređaju</string>
-    <string name="script_run_confirm">Pokreni \\\"%s\\\" s root privilegijama?</string>
+    <string name="script_run_confirm">Pokreni \"%s\" s root privilegijama?</string>
     <string name="script_result_success">Skripta je uspješno završena.</string>
     <string name="script_result_not_applicable">Ova skripta nije primjenjiva na ovaj uređaj (izlazni kod 2).</string>
     <string name="script_result_failed">Skripta nije uspjela s izlaznim kodom %d.</string>
@@ -912,7 +912,7 @@
     <string name="home_ksud_mismatch_warning">Instalirani /data/adb/ksud se razlikuje od verzije menadžera. Dodirnite za sinkronizaciju.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud nedostaje ili je oštećen. Dodirnite za instalaciju i popravku.</string>
     <string name="home_ksud_daemon">ksud Daemon</string>
-    <string name="home_ksud_dialog_body">Status: %1$s\\nUgrađeno: %2$s\\nInstalirano: %3$s</string>
+    <string name="home_ksud_dialog_body">Status: %1$s\nUgrađeno: %2$s\nInstalirano: %3$s</string>
     <string name="ksud_status_up_to_date">Ažurno</string>
     <string name="ksud_status_needs_sync">Potrebna sinkronizacija</string>
     <string name="ksud_status_missing">Nedostaje</string>
@@ -930,7 +930,7 @@
     <string name="custom_texts_filter_all">Sve (%1$d)</string>
     <string name="custom_texts_filter_modified">Izmijenjeno (%1$d)</string>
     <string name="custom_texts_reset_group">Poništi sekciju</string>
-    <string name="custom_texts_reset_group_confirm">Želite li poništiti sve prilagođene tekstove u sekciji \\"%1$s\\"?</string>
+    <string name="custom_texts_reset_group_confirm">Želite li poništiti sve prilagođene tekstove u sekciji \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Nema pronađenih odgovarajućih oznaka</string>
     <string name="system_health_title">Zdravlje sistema i sigurnosna kopija</string>
@@ -989,8 +989,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Status sinkronizacije: %1$s\\nUpakirano u APK: %2$s (%3$s)\\nInstalirano na disk: %4$s\\nUčitano pri pokretanju: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Način rada: %1$s\\nHash kernel LKM-a: %2$s\\nHash upakiranog LKM-a: %3$s\\nUAPI verzija: Kernel %4$s / Upravitelj %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Status sinkronizacije: %1$s\nUpakirano u APK: %2$s (%3$s)\nInstalirano na disk: %4$s\nUčitano pri pokretanju: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Način rada: %1$s\nHash kernel LKM-a: %2$s\nHash upakiranog LKM-a: %3$s\nUAPI verzija: Kernel %4$s / Upravitelj %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Učitavajući modul kernela (LKM)</string>
     <string name="health_lkm_mode_late">Kasno učitani LKM</string>
     <string name="health_lkm_mode_gki">Ugrađeni kernel (GKI)</string>

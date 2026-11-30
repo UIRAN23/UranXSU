@@ -638,7 +638,7 @@
     <string name="script_error_invalid_id">module.prop mangler eller har et ugyldigt id.</string>
     <string name="script_error_missing_prop">module.prop mangler.</string>
     <string name="script_error_missing_action">action.sh mangler.</string>
-    <string name="script_error_unsafe">ZIP-filen indeholder usikre poster (absolutte stier, \\\"..\\\", symbolske links eller specielle filer).</string>
+    <string name="script_error_unsafe">ZIP-filen indeholder usikre poster (absolutte stier, \"..\", symbolske links eller specielle filer).</string>
     <string name="script_error_too_large">ZIP-filen er for stor til at udpakke (grænse: 64 MiB).</string>
     <string name="script_error_corrupt">ZIP-filen er beskadiget eller bruger et ikke-understøttet format.</string>
     <string name="script_error_params">params.json er ugyldig: %s</string>
@@ -654,7 +654,7 @@
     <string name="script_last_run">Sidste kørsel: %1$s, afslutningskode %2$d</string>
     <string name="script_last_run_version">Sidste kørsel: %1$s (versionCode %2$d), afslutningskode %3$d</string>
     <string name="script_never_run">Ikke kørt på denne enhed endnu</string>
-    <string name="script_run_confirm">Vil du køre \\\"%s\\\" med root-rettigheder nu?</string>
+    <string name="script_run_confirm">Vil du køre \"%s\" med root-rettigheder nu?</string>
     <string name="script_result_success">Scriptet afsluttede med succes.</string>
     <string name="script_result_not_applicable">Dette script kan ikke anvendes på denne enhed (afslutningskode 2).</string>
     <string name="script_result_failed">Scriptet mislykkedes med afslutningskode %d.</string>
@@ -912,7 +912,7 @@
     <string name="home_ksud_mismatch_warning">Installeret /data/adb/ksud afviger fra manager-build. Tryk for at synkronisere.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud mangler eller er beskadiget. Tryk for at installere og reparere.</string>
     <string name="home_ksud_daemon">ksud-daæmon</string>
-    <string name="home_ksud_dialog_body">Status: %1$s\\nMedfølgende: %2$s\\nInstalleret: %3$s</string>
+    <string name="home_ksud_dialog_body">Status: %1$s\nMedfølgende: %2$s\nInstalleret: %3$s</string>
     <string name="ksud_status_up_to_date">Opdateret</string>
     <string name="ksud_status_needs_sync">Synkronisering påkrævet</string>
     <string name="ksud_status_missing">Mangler</string>
@@ -931,7 +931,7 @@
     <string name="custom_texts_filter_all">Alle (%1$d)</string>
     <string name="custom_texts_filter_modified">Ændrede (%1$d)</string>
     <string name="custom_texts_reset_group">Nulstil sektion</string>
-    <string name="custom_texts_reset_group_confirm">Nulstil alle tilpassede tekster i sektionen \\\"%1$s\\\"?</string>
+    <string name="custom_texts_reset_group_confirm">Nulstil alle tilpassede tekster i sektionen \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Ingen matchende etiketter fundet</string>
     <string name="system_health_title">Systemtilstand og sikkerhedskopi</string>

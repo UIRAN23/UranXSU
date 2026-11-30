@@ -295,7 +295,7 @@
     <string name="license">Lizenz: %s</string>
     <string name="no_license_text">Kein Lizenztext verfügbar.</string>
     <string name="jailbreak_mode">Jailbreak-Modus</string>
-    <string name="jailbreak_flash_warning">Sie befinden sich im **Jailbreak-Modus**. Das Flashen einer Partition auf einem Gerät mit einem **gesperrten Bootloader** beschädigt AVB (Android Verified Boot) und kann dazu führen, dass das Gerät **nicht mehr bootet**.\\n\\nStellen Sie sicher, dass Ihr Bootloader entsperrt ist, bevor Sie fortfahren!</string>
+    <string name="jailbreak_flash_warning">Sie befinden sich im **Jailbreak-Modus**. Das Flashen einer Partition auf einem Gerät mit einem **gesperrten Bootloader** beschädigt AVB (Android Verified Boot) und kann dazu führen, dass das Gerät **nicht mehr bootet**.\n\nStellen Sie sicher, dass Ihr Bootloader entsperrt ist, bevor Sie fortfahren!</string>
     <string name="jailbreak_flash_warning_countdown">Weiter (%1$d)</string>
     <string name="settings_shell_su_adb_only">Shell-Root auf ADB beschränken</string>
     <string name="settings_shell_su_adb_only_summary">Zusätzliche Überprüfungen für Shells aktivieren: Nur Shell-Prozesse, die von adbd oder einem KernelSU-Root-Prozess initiiert wurden, können Root-Zugriff erhalten</string>
@@ -474,7 +474,7 @@
     <string name="susfs_standard_logging">Protokollierung</string>
     <string name="susfs_standard_logging_desc">Aktiviert das SUSFS-Kernelprotokoll. Vor dem Melden von SUSFS-bezogenen Fehlern aktivieren.</string>
     <string name="susfs_standard_avc_log_spoofing">AVC-Log-Spoofing</string>
-    <string name="susfs_standard_avc_log_spoofing_desc">Täuscht den \\'su\\'-tcontext im AVC-Log vor. Verhindert, dass Apps \\'su\\' über alte Android-Exploits erkennen.</string>
+    <string name="susfs_standard_avc_log_spoofing_desc">Täuscht den \'su\'-tcontext im AVC-Log vor. Verhindert, dass Apps \'su\' über alte Android-Exploits erkennen.</string>
     <string name="susfs_standard_hide_sus_mnts">SUS-Einhängungen für nicht-su-Prozesse ausblenden</string>
     <string name="susfs_standard_hide_sus_mnts_desc">Blendet SUS-Einhängungen für nicht-su-Prozesse aus. Umgeht die Umount-Einstellungen des Managers. Standardverhalten ist das Ausblenden nur für Apps in der Umount-Liste.</string>
     <string name="susfs_standard_uname">Uname</string>
@@ -490,7 +490,7 @@
     <string name="susfs_standard_not_set">Nicht festgelegt</string>
     <string name="susfs_entry_manual_add">Eintrag hinzufügen</string>
     <string name="susfs_entry_no_entries">Keine Einträge</string>
-    <string name="susfs_entry_no_entries_hint">Klicke auf \\\"Eintrag hinzufügen\\\", um einen hinzuzufügen</string>
+    <string name="susfs_entry_no_entries_hint">Klicke auf \"Eintrag hinzufügen\", um einen hinzuzufügen</string>
     <string name="susfs_entry_detail">Eintragsdetails</string>
     <string name="susfs_entry_cancel">Abbrechen</string>
     <string name="susfs_entry_select_subtype">Eintragstyp auswählen</string>
@@ -513,8 +513,8 @@
     <string name="susfs_redirect_redirected_path">Zielpfad</string>
     <string name="susfs_redirect_uid_scheme">UID-Schema</string>
     <string name="susfs_redirect_description">Leitet das Öffnen des Zielpfads für Prozesse, die dem ausgewählten UID-Schema entsprechen, auf einen benutzerdefinierten Pfad um.</string>
-    <string name="susfs_redirect_uid_schemes_description">UID-Schemata:\\n0: Nicht-App-Prozesse (UID &lt; 10000)\\n1: UID 0 Root-Prozesse außerhalb der SU-Domain\\n2: Alle Nicht-SU-Prozesse (mit Vorsicht verwenden)\\n3: Nicht eingehängte App-Prozesse mit UID ≥ 10000 (mit Vorsicht verwenden)\\n4: Alle nicht eingehängten Prozesse, einschließlich der meisten von init gestarteten Prozesse (mit Vorsicht verwenden)</string>
-    <string name="susfs_redirect_important_notes">Wichtige Hinweise:\\n• Sowohl der Zielpfad als auch der umgeleitete Pfad müssen vor dem Hinzufügen eines Eintrags existieren.\\n• Du musst die SELinux-Berechtigungen für beide Pfade konfigurieren.\\n• Die Umleitung betrifft nur Prozesse, die dem ausgewählten UID-Schema entsprechen.</string>
+    <string name="susfs_redirect_uid_schemes_description">UID-Schemata:\n0: Nicht-App-Prozesse (UID &lt; 10000)\n1: UID 0 Root-Prozesse außerhalb der SU-Domain\n2: Alle Nicht-SU-Prozesse (mit Vorsicht verwenden)\n3: Nicht eingehängte App-Prozesse mit UID ≥ 10000 (mit Vorsicht verwenden)\n4: Alle nicht eingehängten Prozesse, einschließlich der meisten von init gestarteten Prozesse (mit Vorsicht verwenden)</string>
+    <string name="susfs_redirect_important_notes">Wichtige Hinweise:\n• Sowohl der Zielpfad als auch der umgeleitete Pfad müssen vor dem Hinzufügen eines Eintrags existieren.\n• Du musst die SELinux-Berechtigungen für beide Pfade konfigurieren.\n• Die Umleitung betrifft nur Prozesse, die dem ausgewählten UID-Schema entsprechen.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">Keine App</string>
     <string name="susfs_uid_scheme_root_except_su">Root außer SU</string>
@@ -543,9 +543,9 @@
     <string name="dynamic_manager_manual_config_summary">Benutzerdefinierte Signaturgröße und -hash festlegen</string>
     <string name="dynamic_manager_clear_config">Dynamischen Manager zurücksetzen</string>
     <string name="dynamic_manager_clear_config_summary">Konfiguration des dynamischen Managers deaktivieren</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\nverwaltet von %2$s</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\nverwaltet von %2$s</string>
     <string name="dynamic_manager_grant_confirm_title">Autorisierung bestätigen?</string>
-    <string name="dynamic_manager_grant_confirm_message">Die ausgewählte App wird zum dynamischen Manager. Wenn bereits ein dynamischer Manager konfiguriert ist, wird dieser sofort ungültig.\\n\\nDadurch wird die höchste Berechtigungsstufe für dieses Gerät gewährt. Wenn du nicht weißt, was das bedeutet, breche ab.</string>
+    <string name="dynamic_manager_grant_confirm_message">Die ausgewählte App wird zum dynamischen Manager. Wenn bereits ein dynamischer Manager konfiguriert ist, wird dieser sofort ungültig.\n\nDadurch wird die höchste Berechtigungsstufe für dieses Gerät gewährt. Wenn du nicht weißt, was das bedeutet, breche ab.</string>
     <string name="dynamic_manager_clear_confirm_title">Dynamischen Manager zurücksetzen</string>
     <string name="dynamic_manager_clear_confirm_message">Mist du sicher, dass du die Konfiguration des dynamischen Managers zurücksetzen möchtest?</string>
     <string name="manage_managers">Manager verwalten</string>
@@ -558,7 +558,7 @@
     <string name="beta_update_check_failed">Fehler bei der Beta-Update-Prüfung. Zum Aktualisieren nach unten ziehen und erneut versuchen.</string>
     <string name="manager_update_stable">Stabiles Update</string>
     <string name="manager_update_beta">Beta-Update</string>
-    <string name="manager_update_details">Version: %1$s (%2$d)\\nArchitektur: %3$s</string>
+    <string name="manager_update_details">Version: %1$s (%2$d)\nArchitektur: %3$s</string>
     <string name="settings_check_beta_update">Nach Beta-Updates suchen</string>
     <string name="settings_check_beta_update_summary">Automatisch nach Beta-Builds aus dem Hauptbranch suchen</string>
     <string name="enable_floating_bottom_bar">Schwebende Bodenleiste</string>

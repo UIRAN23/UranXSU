@@ -918,7 +918,7 @@
     <string name="home_ksud_mismatch_warning">Встановлений /data/adb/ksud відрізняється від збірки менеджера. Торкніться для синхронізації.</string>
     <string name="home_ksud_missing_warning">Файл /data/adb/ksud відсутній або пошкоджений. Торкніться для встановлення та відновлення.</string>
     <string name="home_ksud_daemon">Демон ksud</string>
-    <string name="home_ksud_dialog_body">Статус: %1$s\\nВбудовано: %2$s\\nВстановлено: %3$s</string>
+    <string name="home_ksud_dialog_body">Статус: %1$s\nВбудовано: %2$s\nВстановлено: %3$s</string>
     <string name="ksud_status_up_to_date">Актуально</string>
     <string name="ksud_status_needs_sync">Потрібна синхронізація</string>
     <string name="ksud_status_missing">Відсутній</string>
@@ -937,7 +937,7 @@
     <string name="custom_texts_filter_all">Усі (%1$d)</string>
     <string name="custom_texts_filter_modified">Змінені (%1$d)</string>
     <string name="custom_texts_reset_group">Скинути розділ</string>
-    <string name="custom_texts_reset_group_confirm">Скинути всі користувацькі тексти в розділі \\"%1$s\\"?</string>
+    <string name="custom_texts_reset_group_confirm">Скинути всі користувацькі тексти в розділі \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Не знайдено відповідних міток</string>
     <string name="system_health_title">Стан системи та резервне копіювання</string>
@@ -996,8 +996,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Статус синхронізації: %1$s\\nВбудовано в APK: %2$s (%3$s)\\nВстановлено на диску: %4$s\\nЗавантажено під час завантаження: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Режим: %1$s\\nХеш LKM ядра: %2$s\\nХеш вбудованого LKM: %3$s\\nВерсія UAPI: Ядро %4$s / Менеджер %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Статус синхронізації: %1$s\nВбудовано в APK: %2$s (%3$s)\nВстановлено на диску: %4$s\nЗавантажено під час завантаження: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Режим: %1$s\nХеш LKM ядра: %2$s\nХеш вбудованого LKM: %3$s\nВерсія UAPI: Ядро %4$s / Менеджер %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Завантажуваний модуль ядра (LKM)</string>
     <string name="health_lkm_mode_late">LKM пізнього завантаження</string>
     <string name="health_lkm_mode_gki">Вбудоване ядро (GKI)</string>

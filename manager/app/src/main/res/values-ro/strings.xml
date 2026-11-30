@@ -513,8 +513,8 @@
     <string name="susfs_redirect_redirected_path">Cale țintă</string>
     <string name="susfs_redirect_uid_scheme">Schemă UID</string>
     <string name="susfs_redirect_description">Redirecționează deschiderea căii țintă către o cale definită de utilizator pentru procesele care corespund schemei UID selectate.</string>
-    <string name="susfs_redirect_uid_schemes_description">Scheme UID:\\n0: Procese non-aplicație (UID &lt; 10000)\\n1: Procese root cu UID 0 în afara domeniului SU\\n2: Toate procesele non-SU (folosiți cu precauție)\\n3: Procese de aplicație nemontate cu UID ≥ 10000 (folosiți cu precauție)\\n4: Toate procesele nemontate, inclusiv majoritatea proceselor generate de init (folosiți cu precauție)</string>
-    <string name="susfs_redirect_important_notes">Note importante:\\n• Atât calea țintă, cât și cea redirecționată trebuie să existe înainte de a adăuga o intrare.\\n• Trebuie să configurați permisiunile SELinux pentru ambele căi.\\n• Redirecționarea afectează doar procesele care corespund schemei UID selectate.</string>
+    <string name="susfs_redirect_uid_schemes_description">Scheme UID:\n0: Procese non-aplicație (UID &lt; 10000)\n1: Procese root cu UID 0 în afara domeniului SU\n2: Toate procesele non-SU (folosiți cu precauție)\n3: Procese de aplicație nemontate cu UID ≥ 10000 (folosiți cu precauție)\n4: Toate procesele nemontate, inclusiv majoritatea proceselor generate de init (folosiți cu precauție)</string>
+    <string name="susfs_redirect_important_notes">Note importante:\n• Atât calea țintă, cât și cea redirecționată trebuie să existe înainte de a adăuga o intrare.\n• Trebuie să configurați permisiunile SELinux pentru ambele căi.\n• Redirecționarea afectează doar procesele care corespund schemei UID selectate.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">Non-aplicație</string>
     <string name="susfs_uid_scheme_root_except_su">Root, cu excepția SU</string>
@@ -543,9 +543,9 @@
     <string name="dynamic_manager_manual_config_summary">Setează o dimensiune și un hash personalizate pentru semnătură</string>
     <string name="dynamic_manager_clear_config">Șterge managerul dinamic</string>
     <string name="dynamic_manager_clear_config_summary">Dezactivează configurația managerului dinamic</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\nadministrat de %2$s</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\nadministrat de %2$s</string>
     <string name="dynamic_manager_grant_confirm_title">Confirmă autorizarea?</string>
-    <string name="dynamic_manager_grant_confirm_message">Aplicația selectată va deveni managerul dinamic. Dacă un manager dinamic este deja configurat, acesta va fi invalidat imediat.\\n\\nAceasta acordă cel mai înalt nivel de permisiune pentru acest dispozitiv. Dacă nu știi ce înseamnă acest lucru, anulează.</string>
+    <string name="dynamic_manager_grant_confirm_message">Aplicația selectată va deveni managerul dinamic. Dacă un manager dinamic este deja configurat, acesta va fi invalidat imediat.\n\nAceasta acordă cel mai înalt nivel de permisiune pentru acest dispozitiv. Dacă nu știi ce înseamnă acest lucru, anulează.</string>
     <string name="dynamic_manager_clear_confirm_title">Șterge managerul dinamic</string>
     <string name="dynamic_manager_clear_confirm_message">Sigur dorești să ștergi configurația managerului dinamic?</string>
     <string name="manage_managers">Gestionează managerii</string>
@@ -558,7 +558,7 @@
     <string name="beta_update_check_failed">Verificarea actualizării beta a eșuat. Glisează în jos pentru a reîmprospăta și Încearcă din nou.</string>
     <string name="manager_update_stable">Actualizare stabilă</string>
     <string name="manager_update_beta">Actualizare beta</string>
-    <string name="manager_update_details">Versiune: %1$s (%2$d)\\nArhitectură: %3$s</string>
+    <string name="manager_update_details">Versiune: %1$s (%2$d)\nArhitectură: %3$s</string>
     <string name="settings_check_beta_update">Verifică actualizările beta</string>
     <string name="settings_check_beta_update_summary">Verifică automat versiunile beta din ramura principală</string>
     <string name="enable_floating_bottom_bar">Bară inferioară flotantă</string>
@@ -911,7 +911,7 @@
     <string name="home_ksud_mismatch_warning">Fișierul /data/adb/ksud instalat diferă de versiunea managerului. Atingeți pentru sincronizare.</string>
     <string name="home_ksud_missing_warning">Fișierul /data/adb/ksud lipsește sau este deteriorat. Atingeți pentru instalare și reparare.</string>
     <string name="home_ksud_daemon">Serviciu fundal ksud (Daemon)</string>
-    <string name="home_ksud_dialog_body">Stare: %1$s\\nInclus: %2$s\\nInstalat: %3$s</string>
+    <string name="home_ksud_dialog_body">Stare: %1$s\nInclus: %2$s\nInstalat: %3$s</string>
     <string name="ksud_status_up_to_date">La zi</string>
     <string name="ksud_status_needs_sync">Sincronizare necesară</string>
     <string name="ksud_status_missing">Lipsește</string>
@@ -929,7 +929,7 @@
     <string name="custom_texts_filter_all">Toate (%1$d)</string>
     <string name="custom_texts_filter_modified">Modificate (%1$d)</string>
     <string name="custom_texts_reset_group">Resetează secțiunea</string>
-    <string name="custom_texts_reset_group_confirm">Doriți să resetați toate textele personalizate din secțiunea \\\"%1$s\\\"?</string>
+    <string name="custom_texts_reset_group_confirm">Doriți să resetați toate textele personalizate din secțiunea \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Nu s-au găsit etichete potrivite</string>
     <string name="system_health_title">Starea sistemului și copii de siguranță</string>
@@ -988,8 +988,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Stare sincronizare: %1$s\\nInclus în APK: %2$s (%3$s)\\nInstalat pe disc: %4$s\\nÎncărcat la pornire: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Mod: %1$s\\nHash LKM kernel: %2$s\\nHash LKM inclus: %3$s\\nVersiune UAPI: Kernel %4$s / Manager %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Stare sincronizare: %1$s\nInclus în APK: %2$s (%3$s)\nInstalat pe disc: %4$s\nÎncărcat la pornire: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Mod: %1$s\nHash LKM kernel: %2$s\nHash LKM inclus: %3$s\nVersiune UAPI: Kernel %4$s / Manager %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Modul Kernel Încărcabil (LKM)</string>
     <string name="health_lkm_mode_late">LKM cu încărcare târzie</string>
     <string name="health_lkm_mode_gki">Kernel Integrat (GKI)</string>

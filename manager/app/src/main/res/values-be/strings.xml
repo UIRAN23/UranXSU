@@ -929,7 +929,7 @@
     <string name="custom_texts_filter_all">Усе (%1$d)</string>
     <string name="custom_texts_filter_modified">Змененыя (%1$d)</string>
     <string name="custom_texts_reset_group">Скінуць раздзел</string>
-    <string name="custom_texts_reset_group_confirm">Скінуць усе карыстальніцкія тэксты ў раздзеле \\\"%1$s\\\"?</string>
+    <string name="custom_texts_reset_group_confirm">Скінуць усе карыстальніцкія тэксты ў раздзеле \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Адпаведных пазнак не знойдзена</string>
     <string name="system_health_title">Стан і Рэзервовае капіраванне сістэмы</string>
@@ -988,8 +988,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Стан сінхранізацыі: %1$s\\nСпакавана ў APK: %2$s (%3$s)\\nУсталявана на дыск: %4$s\\nЗагружана пры старце: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Рэжым: %1$s\\nХэш LKM ядра: %2$s\\nХэш спакаванага LKM: %3$s\\nВерсія UAPI: Ядро %4$s / Менеджар %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Стан сінхранізацыі: %1$s\nСпакавана ў APK: %2$s (%3$s)\nУсталявана на дыск: %4$s\nЗагружана пры старце: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Рэжым: %1$s\nХэш LKM ядра: %2$s\nХэш спакаванага LKM: %3$s\nВерсія UAPI: Ядро %4$s / Менеджар %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Загружаны модуль ядра (LKM)</string>
     <string name="health_lkm_mode_late">Пазнейшая загрузка LKM</string>
     <string name="health_lkm_mode_gki">Убудаванае ядро (GKI)</string>

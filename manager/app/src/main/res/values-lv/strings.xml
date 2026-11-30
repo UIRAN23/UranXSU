@@ -513,8 +513,8 @@
     <string name="susfs_redirect_redirected_path">Mērķa ceļš</string>
     <string name="susfs_redirect_uid_scheme">Lietotāja ID (UID) shēma</string>
     <string name="susfs_redirect_description">Pāradresēt mērķa ceļa atvēršanu uz lietotāja definētu ceļu procesiem, kas atbilst izvēlētajai UID shēmai.</string>
-    <string name="susfs_redirect_uid_schemes_description">UID shēmas:\\n0: Necitu procesi (UID &lt; 10000)\\n1: UID 0 root procesi ārpus SU domēna\\n2: Visi nesu procesi (izmantojiet uzmanīgi)\\n3: Neuzmontēti lietotņu procesi ar UID ≥ 10000 (izmantojiet uzmanīgi)\\n4: Visi neuzmontētie procesi, ieskaitot vairumu init izraisīto procesu (izmantojiet uzmanīgi)</string>
-    <string name="susfs_redirect_important_notes">Svarīgas piezīmes:\\n• Gan mērķa, gan pāradresētajiem ceļiem ir jāpastāv pirms ieraksta pievienošanas.\\n• Jums jākonfigurē SELinux atļaujas abiem ceļiem.\\n• Pāradresācija ietekmē tikai procesus, kas atbilst izvēlētajai UID shēmai.</string>
+    <string name="susfs_redirect_uid_schemes_description">UID shēmas:\n0: Necitu procesi (UID &lt; 10000)\n1: UID 0 root procesi ārpus SU domēna\n2: Visi nesu procesi (izmantojiet uzmanīgi)\n3: Neuzmontēti lietotņu procesi ar UID ≥ 10000 (izmantojiet uzmanīgi)\n4: Visi neuzmontētie procesi, ieskaitot vairumu init izraisīto procesu (izmantojiet uzmanīgi)</string>
+    <string name="susfs_redirect_important_notes">Svarīgas piezīmes:\n• Gan mērķa, gan pāradresētajiem ceļiem ir jāpastāv pirms ieraksta pievienošanas.\n• Jums jākonfigurē SELinux atļaujas abiem ceļiem.\n• Pāradresācija ietekmē tikai procesus, kas atbilst izvēlētajai UID shēmai.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">Nelietaotne</string>
     <string name="susfs_uid_scheme_root_except_su">Root, izņemot SU</string>
@@ -543,9 +543,9 @@
     <string name="dynamic_manager_manual_config_summary">Iestatīt pielāgotu paraksta izmēru un jaucējkodu (hash)</string>
     <string name="dynamic_manager_clear_config">Notīrīt dinamisko pārvaldnieku</string>
     <string name="dynamic_manager_clear_config_summary">Atspējot dinamiskā pārvaldnieka konfigurāciju</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\npārvalda %2$s</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\npārvalda %2$s</string>
     <string name="dynamic_manager_grant_confirm_title">Apstiprināt pilnvarojumu?</string>
-    <string name="dynamic_manager_grant_confirm_message">Izvēlētā lietotne kļūs par dinamisko pārvaldnieku. Ja dinamiskais pārvaldnieks jau ir konfigurēts, tas tiks nekavējoties anulēts.\\n\\nTas piešķir augstāko atļauju līmeni šai ierīcei. Ja nezināt, ko tas nozīmē, atceliet.</string>
+    <string name="dynamic_manager_grant_confirm_message">Izvēlētā lietotne kļūs par dinamisko pārvaldnieku. Ja dinamiskais pārvaldnieks jau ir konfigurēts, tas tiks nekavējoties anulēts.\n\nTas piešķir augstāko atļauju līmeni šai ierīcei. Ja nezināt, ko tas nozīmē, atceliet.</string>
     <string name="dynamic_manager_clear_confirm_title">Notīrīt dinamisko pārvaldnieku</string>
     <string name="dynamic_manager_clear_confirm_message">Vai tiešām vēlaties notīrīt dinamiskā pārvaldnieka konfigurāciju?</string>
     <string name="manage_managers">Pārvaldīt pārvaldniekus</string>
@@ -558,7 +558,7 @@
     <string name="beta_update_check_failed">Beta atjauninājumu pārbaude neizdevās. Pavelciet uz leju, lai atsvaidzinātu un mēģinātu vēlreiz.</string>
     <string name="manager_update_stable">Stabils atjauninājums</string>
     <string name="manager_update_beta">Beta atjauninājums</string>
-    <string name="manager_update_details">Versija: %1$s (%2$d)\\nArhitektūra: %3$s</string>
+    <string name="manager_update_details">Versija: %1$s (%2$d)\nArhitektūra: %3$s</string>
     <string name="settings_check_beta_update">Pārbaudīt beta atjauninājumus</string>
     <string name="settings_check_beta_update_summary">Automātiski pārbaudīt beta versijas no galvenā zara (main)</string>
     <string name="enable_floating_bottom_bar">Peldoša apakšējā josla</string>
@@ -638,7 +638,7 @@
     <string name="script_error_invalid_id">Failā module.prop trūkst ID vai tas ir nederīgs.</string>
     <string name="script_error_missing_prop">Trūkst faila module.prop.</string>
     <string name="script_error_missing_action">Trūkst faila action.sh.</string>
-    <string name="script_error_unsafe">ZIP satur nedrošus ierakstus (absolūtos ceļus, \\\"..\\\", simboliskās saites vai īpašos failus).</string>
+    <string name="script_error_unsafe">ZIP satur nedrošus ierakstus (absolūtos ceļus, \"..\", simboliskās saites vai īpašos failus).</string>
     <string name="script_error_too_large">ZIP ir pārāk liels atpakonīšanai (limits: 64 MiB).</string>
     <string name="script_error_corrupt">ZIP ir bojāts vai izmanto neatbalstītu formātu.</string>
     <string name="script_error_params">params.json ir nederīgs: %s</string>
@@ -654,7 +654,7 @@
     <string name="script_last_run">Pēdējā palaišana: %1$s, izejas kods %2$d</string>
     <string name="script_last_run_version">Pēdējā palaišana: %1$s (versionCode %2$d), izejas kods %3$d</string>
     <string name="script_never_run">Šajā ierīcē vēl nav palaists</string>
-    <string name="script_run_confirm">Palaist \\\"%s\\\" ar root tiesībām tūlīt?</string>
+    <string name="script_run_confirm">Palaist \"%s\" ar root tiesībām tūlīt?</string>
     <string name="script_result_success">Skripts veiksmīgi pabeidza darbu.</string>
     <string name="script_result_not_applicable">Šis skripts nav piemērojams šai ierīcei (izejas kods 2).</string>
     <string name="script_result_failed">Skripts neizdevās ar izejas kodu %d.</string>
@@ -912,7 +912,7 @@
     <string name="home_ksud_mismatch_warning">Instalētais /data/adb/ksud atšķiras no pārvaldnieka būvējuma. Pieskarieties, lai sinhronizētu.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud nav atrasts vai ir bojāts. Pieskarieties, lai instalētu un salabotu.</string>
     <string name="home_ksud_daemon">ksud dēmons</string>
-    <string name="home_ksud_dialog_body">Statuss: %1$s\\nKomplektā: %2$s\\nInstalēts: %3$s</string>
+    <string name="home_ksud_dialog_body">Statuss: %1$s\nKomplektā: %2$s\nInstalēts: %3$s</string>
     <string name="ksud_status_up_to_date">Jaunākā versija</string>
     <string name="ksud_status_needs_sync">Nepieciešama sinhronizācija</string>
     <string name="ksud_status_missing">Trūkst</string>
@@ -990,8 +990,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Sinhronizācijas statuss: %1$s\\nIekļauts APK: %2$s (%3$s)\\nInstalēts diskā: %4$s\\nIelādēts startējot: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Režīms: %1$s\\nKodola LKM jaucumkods: %2$s\\nIekļautais LKM jaucumkods: %3$s\\nUAPI versija: Kernel %4$s / Manager %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Sinhronizācijas statuss: %1$s\nIekļauts APK: %2$s (%3$s)\nInstalēts diskā: %4$s\nIelādēts startējot: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Režīms: %1$s\nKodola LKM jaucumkods: %2$s\nIekļautais LKM jaucumkods: %3$s\nUAPI versija: Kernel %4$s / Manager %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Ielādējamais kodola modulis (LKM)</string>
     <string name="health_lkm_mode_late">Vēlu ielādējams LKM</string>
     <string name="health_lkm_mode_gki">Iebūvēts kodols (GKI)</string>

@@ -244,8 +244,7 @@ class SettingsPlatformRepository(
         if (jsonRaw.startsWith("{")) {
             runCatching {
                 val root = org.json.JSONObject(jsonRaw)
-                fun org.json.JSONObject.optLongOrNull(key: String): Long? =
-                    if (has(key) && !isNull(key)) optLong(key) else null
+                fun org.json.JSONObject.optLongOrNull(key: String): Long? = if (has(key) && !isNull(key)) optLong(key) else null
 
                 val su = root.optJSONObject("su_compat")
                 val umount = root.optJSONObject("kernel_umount")

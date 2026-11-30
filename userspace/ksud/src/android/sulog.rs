@@ -583,7 +583,10 @@ fn handle_readable(fd: RawFd, writer: &mut DailyLogWriter) -> Result<ReadState> 
                 || err.raw_os_error() == Some(libc::EAGAIN)
             {
                 if wrote {
-                    writer.writer.flush().context("failed to flush sulog batch")?;
+                    writer
+                        .writer
+                        .flush()
+                        .context("failed to flush sulog batch")?;
                 }
                 return Ok(ReadState::Drained);
             }
@@ -595,7 +598,10 @@ fn handle_readable(fd: RawFd, writer: &mut DailyLogWriter) -> Result<ReadState> 
 
         if read_len == 0 {
             if wrote {
-                writer.writer.flush().context("failed to flush sulog batch")?;
+                writer
+                    .writer
+                    .flush()
+                    .context("failed to flush sulog batch")?;
             }
             return Ok(ReadState::Closed);
         }

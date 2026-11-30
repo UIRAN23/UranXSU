@@ -913,7 +913,7 @@
     <string name="home_ksud_mismatch_warning">インストール済みの /data/adb/ksud がマネージャービルドと異なります。タップして同期してください。</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud が見つからないか破損しています。タップしてインストールおよび修復してください。</string>
     <string name="home_ksud_daemon">ksud デーモン</string>
-    <string name="home_ksud_dialog_body">ステータス: %1$s\\n同梱: %2$s\\nインストール済み: %3$s</string>
+    <string name="home_ksud_dialog_body">ステータス: %1$s\n同梱: %2$s\nインストール済み: %3$s</string>
     <string name="ksud_status_up_to_date">最新です</string>
     <string name="ksud_status_needs_sync">同期が必要です</string>
     <string name="ksud_status_missing">見つかりません</string>
@@ -932,7 +932,7 @@
     <string name="custom_texts_filter_all">すべて（%1$d）</string>
     <string name="custom_texts_filter_modified">変更済み（%1$d）</string>
     <string name="custom_texts_reset_group">セクションをリセット</string>
-    <string name="custom_texts_reset_group_confirm">セクション \\"%1$s\\" のすべてのカスタムテキストをリセットしますか？</string>
+    <string name="custom_texts_reset_group_confirm">セクション \"%1$s\" のすべてのカスタムテキストをリセットしますか？</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">一致するラベルが見つかりません</string>
     <string name="system_health_title">システムの健全性とバックアップ</string>
@@ -991,8 +991,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">同期ステータス: %1$s\\nAPK に同梱: %2$s（%3$s）\\nディスクにインストール済み: %4$s\\n起動時にロード: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">モード: %1$s\\nカーネル LKM ハッシュ: %2$s\\n同梱 LKM ハッシュ: %3$s\\nUAPI バージョン: カーネル %4$s / マネージャー %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">同期ステータス: %1$s\nAPK に同梱: %2$s（%3$s）\nディスクにインストール済み: %4$s\n起動時にロード: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">モード: %1$s\nカーネル LKM ハッシュ: %2$s\n同梱 LKM ハッシュ: %3$s\nUAPI バージョン: カーネル %4$s / マネージャー %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">ロード可能カーネルモジュール（LKM）</string>
     <string name="health_lkm_mode_late">遅延ロード LKM</string>
     <string name="health_lkm_mode_gki">組み込みカーネル（GKI）</string>

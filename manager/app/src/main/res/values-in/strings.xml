@@ -916,7 +916,7 @@
     <string name="home_ksud_mismatch_warning">/data/adb/ksud yang terinstal berbeda dengan versi manager. Ketuk untuk menyinkronkan.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud tidak ada atau rusak. Ketuk untuk menginstal dan memperbaiki.</string>
     <string name="home_ksud_daemon">Daemon ksud</string>
-    <string name="home_ksud_dialog_body">Status: %1$s\\nBawaan: %2$s\\nTerinstal: %3$s</string>
+    <string name="home_ksud_dialog_body">Status: %1$s\nBawaan: %2$s\nTerinstal: %3$s</string>
     <string name="ksud_status_up_to_date">Terbaru</string>
     <string name="ksud_status_needs_sync">Perlu sinkronisasi</string>
     <string name="ksud_status_missing">Tidak ada</string>
@@ -935,7 +935,7 @@
     <string name="custom_texts_filter_all">Semua (%1$d)</string>
     <string name="custom_texts_filter_modified">Dimodifikasi (%1$d)</string>
     <string name="custom_texts_reset_group">Setel ulang bagian</string>
-    <string name="custom_texts_reset_group_confirm">Setel ulang semua teks kustom di bagian \\"%1$s\\"?</string>
+    <string name="custom_texts_reset_group_confirm">Setel ulang semua teks kustom di bagian \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Label yang cocok tidak ditemukan</string>
     <string name="system_health_title">Kesehatan &amp; Cadangan Sistem</string>
@@ -994,8 +994,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Status sinkronisasi: %1$s\\nBawaan di APK: %2$s (%3$s)\\nTerinstal di disk: %4$s\\nDimuat saat booting: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Mode: %1$s\\nHash Kernel LKM: %2$s\\nHash LKM bawaan: %3$s\\nVersi UAPI: Kernel %4$s / Manager %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Status sinkronisasi: %1$s\nBawaan di APK: %2$s (%3$s)\nTerinstal di disk: %4$s\nDimuat saat booting: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Mode: %1$s\nHash Kernel LKM: %2$s\nHash LKM bawaan: %3$s\nVersi UAPI: Kernel %4$s / Manager %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Loadable Kernel Module (LKM)</string>
     <string name="health_lkm_mode_late">LKM muat-lambat</string>
     <string name="health_lkm_mode_gki">Kernel Bawaan (GKI)</string>

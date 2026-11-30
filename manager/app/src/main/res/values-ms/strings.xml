@@ -474,7 +474,7 @@
     <string name="susfs_standard_logging">Penebalan Log</string>
     <string name="susfs_standard_logging_desc">Dayakan log kernel SUSFS. Dayakannya sebelum melaporkan pepijat berkaitan SUSFS.</string>
     <string name="susfs_standard_avc_log_spoofing">Pemalsuan Log AVC</string>
-    <string name="susfs_standard_avc_log_spoofing_desc">Palsukan tcontext \\'su\\' dalam log avc. Halang apl daripada mengesan su melalui eksploitasi Android lama.</string>
+    <string name="susfs_standard_avc_log_spoofing_desc">Palsukan tcontext \'su\' dalam log avc. Halang apl daripada mengesan su melalui eksploitasi Android lama.</string>
     <string name="susfs_standard_hide_sus_mnts">Sembunyikan Pengelek SUS untuk Proses Bukan SU</string>
     <string name="susfs_standard_hide_sus_mnts_desc">Menyembunyikan pengelek sus untuk proses bukan su. Ini akan memintas tetapan umount pengurus. Tingkah laku lalai adalah menyembunyikan hanya untuk apl dalam senarai umount.</string>
     <string name="susfs_standard_uname">Uname</string>
@@ -490,7 +490,7 @@
     <string name="susfs_standard_not_set">Tidak ditetapkan</string>
     <string name="susfs_entry_manual_add">Tambah Entri</string>
     <string name="susfs_entry_no_entries">Tiada entri</string>
-    <string name="susfs_entry_no_entries_hint">Klik \\\"Tambah Entri\\\" untuk menambah satu</string>
+    <string name="susfs_entry_no_entries_hint">Klik \"Tambah Entri\" untuk menambah satu</string>
     <string name="susfs_entry_detail">Butiran Entri</string>
     <string name="susfs_entry_cancel">Batal</string>
     <string name="susfs_entry_select_subtype">Pilih subjenis entri</string>
@@ -513,8 +513,8 @@
     <string name="susfs_redirect_redirected_path">Laluan Sasaran</string>
     <string name="susfs_redirect_uid_scheme">Skim UID</string>
     <string name="susfs_redirect_description">Alihkan pembukaan laluan sasaran ke laluan takrifan pengguna untuk proses yang sepadan dengan skim UID yang dipilih.</string>
-    <string name="susfs_redirect_uid_schemes_description">Skim UID:\\n0: Proses bukan apl (UID &lt; 10000)\\n1: Proses root UID 0 di luar domain SU\\n2: Semua proses bukan SU (guna dengan cermat)\\n3: Proses apl tidak dilekapkan dengan UID ≥ 10000 (guna dengan cermat)\\n4: Semua proses tidak dilekapkan, termasuk kebanyakan proses yang dimulakan init (guna dengan cermat)</string>
-    <string name="susfs_redirect_important_notes">Nota penting:\\n• Kedua-dua laluan sasaran dan yang dialihkan mesti wujud sebelum menambah entri.\\n• Anda mesti mengkonfigurasi kebenaran SELinux untuk kedua-dua laluan.\\n• Pengalihan hanya menjejaskan proses yang sepadan dengan skim UID yang dipilih.</string>
+    <string name="susfs_redirect_uid_schemes_description">Skim UID:\n0: Proses bukan apl (UID &lt; 10000)\n1: Proses root UID 0 di luar domain SU\n2: Semua proses bukan SU (guna dengan cermat)\n3: Proses apl tidak dilekapkan dengan UID ≥ 10000 (guna dengan cermat)\n4: Semua proses tidak dilekapkan, termasuk kebanyakan proses yang dimulakan init (guna dengan cermat)</string>
+    <string name="susfs_redirect_important_notes">Nota penting:\n• Kedua-dua laluan sasaran dan yang dialihkan mesti wujud sebelum menambah entri.\n• Anda mesti mengkonfigurasi kebenaran SELinux untuk kedua-dua laluan.\n• Pengalihan hanya menjejaskan proses yang sepadan dengan skim UID yang dipilih.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">Bukan Apl</string>
     <string name="susfs_uid_scheme_root_except_su">Root kecuali SU</string>
@@ -543,9 +543,9 @@
     <string name="dynamic_manager_manual_config_summary">Tetapkan saiz dan cincangan tandatangan tersuai</string>
     <string name="dynamic_manager_clear_config">Kosongkan pengurus dinamik</string>
     <string name="dynamic_manager_clear_config_summary">Nyahdayakan konfigurasi pengurus dinamik</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\ndiakurasi oleh %2$s</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\ndiakurasi oleh %2$s</string>
     <string name="dynamic_manager_grant_confirm_title">Sahkan kebenaran?</string>
-    <string name="dynamic_manager_grant_confirm_message">Apl yang dipilih akan menjadi pengurus dinamik. Jika pengurus dinamik sudah dikonfigurasikan, ia akan dibatalkan serta-merta.\\n\\nIni memberikan tahap kebenaran tertinggi untuk peranti ini. Jika anda tidak tahu maksudnya, batalkan.</string>
+    <string name="dynamic_manager_grant_confirm_message">Apl yang dipilih akan menjadi pengurus dinamik. Jika pengurus dinamik sudah dikonfigurasikan, ia akan dibatalkan serta-merta.\n\nIni memberikan tahap kebenaran tertinggi untuk peranti ini. Jika anda tidak tahu maksudnya, batalkan.</string>
     <string name="dynamic_manager_clear_confirm_title">Kosongkan pengurus dinamik</string>
     <string name="dynamic_manager_clear_confirm_message">Adakah anda pasti mahu mengkosongkan konfigurasi pengurus dinamik?</string>
     <string name="manage_managers">Urus pengurus</string>
@@ -558,7 +558,7 @@
     <string name="beta_update_check_failed">Semakan kemas kini beta gagal. Tarik ke bawah untuk muat semula dan cuba semula.</string>
     <string name="manager_update_stable">Kemas kini stabil</string>
     <string name="manager_update_beta">Kemas kini beta</string>
-    <string name="manager_update_details">Versi: %1$s (%2$d)\\nArkitektur: %3$s</string>
+    <string name="manager_update_details">Versi: %1$s (%2$d)\nArkitektur: %3$s</string>
     <string name="settings_check_beta_update">Semak kemas kini beta</string>
     <string name="settings_check_beta_update_summary">Semak auto binaan beta daripada cawangan utama</string>
     <string name="enable_floating_bottom_bar">Bar bawah terapung</string>
@@ -912,7 +912,7 @@
     <string name="home_ksud_mismatch_warning">/data/adb/ksud terpasang berbeza daripada binaan pengurus. Ketik untuk segerakkan.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud hilang atau rosak. Ketik untuk pasang dan baiki.</string>
     <string name="home_ksud_daemon">Daemon ksud</string>
-    <string name="home_ksud_dialog_body">Status: %1$s\\nTergabung: %2$s\\nTerpasang: %3$s</string>
+    <string name="home_ksud_dialog_body">Status: %1$s\nTergabung: %2$s\nTerpasang: %3$s</string>
     <string name="ksud_status_up_to_date">Terkini</string>
     <string name="ksud_status_needs_sync">Penyegerakan diperlukan</string>
     <string name="ksud_status_missing">Hilang</string>
@@ -931,7 +931,7 @@
     <string name="custom_texts_filter_all">Semua (%1$d)</string>
     <string name="custom_texts_filter_modified">Diubah suai (%1$d)</string>
     <string name="custom_texts_reset_group">Tetapkan semula seksyen</string>
-    <string name="custom_texts_reset_group_confirm">Tetapkan semula semua teks tersuai dalam seksyen \\\"%1$s\\\"?</string>
+    <string name="custom_texts_reset_group_confirm">Tetapkan semula semua teks tersuai dalam seksyen \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Tiada label sepadan ditemui</string>
     <string name="system_health_title">Kesihatan &amp; Sandaran Sistem</string>
@@ -990,8 +990,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Status penyegerakan: %1$s\\nDibungkus dalam APK: %2$s (%3$s)\\nDipasang pada cakera: %4$s\\nDimuatkan semasa but: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Mod: %1$s\\nCincangan LKM Kernel: %2$s\\nCincangan LKM Dibungkus: %3$s\\nVersi UAPI: Kernel %4$s / Pengurus %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Status penyegerakan: %1$s\nDibungkus dalam APK: %2$s (%3$s)\nDipasang pada cakera: %4$s\nDimuatkan semasa but: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Mod: %1$s\nCincangan LKM Kernel: %2$s\nCincangan LKM Dibungkus: %3$s\nVersi UAPI: Kernel %4$s / Pengurus %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Modul Kernel Boleh Muat (LKM)</string>
     <string name="health_lkm_mode_late">LKM muat lewat</string>
     <string name="health_lkm_mode_gki">Kernel Bina-dalam (GKI)</string>

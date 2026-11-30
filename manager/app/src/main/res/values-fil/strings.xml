@@ -474,7 +474,7 @@
     <string name="susfs_standard_logging">Pag-log</string>
     <string name="susfs_standard_logging_desc">Nag-e-enable ng SUSFS kernel log. I-enable ito bago mag-ulat ng mga bug na nauugnay sa SUSFS.</string>
     <string name="susfs_standard_avc_log_spoofing">AVC Log Spoofing</string>
-    <string name="susfs_standard_avc_log_spoofing_desc">I-spoof ang \\'su\\' tcontext sa avc log. Pigilan ang mga app na matukoy ang su sa pamamagitan ng lumang exploit sa Android.</string>
+    <string name="susfs_standard_avc_log_spoofing_desc">I-spoof ang \'su\' tcontext sa avc log. Pigilan ang mga app na matukoy ang su sa pamamagitan ng lumang exploit sa Android.</string>
     <string name="susfs_standard_hide_sus_mnts">Itago ang mga SUS Mount para sa mga Non-SU Proc</string>
     <string name="susfs_standard_hide_sus_mnts_desc">Itinatago ang mga sus mount para sa mga non-su process. Malalampasan nito ang mga setting ng umount ng manager. Ang default na pag-uugali ay itago lamang para sa mga app sa listahan ng umount.</string>
     <string name="susfs_standard_uname">Uname</string>
@@ -490,7 +490,7 @@
     <string name="susfs_standard_not_set">Hindi nakatakda</string>
     <string name="susfs_entry_manual_add">Magdagdag ng Entry</string>
     <string name="susfs_entry_no_entries">Walang mga entry</string>
-    <string name="susfs_entry_no_entries_hint">I-click ang \\\"Magdagdag ng Entry\\\" upang magdagdag</string>
+    <string name="susfs_entry_no_entries_hint">I-click ang \"Magdagdag ng Entry\" upang magdagdag</string>
     <string name="susfs_entry_detail">Detalye ng Entry</string>
     <string name="susfs_entry_cancel">Kanselahin</string>
     <string name="susfs_entry_select_subtype">Pumili ng subtype ng entry</string>
@@ -513,8 +513,8 @@
     <string name="susfs_redirect_redirected_path">Target Path</string>
     <string name="susfs_redirect_uid_scheme">Scheme ng UID</string>
     <string name="susfs_redirect_description">I-redirect ang pagbubukas ng target path patungo sa isang path na tinukoy ng user para sa mga process na tumutugma sa napiling UID scheme.</string>
-    <string name="susfs_redirect_uid_schemes_description">Mga UID scheme:\\n0: Mga non-app process (UID &lt; 10000)\\n1: Mga UID 0 root process sa labas ng domain ng SU\\n2: Lahat ng non-SU process (gamitin nang may pag-iingat)\\n3: Mga unmounted app process na may UID ≥ 10000 (gamitin nang may pag-iingat)\\n4: Lahat ng unmounted process, kabilang ang karamihan sa mga process na sinimulan ng init (gamitin nang may pag-iingat)</string>
-    <string name="susfs_redirect_important_notes">Mahahalagang tala:\\n• Ang parehong target at redirected path ay dapat umiiral bago magdagdag ng entry.\\n• Dapat mong i-configure ang mga pahintulot ng SELinux para sa parehong path.\\n• Ang redirect ay nakaapekto lamang sa mga process na tumutugma sa napiling UID scheme.</string>
+    <string name="susfs_redirect_uid_schemes_description">Mga UID scheme:\n0: Mga non-app process (UID &lt; 10000)\n1: Mga UID 0 root process sa labas ng domain ng SU\n2: Lahat ng non-SU process (gamitin nang may pag-iingat)\n3: Mga unmounted app process na may UID ≥ 10000 (gamitin nang may pag-iingat)\n4: Lahat ng unmounted process, kabilang ang karamihan sa mga process na sinimulan ng init (gamitin nang may pag-iingat)</string>
+    <string name="susfs_redirect_important_notes">Mahahalagang tala:\n• Ang parehong target at redirected path ay dapat umiiral bago magdagdag ng entry.\n• Dapat mong i-configure ang mga pahintulot ng SELinux para sa parehong path.\n• Ang redirect ay nakaapekto lamang sa mga process na tumutugma sa napiling UID scheme.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">Non App</string>
     <string name="susfs_uid_scheme_root_except_su">Root maliban sa SU</string>
@@ -543,9 +543,9 @@
     <string name="dynamic_manager_manual_config_summary">Magtakda ng custom na laki at hash ng lagda</string>
     <string name="dynamic_manager_clear_config">I-clear ang dynamic manager</string>
     <string name="dynamic_manager_clear_config_summary">I-disable ang configuration ng dynamic manager</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\npinamamahalaan ng %2$s</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\npinamamahalaan ng %2$s</string>
     <string name="dynamic_manager_grant_confirm_title">Kumpirmahin ang awtorisasyon?</string>
-    <string name="dynamic_manager_grant_confirm_message">Ang napiling app ay magiging dynamic manager. Kung naka-configure na ang isang dynamic manager, agad itong mawawalan ng bisa.\\n\\nBinibigyan nito ang pinakamataas na antas ng pahintulot para sa device na ito. Kung hindi mo alam ang ibig sabihin nito, kanselahin.</string>
+    <string name="dynamic_manager_grant_confirm_message">Ang napiling app ay magiging dynamic manager. Kung naka-configure na ang isang dynamic manager, agad itong mawawalan ng bisa.\n\nBinibigyan nito ang pinakamataas na antas ng pahintulot para sa device na ito. Kung hindi mo alam ang ibig sabihin nito, kanselahin.</string>
     <string name="dynamic_manager_clear_confirm_title">I-clear ang dynamic manager</string>
     <string name="dynamic_manager_clear_confirm_message">Sigurado ka bang gusto mong i-clear ang configuration ng dynamic manager?</string>
     <string name="manage_managers">Pamahalaan ang mga manager</string>
@@ -557,7 +557,7 @@
     <string name="beta_update_check_failed">Nabigo ang pagsuri sa pag-update ng beta. Hilahin pababa upang i-refresh at subukan muli.</string>
     <string name="manager_update_stable">Stable update</string>
     <string name="manager_update_beta">Beta update</string>
-    <string name="manager_update_details">Bersyon: %1$s (%2$d)\\nArkitektura: %3$s</string>
+    <string name="manager_update_details">Bersyon: %1$s (%2$d)\nArkitektura: %3$s</string>
     <string name="settings_check_beta_update">Suriin ang mga pag-update ng beta</string>
     <string name="settings_check_beta_update_summary">Awtomatikong suriin ang mga beta build mula sa pangunahing branch</string>
     <string name="enable_floating_bottom_bar">Lumulutang na bottom bar</string>
@@ -637,7 +637,7 @@
     <string name="script_error_invalid_id">Nawawala o may invalid na id ang module.prop.</string>
     <string name="script_error_missing_prop">Nawawala ang module.prop.</string>
     <string name="script_error_missing_action">Nawawala ang action.sh.</string>
-    <string name="script_error_unsafe">Naglalaman ang ZIP ng mga hindi ligtas na entry (mga absolute path, \\\"..\\\", symlink o mga espesyal na file).</string>
+    <string name="script_error_unsafe">Naglalaman ang ZIP ng mga hindi ligtas na entry (mga absolute path, \"..\", symlink o mga espesyal na file).</string>
     <string name="script_error_too_large">Napakalaki ng ZIP para i-extract (limit: 64 MiB).</string>
     <string name="script_error_corrupt">Sira ang ZIP o gumagamit ng hindi suportadong format.</string>
     <string name="script_error_params">Invalid ang params.json: %s</string>
@@ -653,7 +653,7 @@
     <string name="script_last_run">Huling pinatakbo: %1$s, exit code %2$d</string>
     <string name="script_last_run_version">Huling pinatakbo: %1$s (versionCode %2$d), exit code %3$d</string>
     <string name="script_never_run">Hindi pa pinatakbo sa device na ito</string>
-    <string name="script_run_confirm">Patakbuhin ang \\\"%s\\\" gamit ang mga pribilehiyo ng root ngayon?</string>
+    <string name="script_run_confirm">Patakbuhin ang \"%s\" gamit ang mga pribilehiyo ng root ngayon?</string>
     <string name="script_result_success">Matagumpay na natapos ang script.</string>
     <string name="script_result_not_applicable">Hindi naaangkop ang script na ito sa device na ito (exit code 2).</string>
     <string name="script_result_failed">Nabigo ang script na may exit code %d.</string>
@@ -910,7 +910,7 @@
     <string name="home_ksud_mismatch_warning">Ang naka-install na /data/adb/ksud ay naiiba sa build ng manager. I-tap para i-sync.</string>
     <string name="home_ksud_missing_warning">Nawawala o sira ang /data/adb/ksud. I-tap para i-install at ayusin.</string>
     <string name="home_ksud_daemon">ksud Daemon</string>
-    <string name="home_ksud_dialog_body">Status: %1$s\\nNaka-bundle: %2$s\\nNaka-install: %3$s</string>
+    <string name="home_ksud_dialog_body">Status: %1$s\nNaka-bundle: %2$s\nNaka-install: %3$s</string>
     <string name="ksud_status_up_to_date">Napapanahon</string>
     <string name="ksud_status_needs_sync">Kailangan ng pagsasabay (sync)</string>
     <string name="ksud_status_missing">Nawawala</string>
@@ -928,7 +928,7 @@
     <string name="custom_texts_filter_all">Lahat (%1$d)</string>
     <string name="custom_texts_filter_modified">Binago (%1$d)</string>
     <string name="custom_texts_reset_group">I-reset ang seksyon</string>
-    <string name="custom_texts_reset_group_confirm">I-reset ang lahat ng custom na text sa seksyong \\\"%1$s\\\"?</string>
+    <string name="custom_texts_reset_group_confirm">I-reset ang lahat ng custom na text sa seksyong \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Walang nakitang tumutugmang label</string>
     <string name="system_health_title">System Health at Backup</string>
@@ -987,8 +987,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Katayuan ng pag-sync: %1$s\\nKasama sa APK: %2$s (%3$s)\\nNaka-install sa disk: %4$s\\nNa-load sa pag-boot: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Mode: %1$s\\nHash ng Kernel LKM: %2$s\\nHash ng Kasamang LKM: %3$s\\nBersyon ng UAPI: Kernel %4$s / Manager %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Katayuan ng pag-sync: %1$s\nKasama sa APK: %2$s (%3$s)\nNaka-install sa disk: %4$s\nNa-load sa pag-boot: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Mode: %1$s\nHash ng Kernel LKM: %2$s\nHash ng Kasamang LKM: %3$s\nBersyon ng UAPI: Kernel %4$s / Manager %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Loadable Kernel Module (LKM)</string>
     <string name="health_lkm_mode_late">Late-load LKM</string>
     <string name="health_lkm_mode_gki">Built-in Kernel (GKI)</string>

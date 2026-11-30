@@ -917,7 +917,7 @@
     <string name="home_ksud_mismatch_warning">Yüklü /data/adb/ksud, yönetici derlemesinden farklı. Senkronize etmek için dokun.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud eksik veya hasarlı. Yüklemek ve onarmak için dokun.</string>
     <string name="home_ksud_daemon">ksud Daemon</string>
-    <string name="home_ksud_dialog_body">Durum: %1$s\\nPaketlenen: %2$s\\nYüklü: %3$s</string>
+    <string name="home_ksud_dialog_body">Durum: %1$s\nPaketlenen: %2$s\nYüklü: %3$s</string>
     <string name="ksud_status_up_to_date">Güncel</string>
     <string name="ksud_status_needs_sync">Senkronizasyon gerekli</string>
     <string name="ksud_status_missing">Eksik</string>
@@ -936,7 +936,7 @@
     <string name="custom_texts_filter_all">Tümü (%1$d)</string>
     <string name="custom_texts_filter_modified">Değiştirilen (%1$d)</string>
     <string name="custom_texts_reset_group">Bölümü sıfırla</string>
-    <string name="custom_texts_reset_group_confirm">\\"%1$s\\" bölümündeki tüm özel metinler sıfırlansın mı?</string>
+    <string name="custom_texts_reset_group_confirm">\"%1$s\" bölümündeki tüm özel metinler sıfırlansın mı?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Eşleşen etiket bulunamadı</string>
     <string name="system_health_title">Sistem Sağlığı ve Yedekleme</string>
@@ -995,8 +995,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Senkronizasyon durumu: %1$s\\nAPK içinde paketlenmiş: %2$s (%3$s)\\nDiskte yüklü: %4$s\\nÖnyüklemede yüklendi: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Mod: %1$s\\nÇekirdek LKM heşi: %2$s\\nPaketlenen LKM heşi: %3$s\\nUAPI sürümü: Çekirdek %4$s / Yönetici %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Senkronizasyon durumu: %1$s\nAPK içinde paketlenmiş: %2$s (%3$s)\nDiskte yüklü: %4$s\nÖnyüklemede yüklendi: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Mod: %1$s\nÇekirdek LKM heşi: %2$s\nPaketlenen LKM heşi: %3$s\nUAPI sürümü: Çekirdek %4$s / Yönetici %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Yüklenebilir Çekirdek Modülü (LKM)</string>
     <string name="health_lkm_mode_late">Geç yüklenen LKM</string>
     <string name="health_lkm_mode_gki">Yerleşik Çekirdek (GKI)</string>

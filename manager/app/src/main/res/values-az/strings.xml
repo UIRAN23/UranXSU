@@ -474,7 +474,7 @@
     <string name="susfs_standard_logging">Loqların qeydi</string>
     <string name="susfs_standard_logging_desc">SUSFS kernel loqlarını aktivləşdirir. SUSFS ilə əlaqədar səhvləri bildirmezdən əvvəl bunu aktivləşdirin.</string>
     <string name="susfs_standard_avc_log_spoofing">AVC Log Spoofing</string>
-    <string name="susfs_standard_avc_log_spoofing_desc">AVC loqlarında \\'su\\' tcontext-ini saxtalaşdırın. Tətbiqlərin köhnə Android istismarı vasitəsilə su-nu aşkar etməsinin qarşısını alın.</string>
+    <string name="susfs_standard_avc_log_spoofing_desc">AVC loqlarında \'su\' tcontext-ini saxtalaşdırın. Tətbiqlərin köhnə Android istismarı vasitəsilə su-nu aşkar etməsinin qarşısını alın.</string>
     <string name="susfs_standard_hide_sus_mnts">Qeyri-SU Proseslər üçün SUS Mounts-u gizlət</string>
     <string name="susfs_standard_hide_sus_mnts_desc">Qeyri-su prosesləri üçün sus montajlarını gizlədir. Bu, menecerin umount ayarlarından yan keçəcək. Defolt davranış yalnız umount siyahısındakı tətbiqlər üçün gizlətməkdir.</string>
     <string name="susfs_standard_uname">Uname</string>
@@ -490,7 +490,7 @@
     <string name="susfs_standard_not_set">Təyin edilməyib</string>
     <string name="susfs_entry_manual_add">Giriş əlavə et</string>
     <string name="susfs_entry_no_entries">Giriş yoxdur</string>
-    <string name="susfs_entry_no_entries_hint">Əlavə etmək üçün \\\"Giriş əlavə et\\\" üzərinə klikləyin</string>
+    <string name="susfs_entry_no_entries_hint">Əlavə etmək üçün \"Giriş əlavə et\" üzərinə klikləyin</string>
     <string name="susfs_entry_detail">Giriş təfərrüatı</string>
     <string name="susfs_entry_cancel">Ləğv et</string>
     <string name="susfs_entry_select_subtype">Giriş alt növünü seçin</string>
@@ -513,8 +513,8 @@
     <string name="susfs_redirect_redirected_path">Hədəf Yolu</string>
     <string name="susfs_redirect_uid_scheme">UID Sxemi</string>
     <string name="susfs_redirect_description">Seçilmiş UID sxeminə uyğun proseslər üçün hədəf yolun açılmasını istifadəçi tərəfindən müəyyən edilmiş yola yönləndirin.</string>
-    <string name="susfs_redirect_uid_schemes_description">UID sxemləri:\\n0: Qeyri-tətbiq prosesləri (UID &lt; 10000)\\n1: SU domenindən kənarda UID 0 root prosesləri\\n2: Bütün qeyri-SU prosesləri (ehtiyatla istifadə edin)\\n3: UID ≥ 10000 olan montaj edilməmiş tətbiq prosesləri (ehtiyatla istifadə edin)\\n4: Əksər init tərəfindən yaradılan proseslər daxil olmaqla bütün montaj edilməmiş proseslər (ehtiyatla istifadə edin)</string>
-    <string name="susfs_redirect_important_notes">Vacib qeydlər:\\n• Giriş əlavə etməzdən əvvəl həm hədəf, həm də yönləndirilmiş yollar mövcud olmalıdır.\\n• Hər iki yol üçün SELinux icazələrini yapılandırmalısınız.\\n• İstiqamətləndirmə yalnız seçilmiş UID sxeminə uyğun gələn proseslərə təsir edir.</string>
+    <string name="susfs_redirect_uid_schemes_description">UID sxemləri:\n0: Qeyri-tətbiq prosesləri (UID &lt; 10000)\n1: SU domenindən kənarda UID 0 root prosesləri\n2: Bütün qeyri-SU prosesləri (ehtiyatla istifadə edin)\n3: UID ≥ 10000 olan montaj edilməmiş tətbiq prosesləri (ehtiyatla istifadə edin)\n4: Əksər init tərəfindən yaradılan proseslər daxil olmaqla bütün montaj edilməmiş proseslər (ehtiyatla istifadə edin)</string>
+    <string name="susfs_redirect_important_notes">Vacib qeydlər:\n• Giriş əlavə etməzdən əvvəl həm hədəf, həm də yönləndirilmiş yollar mövcud olmalıdır.\n• Hər iki yol üçün SELinux icazələrini yapılandırmalısınız.\n• İstiqamətləndirmə yalnız seçilmiş UID sxeminə uyğun gələn proseslərə təsir edir.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">Qeyri-Tətbiq</string>
     <string name="susfs_uid_scheme_root_except_su">SU xaric Root</string>
@@ -543,9 +543,9 @@
     <string name="dynamic_manager_manual_config_summary">Xüsusi imza ölçüsü və heş təyin edin</string>
     <string name="dynamic_manager_clear_config">Dinamik meneceri təmizlə</string>
     <string name="dynamic_manager_clear_config_summary">Dinamik menecer konfiqurasiyasını söndür</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\nidarə edən: %2$s</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\nidarə edən: %2$s</string>
     <string name="dynamic_manager_grant_confirm_title">Avtorizasiyanı təsdiqləyin?</string>
-    <string name="dynamic_manager_grant_confirm_message">Seçilmiş tətbiq dinamik menecer olacaq. Əgər artıq dinamik menecer konfiqurasiya edilibsə, dərhal etibarsız sayılacaq.\\n\\nBu, bu cihaz üçün ən yüksək icazə səviyyəsini verir. Bunun nə demək olduğunu bilmirsinizsə, ləğv edin.</string>
+    <string name="dynamic_manager_grant_confirm_message">Seçilmiş tətbiq dinamik menecer olacaq. Əgər artıq dinamik menecer konfiqurasiya edilibsə, dərhal etibarsız sayılacaq.\n\nBu, bu cihaz üçün ən yüksək icazə səviyyəsini verir. Bunun nə demək olduğunu bilmirsinizsə, ləğv edin.</string>
     <string name="dynamic_manager_clear_confirm_title">Dinamik meneceri təmizlə</string>
     <string name="dynamic_manager_clear_confirm_message">Dinamik menecer konfiqurasiyasını təmizləmək istədiyinizə əminsinizmi?</string>
     <string name="manage_managers">Menecerləri idarə et</string>
@@ -558,7 +558,7 @@
     <string name="beta_update_check_failed">Beta yeniləmə yoxlaması uğursuz oldu. Yeniləmək üçün aşağı çəkin və yenidən cəhd edin.</string>
     <string name="manager_update_stable">Stabil yeniləmə</string>
     <string name="manager_update_beta">Beta yeniləmə</string>
-    <string name="manager_update_details">Versiya: %1$s (%2$d)\\nArxitektura: %3$s</string>
+    <string name="manager_update_details">Versiya: %1$s (%2$d)\nArxitektura: %3$s</string>
     <string name="settings_check_beta_update">Beta yeniləmələrini yoxla</string>
     <string name="settings_check_beta_update_summary">Əsas qoldan beta qurğularını avtomatik yoxla</string>
     <string name="enable_floating_bottom_bar">Üzen alt panel</string>
@@ -638,7 +638,7 @@
     <string name="script_error_invalid_id">module.prop faylında ID çatışmır və ya etibarsızdır.</string>
     <string name="script_error_missing_prop">module.prop çatışmır.</string>
     <string name="script_error_missing_action">action.sh çatışmır.</string>
-    <string name="script_error_unsafe">ZIP faylında təhlükəli girişlər var (mütləq yollar, \\\"..\\\", simvolik keçidlər və ya xüsusi fayllar).</string>
+    <string name="script_error_unsafe">ZIP faylında təhlükəli girişlər var (mütləq yollar, \"..\", simvolik keçidlər və ya xüsusi fayllar).</string>
     <string name="script_error_too_large">ZIP çıxarmaq üçün çox böyükdür (limit: 64 MiB).</string>
     <string name="script_error_corrupt">ZIP zədələnib və ya dəstəklənməyən formatdan istifadə edir.</string>
     <string name="script_error_params">params.json etibarsızdır: %s</string>
@@ -654,7 +654,7 @@
     <string name="script_last_run">Son icra: %1$s, çıxış kodu %2$d</string>
     <string name="script_last_run_version">Son icra: %1$s (versionCode %2$d), çıxış kodu %3$d</string>
     <string name="script_never_run">Bu cihazda hələ işlədilməyib</string>
-    <string name="script_run_confirm">\\\"%s\\\" skriptini indi root hüquqları ilə icra etmək istəyirsinizmi?</string>
+    <string name="script_run_confirm">\"%s\" skriptini indi root hüquqları ilə icra etmək istəyirsinizmi?</string>
     <string name="script_result_success">Skript uğurla başa çatdı.</string>
     <string name="script_result_not_applicable">Bu skript bu cihaz üçün tətbiq oluna bilməz (çıxış kodu 2).</string>
     <string name="script_result_failed">Skript %d çıxış kodu ilə uğursuz oldu.</string>

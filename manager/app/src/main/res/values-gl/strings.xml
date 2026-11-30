@@ -732,7 +732,7 @@
     <string name="home_ksud_mismatch_warning">O /data/adb/ksud instalado difire da compilación do xestor. Toca para sincronizar.</string>
     <string name="home_ksud_missing_warning">Falta /data/adb/ksud ou está danado. Toca para instalar e reparar.</string>
     <string name="home_ksud_daemon">Servizo ksud</string>
-    <string name="home_ksud_dialog_body">Estado: %1$s\\nAxuntado: %2$s\\nInstalado: %3$s</string>
+    <string name="home_ksud_dialog_body">Estado: %1$s\nAxuntado: %2$s\nInstalado: %3$s</string>
     <string name="ksud_status_up_to_date">Actualizado</string>
     <string name="ksud_status_needs_sync">Sincronización requirida</string>
     <string name="ksud_status_missing">Faltante</string>
@@ -751,7 +751,7 @@
     <string name="custom_texts_filter_all">Todos (%1$d)</string>
     <string name="custom_texts_filter_modified">Modificados (%1$d)</string>
     <string name="custom_texts_reset_group">Restablecer sección</string>
-    <string name="custom_texts_reset_group_confirm">Restablecer todos os textos personalizados na sección \\\"%1$s\\\"?</string>
+    <string name="custom_texts_reset_group_confirm">Restablecer todos os textos personalizados na sección \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Non se atoparon etiquetas coincidentes</string>
     <string name="system_health_title">Estado do sistema e copia de seguridade</string>
@@ -810,8 +810,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Estado de sincronización: %1$s\\nIncluído no APK: %2$s (%3$s)\\nInstalado no disco: %4$s\\nCargado ao iniciar: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Modo: %1$s\\nHash do LKM do núcleo: %2$s\\nHash do LKM incluído: %3$s\\nVersión UAPI: Kernel %4$s / Xestor %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Estado de sincronización: %1$s\nIncluído no APK: %2$s (%3$s)\nInstalado no disco: %4$s\nCargado ao iniciar: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Modo: %1$s\nHash do LKM do núcleo: %2$s\nHash do LKM incluído: %3$s\nVersión UAPI: Kernel %4$s / Xestor %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Módulo de núcleo cargable (LKM)</string>
     <string name="health_lkm_mode_late">LKM de carga tardía</string>
     <string name="health_lkm_mode_gki">Núcleo integrado (GKI)</string>

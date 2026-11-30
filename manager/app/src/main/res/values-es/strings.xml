@@ -557,8 +557,8 @@
     <string name="susfs_redirect_redirected_path">Ruta de destino</string>
     <string name="susfs_redirect_uid_scheme">Esquema de UID</string>
     <string name="susfs_redirect_description">Redirigir la apertura de la ruta de destino a una ruta definida por el usuario para los procesos que coincidan con el esquema de UID seleccionado.</string>
-    <string name="susfs_redirect_uid_schemes_description">Esquemas de UID:\\n0: Procesos que no son de aplicaciones (UID &lt; 10000)\\n1: Procesos root con UID 0 fuera del dominio SU\\n2: Todos los procesos que no son SU (usar con precaución)\\n3: Procesos de aplicaciones no montadas con UID ≥ 10000 (usar con precaución)\\n4: Todos los procesos no montados, incluidos la mayoría de los procesos generados por init (usar con precaución)</string>
-    <string name="susfs_redirect_important_notes">Notas importantes:\\n• Tanto la ruta de destino como la redirigida deben existir antes de agregar una entrada.\\n• Debe configurar los permisos de SELinux para ambas rutas.\\n• La redirección solo afecta a los procesos que coinciden con el esquema de UID seleccionado.</string>
+    <string name="susfs_redirect_uid_schemes_description">Esquemas de UID:\n0: Procesos que no son de aplicaciones (UID &lt; 10000)\n1: Procesos root con UID 0 fuera del dominio SU\n2: Todos los procesos que no son SU (usar con precaución)\n3: Procesos de aplicaciones no montadas con UID ≥ 10000 (usar con precaución)\n4: Todos los procesos no montados, incluidos la mayoría de los procesos generados por init (usar con precaución)</string>
+    <string name="susfs_redirect_important_notes">Notas importantes:\n• Tanto la ruta de destino como la redirigida deben existir antes de agregar una entrada.\n• Debe configurar los permisos de SELinux para ambas rutas.\n• La redirección solo afecta a los procesos que coinciden con el esquema de UID seleccionado.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">No es aplicación</string>
     <string name="susfs_uid_scheme_root_except_su">Root excepto SU</string>
@@ -587,9 +587,9 @@
     <string name="dynamic_manager_manual_config_summary">Establecer un tamaño y hash de firma personalizados</string>
     <string name="dynamic_manager_clear_config">Borrar administrador dinámico</string>
     <string name="dynamic_manager_clear_config_summary">Deshabilitar la configuración del administrador dinámico</string>
-    <string name="dynamic_manager_fixed_manager_summary">%1$s\\nadministrado por %2$s</string>
+    <string name="dynamic_manager_fixed_manager_summary">%1$s\nadministrado por %2$s</string>
     <string name="dynamic_manager_grant_confirm_title">¿Confirmar autorización?</string>
-    <string name="dynamic_manager_grant_confirm_message">La aplicación seleccionada se convertirá en el administrador dinámico. Si ya hay un administrador dinámico configurado, se invalidará inmediatamente.\\n\\nEsto otorga el nivel de permiso más alto para este dispositivo. Si no sabe lo que esto significa, cancele.</string>
+    <string name="dynamic_manager_grant_confirm_message">La aplicación seleccionada se convertirá en el administrador dinámico. Si ya hay un administrador dinámico configurado, se invalidará inmediatamente.\n\nEsto otorga el nivel de permiso más alto para este dispositivo. Si no sabe lo que esto significa, cancele.</string>
     <string name="dynamic_manager_clear_confirm_title">Borrar administrador dinámico</string>
     <string name="dynamic_manager_clear_confirm_message">¿Está seguro de que desea borrar la configuración del administrador dinámico?</string>
     <string name="manage_managers">Administrar administradores</string>
@@ -602,7 +602,7 @@
     <string name="beta_update_check_failed">Error al buscar actualizaciones beta. Deslice hacia abajo para actualizar e inténtelo de nuevo.</string>
     <string name="manager_update_stable">Actualización estable</string>
     <string name="manager_update_beta">Actualización beta</string>
-    <string name="manager_update_details">Versión: %1$s (%2$d)\\nArquitectura: %3$s</string>
+    <string name="manager_update_details">Versión: %1$s (%2$d)\nArquitectura: %3$s</string>
     <string name="settings_check_beta_update">Buscar actualizaciones beta</string>
     <string name="settings_check_beta_update_summary">Buscar automáticamente compilaciones beta de la rama principal</string>
     <string name="enable_floating_bottom_bar">Barra inferior flotante</string>

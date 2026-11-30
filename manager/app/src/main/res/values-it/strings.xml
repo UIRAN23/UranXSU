@@ -912,7 +912,7 @@
     <string name="home_ksud_mismatch_warning">Il file /data/adb/ksud installato è diverso dalla build del manager. Tocca per sincronizzare.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud mancante o danneggiato. Tocca per installare e riparare.</string>
     <string name="home_ksud_daemon">Daemon ksud</string>
-    <string name="home_ksud_dialog_body">Stato: %1$s\\nIncluso: %2$s\\nInstallato: %3$s</string>
+    <string name="home_ksud_dialog_body">Stato: %1$s\nIncluso: %2$s\nInstallato: %3$s</string>
     <string name="ksud_status_up_to_date">Aggiornato</string>
     <string name="ksud_status_needs_sync">Sincronizzazione richiesta</string>
     <string name="ksud_status_missing">Mancante</string>
@@ -931,7 +931,7 @@
     <string name="custom_texts_filter_all">Tutti (%1$d)</string>
     <string name="custom_texts_filter_modified">Modificati (%1$d)</string>
     <string name="custom_texts_reset_group">Ripristina sezione</string>
-    <string name="custom_texts_reset_group_confirm">Ripristinare tutti i testi personalizzati nella sezione \\\"%1$s\\\"?</string>
+    <string name="custom_texts_reset_group_confirm">Ripristinare tutti i testi personalizzati nella sezione \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Nessuna etichetta corrispondente trovata</string>
     <string name="system_health_title">Stato del sistema e backup</string>
@@ -990,8 +990,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Stato sincronizzazione: %1$s\\nIncluso nell\'APK: %2$s (%3$s)\\nInstallato su disco: %4$s\\nCaricato all\'avvio: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Modalità: %1$s\\nHash LKM kernel: %2$s\\nHash LKM incluso: %3$s\\nVersione UAPI: Kernel %4$s / Manager %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Stato sincronizzazione: %1$s\nIncluso nell\'APK: %2$s (%3$s)\nInstallato su disco: %4$s\nCaricato all\'avvio: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Modalità: %1$s\nHash LKM kernel: %2$s\nHash LKM incluso: %3$s\nVersione UAPI: Kernel %4$s / Manager %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Loadable Kernel Module (LKM)</string>
     <string name="health_lkm_mode_late">LKM a caricamento tardivo</string>
     <string name="health_lkm_mode_gki">Kernel integrato (GKI)</string>

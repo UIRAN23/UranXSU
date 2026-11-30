@@ -916,7 +916,7 @@
     <string name="home_ksud_mismatch_warning">/data/adb/ksud đã cài đặt khác với bản dựng trình quản lý. Nhấn để đồng bộ hóa.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud bị thiếu hoặc bị hỏng. Nhấn để cài đặt và sửa chữa.</string>
     <string name="home_ksud_daemon">Tiến trình nền ksud</string>
-    <string name="home_ksud_dialog_body">Trạng thái: %1$s\\nĐi kèm: %2$s\\nĐã cài đặt: %3$s</string>
+    <string name="home_ksud_dialog_body">Trạng thái: %1$s\nĐi kèm: %2$s\nĐã cài đặt: %3$s</string>
     <string name="ksud_status_up_to_date">Đã cập nhật</string>
     <string name="ksud_status_needs_sync">Cần đồng bộ hóa</string>
     <string name="ksud_status_missing">Bị thiếu</string>
@@ -935,7 +935,7 @@
     <string name="custom_texts_filter_all">Tất cả (%1$d)</string>
     <string name="custom_texts_filter_modified">Đã sửa đổi (%1$d)</string>
     <string name="custom_texts_reset_group">Đặt lại phần</string>
-    <string name="custom_texts_reset_group_confirm">Đặt lại tất cả văn bản tùy chỉnh trong phần \\"%1$s\\"?</string>
+    <string name="custom_texts_reset_group_confirm">Đặt lại tất cả văn bản tùy chỉnh trong phần \"%1$s\"?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">Không tìm thấy nhãn phù hợp</string>
     <string name="system_health_title">Sức khỏe hệ thống &amp; Sao lưu</string>
@@ -994,8 +994,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">Trạng thái đồng bộ: %1$s\\nĐi kèm trong APK: %2$s (%3$s)\\nĐã cài đặt trên đĩa: %4$s\\nĐã tải khi khởi động: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">Chế độ: %1$s\\nMã băm Kernel LKM: %2$s\\nMã băm LKM đi kèm: %3$s\\nPhiên bản UAPI: Kernel %4$s / Trình quản lý %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">Trạng thái đồng bộ: %1$s\nĐi kèm trong APK: %2$s (%3$s)\nĐã cài đặt trên đĩa: %4$s\nĐã tải khi khởi động: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">Chế độ: %1$s\nMã băm Kernel LKM: %2$s\nMã băm LKM đi kèm: %3$s\nPhiên bản UAPI: Kernel %4$s / Trình quản lý %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">Loadable Kernel Module (LKM)</string>
     <string name="health_lkm_mode_late">Late-load LKM</string>
     <string name="health_lkm_mode_gki">Built-in Kernel (GKI)</string>

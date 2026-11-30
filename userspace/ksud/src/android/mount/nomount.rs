@@ -255,7 +255,7 @@ fn run_nm(args: &[&str]) -> Result<String> {
     Ok(stdout)
 }
 
-const NOMOUNT_MAGIC_SIG: u64 = 0x4E4F_4D4F_554E_54;
+const NOMOUNT_MAGIC_SIG: u64 = 0x004E_4F4D_4F55_4E54;
 const NM_CMD_GET_VERSION: u32 = 1;
 const NM_CMD_ADD_UID: u32 = 4;
 const NM_CMD_DEL_UID: u32 = 5;

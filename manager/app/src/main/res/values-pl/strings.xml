@@ -645,7 +645,7 @@
     <string name="script_error_invalid_id">module.prop ma brakujący lub nieprawidłowy identyfikator.</string>
     <string name="script_error_missing_prop">Brak pliku module.prop.</string>
     <string name="script_error_missing_action">Brak pliku action.sh.</string>
-    <string name="script_error_unsafe">Plik ZIP zawiera niebezpieczne wpisy (ścieżki bezwzględne, \\\"..\\\", dymlinki lub pliki specjalne).</string>
+    <string name="script_error_unsafe">Plik ZIP zawiera niebezpieczne wpisy (ścieżki bezwzględne, \"..\", dymlinki lub pliki specjalne).</string>
     <string name="script_error_too_large">Plik ZIP jest za duży do rozpakowania (limit: 64 MiB).</string>
     <string name="script_error_corrupt">Plik ZIP jest uszkodzony lub używa nieobsługiwanego formatu.</string>
     <string name="script_error_params">params.json jest nieprawidłowy: %s</string>
@@ -661,7 +661,7 @@
     <string name="script_last_run">Ostatnie uruchomienie: %1$s, kod wyjścia %2$d</string>
     <string name="script_last_run_version">Ostatnie uruchomienie: %1$s (versionCode %2$d), kod wyjścia %3$d</string>
     <string name="script_never_run">Nieuruchamiany jeszcze na tym urządzeniu</string>
-    <string name="script_run_confirm">Uruchomić \\\"%s\\\" z uprawnieniami root teraz?</string>
+    <string name="script_run_confirm">Uruchomić \"%s\" z uprawnieniami root teraz?</string>
     <string name="script_result_success">Skrypt zakończył się pomyślnie.</string>
     <string name="script_result_not_applicable">Ten skrypt nie dotyczy tego urządzenia (kod wyjścia 2).</string>
     <string name="script_result_failed">Skrypt nie powiódł się z kodem wyjścia %d.</string>

@@ -189,6 +189,18 @@ fun NoMountManagerScreen() {
     val clearExclBody = stringResource(R.string.nomount_clear_exclusions_confirm)
     val rulesCopiedMsg = stringResource(R.string.nomount_rules_copied)
     val modulesSectionTitle = stringResource(R.string.nomount_modules_section)
+    val visibleModules = remember(status.modules, moduleSearchQuery) {
+        val q = moduleSearchQuery.trim()
+        if (q.isEmpty()) {
+            status.modules
+        } else {
+            status.modules.filter {
+                it.name.contains(q, ignoreCase = true) ||
+                    it.id.contains(q, ignoreCase = true) ||
+                    it.partitions.any { part -> part.contains(q, ignoreCase = true) }
+            }
+        }
+    }
 
     val autoKmiLabel = if (status.detectedKmi.isNotBlank()) {
         stringResource(R.string.susfs_lkm_kmi_auto_detected, status.detectedKmi)
@@ -463,18 +475,6 @@ fun NoMountManagerScreen() {
                 if (status.modules.isNotEmpty()) {
                     val activeModules = status.modules.count { !it.skipped && it.enabled }
                     val totalInjected = status.modules.sumOf { it.injectedFiles }
-                    val visibleModules = remember(status.modules, moduleSearchQuery) {
-                        val q = moduleSearchQuery.trim()
-                        if (q.isEmpty()) {
-                            status.modules
-                        } else {
-                            status.modules.filter {
-                                it.name.contains(q, ignoreCase = true) ||
-                                    it.id.contains(q, ignoreCase = true) ||
-                                    it.partitions.any { part -> part.contains(q, ignoreCase = true) }
-                            }
-                        }
-                    }
 
                     item {
                         SegmentedColumn(title = modulesSectionTitle) {

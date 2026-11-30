@@ -185,7 +185,7 @@ class ComponentHealthRepository(
             }
 
             mountMode == "no_mount" && !nomountReady &&
-                (nomount?.availableKmis?.isNotEmpty() == true || nomount?.bootloopDisabled == true) ->
+                (mountOverall?.nomountBootloopDisabled == true || susfsLkm?.availableKmis?.isNotEmpty() == true) ->
                 ComponentRebootReason.NOT_RUNNING_REBOOT
 
             else -> ComponentRebootReason.NONE

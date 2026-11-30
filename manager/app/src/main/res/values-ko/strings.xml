@@ -520,8 +520,8 @@
     <string name="susfs_redirect_redirected_path">대상 경로</string>
     <string name="susfs_redirect_uid_scheme">UID 체계</string>
     <string name="susfs_redirect_description">선택한 UID 체계와 일치하는 프로세스에 대해 대상 경로 열기를 사용자가 정의한 경로로 리디렉션합니다.</string>
-    <string name="susfs_redirect_uid_schemes_description">UID 체계:\\n0: 비앱 프로세스 (UID &lt; 10000)\\n1: SU 도메인 외부의 UID 0 루트 프로세스\\n2: 모든 비SU 프로세스 (주의해서 사용)\\n3: UID ≥ 10000인 마운트되지 않은 앱 프로세스 (주의해서 사용)\\n4: 대부분의 init 생성 프로세스를 포함하여 마운트되지 않은 모든 프로세스 (주의해서 사용)</string>
-    <string name="susfs_redirect_important_notes">중요 참고 사항:\\n• 항목을 추가하기 전에 대상 경로와 리디렉션된 경로가 모두 존재해야 합니다.\\n• 두 경로 모두에 대한 SELinux 권한을 설정해야 합니다.\\n• 리디렉션은 선택한 UID 체계와 일치하는 프로세스에만 영향을 미칩니다.</string>
+    <string name="susfs_redirect_uid_schemes_description">UID 체계:\n0: 비앱 프로세스 (UID &lt; 10000)\n1: SU 도메인 외부의 UID 0 루트 프로세스\n2: 모든 비SU 프로세스 (주의해서 사용)\n3: UID ≥ 10000인 마운트되지 않은 앱 프로세스 (주의해서 사용)\n4: 대부분의 init 생성 프로세스를 포함하여 마운트되지 않은 모든 프로세스 (주의해서 사용)</string>
+    <string name="susfs_redirect_important_notes">중요 참고 사항:\n• 항목을 추가하기 전에 대상 경로와 리디렉션된 경로가 모두 존재해야 합니다.\n• 두 경로 모두에 대한 SELinux 권한을 설정해야 합니다.\n• 리디렉션은 선택한 UID 체계와 일치하는 프로세스에만 영향을 미칩니다.</string>
     <string name="susfs_redirect_entry_description">%1$s · %2$s</string>
     <string name="susfs_uid_scheme_non_app">비앱</string>
     <string name="susfs_uid_scheme_root_except_su">SU 제외 루트</string>
@@ -552,7 +552,7 @@
     <string name="dynamic_manager_clear_config_summary">다이내믹 매니저 설정 비활성화</string>
     <string name="dynamic_manager_fixed_manager_summary">%2$s이(가) 관리하는 %1$s</string>
     <string name="dynamic_manager_grant_confirm_title">권한 부여를 확인하시겠습니까?</string>
-    <string name="dynamic_manager_grant_confirm_message">선택한 앱이 다이내믹 매니저가 됩니다. 이미 다이내믹 매니저가 설정되어 있는 경우 즉시 무효화됩니다.\\n\\n이 작업은 이 기기에 대한 최고 권한 수준을 부여합니다. 이 의미를 잘 모르는 경우 취소하세요.</string>
+    <string name="dynamic_manager_grant_confirm_message">선택한 앱이 다이내믹 매니저가 됩니다. 이미 다이내믹 매니저가 설정되어 있는 경우 즉시 무효화됩니다.\n\n이 작업은 이 기기에 대한 최고 권한 수준을 부여합니다. 이 의미를 잘 모르는 경우 취소하세요.</string>
     <string name="dynamic_manager_clear_confirm_title">다이내믹 매니저 지우기</string>
     <string name="dynamic_manager_clear_confirm_message">다이내믹 매니저 설정을 지우시겠습니까?</string>
     <string name="manage_managers">매니저 관리</string>
@@ -565,7 +565,7 @@
     <string name="beta_update_check_failed">베타 업데이트 확인에 실패했습니다. 아래로 당겨서 새로고침 후 다시 시도하세요.</string>
     <string name="manager_update_stable">안정 버전 업데이트</string>
     <string name="manager_update_beta">베타 버전 업데이트</string>
-    <string name="manager_update_details">버전: %1$s (%2$d)\\n아키텍처: %3$s</string>
+    <string name="manager_update_details">버전: %1$s (%2$d)\n아키텍처: %3$s</string>
     <string name="settings_check_beta_update">베타 업데이트 확인</string>
     <string name="settings_check_beta_update_summary">메인 브랜치의 베타 빌드 자동 확인</string>
     <string name="enable_floating_bottom_bar">플로팅 하단바</string>
@@ -913,7 +913,7 @@
     <string name="home_ksud_mismatch_warning">설치된 /data/adb/ksud가 매니저 빌드와 다릅니다. 동기화하려면 탭하세요.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud가 없거나 손상되었습니다. 설치 및 복구하려면 탭하세요.</string>
     <string name="home_ksud_daemon">ksud 데몬</string>
-    <string name="home_ksud_dialog_body">상태: %1$s\\n번들: %2$s\\n설치됨: %3$s</string>
+    <string name="home_ksud_dialog_body">상태: %1$s\n번들: %2$s\n설치됨: %3$s</string>
     <string name="ksud_status_up_to_date">최신 버전</string>
     <string name="ksud_status_needs_sync">동기화 필요</string>
     <string name="ksud_status_missing">없음</string>
@@ -932,7 +932,7 @@
     <string name="custom_texts_filter_all">전체 (%1$d개)</string>
     <string name="custom_texts_filter_modified">수정됨 (%1$d개)</string>
     <string name="custom_texts_reset_group">섹션 초기화</string>
-    <string name="custom_texts_reset_group_confirm">\\"%1$s\\" 섹션의 모든 사용자 정의 텍스트를 초기화하시겠습니까?</string>
+    <string name="custom_texts_reset_group_confirm">\"%1$s\" 섹션의 모든 사용자 정의 텍스트를 초기화하시겠습니까?</string>
     <string name="custom_text_changed_format">%1$s → %2$s</string>
     <string name="custom_texts_empty_filter">일치하는 레이블을 찾을 수 없음</string>
     <string name="system_health_title">시스템 상태 및 백업</string>
@@ -991,8 +991,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">동기화 상태: %1$s\\nAPK 번들: %2$s (%3$s)\\n디스크에 설치됨: %4$s\\n부팅 시 로드됨: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">모드: %1$s\\n커널 LKM 해시: %2$s\\n번들 LKM 해시: %3$s\\nUAPI 버전: 커널 %4$s / 매니저 %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">동기화 상태: %1$s\nAPK 번들: %2$s (%3$s)\n디스크에 설치됨: %4$s\n부팅 시 로드됨: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">모드: %1$s\n커널 LKM 해시: %2$s\n번들 LKM 해시: %3$s\nUAPI 버전: 커널 %4$s / 매니저 %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">로드 가능한 커널 모듈 (LKM)</string>
     <string name="health_lkm_mode_late">지연 로드 LKM</string>
     <string name="health_lkm_mode_gki">내장 커널 (GKI)</string>

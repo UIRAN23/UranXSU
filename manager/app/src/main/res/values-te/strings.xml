@@ -552,7 +552,7 @@
     <string name="home_ksud_mismatch_warning">நிறுவப்பட்ட /data/adb/ksud மேனேஜர் பில்டிலிருந்து வேறுபடுகிறது. ஒத்திசைக்க தட்டவும்.</string>
     <string name="home_ksud_missing_warning">/data/adb/ksud இல்லை அல்லது சேதமடைந்துள்ளது. நிறுவ மற்றும் சரிசெய்ய தட்டவும்.</string>
     <string name="home_ksud_daemon">ksud டெம்டன்</string>
-    <string name="home_ksud_dialog_body">நிலை: %1$s\\nதொகுக்கப்பட்டவை: %2$s\\nநிறுவப்பட்டவை: %3$s</string>
+    <string name="home_ksud_dialog_body">நிலை: %1$s\nதொகுக்கப்பட்டவை: %2$s\nநிறுவப்பட்டவை: %3$s</string>
     <string name="ksud_status_up_to_date">புதுப்பிக்கப்பட்டது</string>
     <string name="ksud_status_needs_sync">ஒத்திசைவு தேவை</string>
     <string name="ksud_status_missing">காணவில்லை</string>
@@ -630,8 +630,8 @@
     <string name="health_short_susfs">SUSFS</string>
     <string name="health_short_nomount">NoMount</string>
     <string name="health_short_zygisk">Zygisk</string>
-    <string name="health_ksud_dialog_detail">సింక్ స్థితి: %1$s\\nAPKలో చేర్చబడింది: %2$s (%3$s)\\nడిస్క్‌లో ఇన్‌స్టాల్ చేయబడింది: %4$s\\nబూట్ వద్ద లోడ్ చేయబడింది: %5$s\\n\\n%6$s</string>
-    <string name="health_lkm_dialog_detail">మోడ్: %1$s\\nకెర్నల్ LKM హాష్: %2$s\\nచేర్చబడిన LKM హాష్: %3$s\\nUAPI వెర్షన్: కెర్నల్ %4$s / మేనేజర్ %5$d\\n\\n%6$s</string>
+    <string name="health_ksud_dialog_detail">సింక్ స్థితి: %1$s\nAPKలో చేర్చబడింది: %2$s (%3$s)\nడిస్క్‌లో ఇన్‌స్టాల్ చేయబడింది: %4$s\nబూట్ వద్ద లోడ్ చేయబడింది: %5$s\n\n%6$s</string>
+    <string name="health_lkm_dialog_detail">మోడ్: %1$s\nకెర్నల్ LKM హాష్: %2$s\nచేర్చబడిన LKM హాష్: %3$s\nUAPI వెర్షన్: కెర్నల్ %4$s / మేనేజర్ %5$d\n\n%6$s</string>
     <string name="health_lkm_mode_lkm">లోడబుల్ కెర్నల్ మాడ్యూల్ (LKM)</string>
     <string name="health_lkm_mode_late">లేట్-లోడ్ LKM</string>
     <string name="health_lkm_mode_gki">అంతర్నిర్మిత కెర్నల్ (GKI)</string>

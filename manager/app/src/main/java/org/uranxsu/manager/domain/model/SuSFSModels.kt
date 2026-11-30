@@ -85,6 +85,7 @@ data class SuSFSConfig(
 data class SuSFSUidFilterApp(
     val packageName: String,
     val label: String,
+    val isSystem: Boolean = false,
 )
 
 data class SuSFSLkmConfig(

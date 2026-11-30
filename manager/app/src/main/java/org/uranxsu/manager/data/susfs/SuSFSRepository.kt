@@ -24,15 +24,15 @@ class SuSFSRepository(
     private val installedPackages: InstalledPackageRepository,
 ) {
     suspend fun getStatus(): SuSFSStatus {
-        val version = runCatching { helper.showVersion() }.getOrDefault("")
+        val info = runCatching { helper.loadStatusInfo(forceRefresh = true) }
+            .getOrElse { return SuSFSStatus(enabled = false, version = "", enabledFeatures = "") }
+        val isEnabled = info.version.isNotEmpty() &&
+            !info.version.equals("Unsupported", ignoreCase = true) &&
+            !info.version.equals("unavailable", ignoreCase = true)
         return SuSFSStatus(
-            enabled = version.isNotEmpty(),
-            version = version,
-            enabledFeatures = if (version.isEmpty()) {
-                ""
-            } else {
-                runCatching { helper.showEnabledFeatures() }.getOrDefault("")
-            },
+            enabled = isEnabled,
+            version = info.version,
+            enabledFeatures = if (isEnabled) info.enabledFeatures else "",
         )
     }
 
@@ -96,9 +96,15 @@ class SuSFSRepository(
     suspend fun loadUidFilterApps(): List<SuSFSUidFilterApp> {
         installedPackages.refresh().getOrThrow()
         return installedPackages.packages.value
-            .filter { it.uid in 10000..19999 }
+            .filter { (it.uid % 100000) in 10000..19999 }
             .distinctBy { it.packageName }
-            .map { SuSFSUidFilterApp(it.packageName, it.appLabel.ifBlank { it.packageName }) }
+            .map {
+                SuSFSUidFilterApp(
+                    packageName = it.packageName,
+                    label = it.appLabel.ifBlank { it.packageName },
+                    isSystem = it.isSystem,
+                )
+            }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
     }
 

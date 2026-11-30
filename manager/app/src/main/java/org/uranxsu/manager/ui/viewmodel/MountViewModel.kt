@@ -2,6 +2,7 @@ package org.uranxsu.manager.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,13 +23,15 @@ class MountSettingsViewModel(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(MountSettingsUiState())
     val state: StateFlow<MountSettingsUiState> = mutableState.asStateFlow()
+    private var refreshJob: Job? = null
 
     init {
         refresh()
     }
 
     fun refresh() {
-        viewModelScope.launch {
+        if (refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
             mutableState.value = mutableState.value.copy(isRefreshing = true)
             val status = runCatching { mountUseCase.getOverallStatus() }
                 .getOrDefault(MountOverallStatus())
@@ -54,13 +57,15 @@ class NoMountViewModel(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(NoMountUiState())
     val state: StateFlow<NoMountUiState> = mutableState.asStateFlow()
+    private var refreshJob: Job? = null
 
     init {
         refresh()
     }
 
     fun refresh() {
-        viewModelScope.launch {
+        if (refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
             mutableState.value = mutableState.value.copy(isRefreshing = true)
             val status = runCatching { mountUseCase.getNoMountStatus() }
                 .getOrDefault(NoMountStatus())
@@ -110,6 +115,12 @@ class NoMountViewModel(
 
     suspend fun removeUid(uid: Int): Boolean {
         val ok = runCatching { mountUseCase.removeNoMountUid(uid) }.getOrDefault(false)
+        refresh()
+        return ok
+    }
+
+    suspend fun clearUids(): Boolean {
+        val ok = runCatching { mountUseCase.clearNoMountUids() }.getOrDefault(false)
         refresh()
         return ok
     }

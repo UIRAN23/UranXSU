@@ -175,6 +175,16 @@ class KsuCliRepository(context: Context) {
             .orEmpty() == "size: 0x330, hash: 0d3ebcbfe9cb861e364db09ac471333322f7a4a4a467d8dc2b7eccd7a5f0cc39"
     }
 
+    suspend fun getFeaturesStatusJson(): String = withContext(Dispatchers.IO) {
+        val shell = getRootShell()
+        val res = shell.newJob()
+            .add("${getKsuDaemonPath()} feature status-json")
+            .to(ArrayList<String>(), null)
+            .exec()
+        if (!res.isSuccess) return@withContext ""
+        res.out.joinToString("\n").trim()
+    }
+
     suspend fun getFeatureStatus(feature: String): String = withContext(Dispatchers.IO) {
         val shell = getRootShell()
         val out = shell.newJob()

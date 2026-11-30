@@ -549,7 +549,6 @@
     <string name="settings_pager_gesture_native">По умолчанию</string>
     <string name="settings_pager_gesture_cross_axis">Поперечная ось</string>
     <string name="settings_pager_gesture_ios_like">Как в iOS</string>
-    <string name="about_app_icon"><![CDATA[Все права на иконки ЗАЩИЩЕНЫ, а авторские права принадлежат %1$s]]></string>
     <string name="both_kernel_and_module_files">Входные zip-архивы содержат как AnyKernel3, так и модули</string>
     <string name="more_than_one_kernel_file">Входные файлы содержат более одного файла AnyKernel3</string>
     <string name="module_shortcut_copy_scheme">Копировать URL-схему</string>
@@ -741,14 +740,26 @@
     <string name="nomount_reload_all">Перезагрузить все правила модулей</string>
     <string name="nomount_reload_all_summary">Очистить правила и заново применить все включённые модули на лету</string>
     <string name="nomount_view_rules">Просмотр активных правил</string>
-    <string name="nomount_view_rules_summary">Показать текущие VFS-правила из nm</string>
+    <string name="nomount_view_rules_summary">Показать текущие VFS-правила перенаправления ядра</string>
+    <string name="nomount_rules_filter">Фильтр по пути или модулю</string>
+    <string name="nomount_rules_raw_json">Исходный JSON</string>
+    <string name="nomount_rules_empty">Нет активных правил NoMount VFS</string>
+    <string name="nomount_rules_copy">Копировать JSON</string>
+    <string name="nomount_rules_copied">Правила NoMount скопированы</string>
+    <string name="nomount_rules_count">Совпало правил: %1$d</string>
+    <string name="nomount_rules_flag_whiteout">Whiteout</string>
+    <string name="nomount_rules_flag_virtual_dir">Вирт. каталог</string>
+    <string name="nomount_rules_flag_opaque">Непрозрачный</string>
     <string name="nomount_clear_rules">Очистить все правила</string>
     <string name="nomount_clear_rules_summary">Немедленно выгрузить все активные VFS-правила NoMount</string>
     <string name="nomount_clear_rules_confirm">Удалить все активные правила перенаправления NoMount из памяти?</string>
     <string name="nomount_modules_section">Модули (горячая загрузка / выгрузка)</string>
+    <string name="nomount_modules_filter">Фильтр модулей</string>
+    <string name="nomount_modules_stats">Активно: %1$d/%2$d · Внедрено правил: %3$d</string>
     <string name="nomount_exclusions_section">Исключения приложений (UID)</string>
     <string name="nomount_add_exclusion">Управление исключениями</string>
     <string name="nomount_add_exclusion_summary">Выбрать приложения, для которых отключены правила NoMount</string>
+    <string name="nomount_clear_exclusions_confirm">Удалить все исключения UID из NoMount?</string>
     <string name="nomount_remove_exclusion">Удалить исключение</string>
     <string name="builtin_zygisk_title">Встроенный Zygisk</string>
     <string name="builtin_zygisk_settings_summary">Управление встроенным NyaZygisk, провайдерами и параметрами инъекции</string>
@@ -1020,4 +1031,6 @@
     <string name="backup_restore_success">Восстановлено разделов: %1$d</string>
     <string name="backup_restore_partial">Восстановлено %1$d, ошибки: %2$s</string>
     <string name="backup_confirm_export">Сохранить</string>
+    <string name="nomount_clear_exclusions">Очистить исключения</string>
+    <string name="nomount_clear_exclusions_summary">Все приложения снова видят внедрённые файлы.</string>
 </resources>

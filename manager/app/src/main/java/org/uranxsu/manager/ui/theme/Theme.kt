@@ -87,6 +87,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
+import coil.size.Precision
+import coil.size.Scale
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 import com.materialkolor.dynamiccolor.ColorSpec
@@ -99,6 +101,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
@@ -467,11 +470,14 @@ fun KernelSUTheme(
         ) {
             val backgroundMotionConnection = remember(backgroundRenderState) {
                 object : NestedScrollConnection {
+                    var lastScrollEventAtMs = 0L
+
                     override fun onPostScroll(
                         consumed: Offset,
                         available: Offset,
                         source: NestedScrollSource,
                     ): Offset {
+                        lastScrollEventAtMs = android.os.SystemClock.uptimeMillis()
                         backgroundRenderState.scrollActive = true
                         return Offset.Zero
                     }
@@ -483,6 +489,19 @@ fun KernelSUTheme(
                         backgroundRenderState.scrollActive = false
                         return Velocity.Zero
                     }
+                }
+            }
+            // Guard against drags cancelled before onPostFling leaving blurFrameTick spinning.
+            LaunchedEffect(backgroundRenderState.scrollActive, backgroundMotionConnection) {
+                if (!backgroundRenderState.scrollActive) return@LaunchedEffect
+                while (backgroundRenderState.scrollActive) {
+                    val elapsed = android.os.SystemClock.uptimeMillis() - backgroundMotionConnection.lastScrollEventAtMs
+                    val remaining = 240L - elapsed
+                    if (remaining <= 0L) {
+                        backgroundRenderState.scrollActive = false
+                        break
+                    }
+                    delay(remaining)
                 }
             }
             Box(
@@ -2033,9 +2052,15 @@ private fun BackgroundInitializer(
         }
     }
 
-    renderState.imagePainter = rememberAsyncImagePainter(
+    val displayMetrics = remember(context) { context.resources.displayMetrics }
+    val targetWidthPx = remember(displayMetrics) { displayMetrics.widthPixels.coerceIn(720, 1440) }
+    val targetHeightPx = remember(displayMetrics) { displayMetrics.heightPixels.coerceIn(1280, 3200) }
+    val painter = rememberAsyncImagePainter(
         model = ImageRequest.Builder(context)
             .data(uri)
+            .size(targetWidthPx, targetHeightPx)
+            .scale(Scale.FILL)
+            .precision(Precision.INEXACT)
             .allowHardware(false)
             .crossfade(true)
             .build(),
@@ -2078,6 +2103,9 @@ private fun BackgroundInitializer(
             }
         },
     )
+    if (renderState.imagePainter !== painter) {
+        SideEffect { renderState.imagePainter = painter }
+    }
 }
 
 @Composable

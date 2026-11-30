@@ -9,7 +9,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -24,6 +28,7 @@ import org.uranxsu.manager.R
 import org.uranxsu.manager.domain.model.SuSFSUidFilterApp
 import org.uranxsu.manager.ui.component.settings.SegmentedColumn
 import org.uranxsu.manager.ui.component.settings.SettingsBaseWidget
+import org.uranxsu.manager.ui.component.settings.SettingsSwitchWidget
 import org.uranxsu.manager.ui.component.settings.SettingsTextFieldWidget
 import org.uranxsu.manager.ui.component.settings.lazySegmentColumn
 
@@ -39,13 +44,17 @@ fun SuSFSAppSelectionList(
     header: @Composable () -> Unit,
 ) {
     val search = remember { TextFieldState() }
-    val apps = remember(installedApps, selected, search.text.toString()) {
+    var showSystemApps by rememberSaveable { mutableStateOf(false) }
+    val apps = remember(installedApps, selected, search.text.toString(), showSystemApps) {
         val installed = installedApps.associateBy { it.packageName }
         val missing = (selected - installed.keys).map { SuSFSUidFilterApp(it, it) }
         (missing + installedApps)
             .filter {
-                it.label.contains(search.text, ignoreCase = true) ||
-                    it.packageName.contains(search.text, ignoreCase = true)
+                (showSystemApps || !it.isSystem || it.packageName in selected) &&
+                    (
+                        it.label.contains(search.text, ignoreCase = true) ||
+                            it.packageName.contains(search.text, ignoreCase = true)
+                        )
             }
             .sortedWith(
                 compareByDescending<SuSFSUidFilterApp> { it.packageName in selected }
@@ -70,6 +79,13 @@ fun SuSFSAppSelectionList(
                         lineLimits = TextFieldLineLimits.SingleLine,
                     )
                 }
+                item {
+                    SettingsSwitchWidget(
+                        title = stringResource(R.string.show_system_apps),
+                        checked = showSystemApps,
+                        onCheckedChange = { showSystemApps = it },
+                    )
+                }
             }
         }
         if (!appsLoaded) {
@@ -78,6 +94,17 @@ fun SuSFSAppSelectionList(
                     item {
                         SettingsBaseWidget(
                             title = stringResource(R.string.susfs_uid_filter_loading),
+                            iconPlaceholder = false,
+                        )
+                    }
+                }
+            }
+        } else if (apps.isEmpty()) {
+            item {
+                SegmentedColumn {
+                    item {
+                        SettingsBaseWidget(
+                            title = stringResource(R.string.search_no_any_match),
                             iconPlaceholder = false,
                         )
                     }

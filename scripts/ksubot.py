@@ -107,7 +107,7 @@ Branch: {branch}
 ```
 {commit_line}
 [Workflow run]({run_url})
-[Get latest main Debug build](https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-debug.zip)
+[Get latest main Debug build](https://nightly.link/UIRAN23/UranXSU/workflows/build-manager/main/Manager-debug.zip)
 """.strip()
 
 MAIN_UPDATED_MSG ="""

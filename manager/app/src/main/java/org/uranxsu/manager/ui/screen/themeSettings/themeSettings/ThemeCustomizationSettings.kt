@@ -65,6 +65,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
+import coil.size.Precision
+import coil.size.Scale
 import com.yalantis.ucrop.UCrop
 import java.io.File
 import kotlin.math.roundToInt
@@ -527,11 +529,17 @@ private fun HomeStatusCardLivePreview(
         MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
     }
 
+    val displayMetrics = remember(context) { context.resources.displayMetrics }
+    val maxCardWidth = remember(displayMetrics) { displayMetrics.widthPixels.coerceIn(720, 1440) }
+    val maxCardHeight = remember(maxCardWidth) { (maxCardWidth * 3 / 4).coerceAtLeast(960) }
     val painter = activeCardFile?.let { file ->
         rememberAsyncImagePainter(
             model = ImageRequest.Builder(context)
                 .data(file)
                 .setParameter("v", home.statusCardImageVersion)
+                .size(maxCardWidth, maxCardHeight)
+                .scale(Scale.FILL)
+                .precision(Precision.INEXACT)
                 .crossfade(true)
                 .build(),
         )

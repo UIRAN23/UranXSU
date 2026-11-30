@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Code
 import androidx.compose.material.icons.twotone.Copyright
-import androidx.compose.material.icons.twotone.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -40,11 +39,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.fromHtml
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -52,7 +46,6 @@ import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import org.koin.compose.koinInject
 import org.uranxsu.manager.BuildConfig
 import org.uranxsu.manager.R
-import org.uranxsu.manager.ui.component.WarningCard
 import org.uranxsu.manager.ui.component.settings.AppBackButton
 import org.uranxsu.manager.ui.component.settings.SegmentedColumn
 import org.uranxsu.manager.ui.component.settings.SettingsJumpPageWidget
@@ -133,41 +126,6 @@ fun AboutScreen() {
                 ) {
                     StatusCard()
                 }
-            }
-
-            item {
-                WarningCard(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .padding(top = 8.dp, bottom = 12.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(
-                        alpha = cardConfig.cardAlpha,
-                    ),
-                    message = AnnotatedString.fromHtml(
-                        htmlString = stringResource(
-                            id = R.string.about_app_icon,
-                            "<b><a href=\"https://github.com/OukaroMF\">OukaroMF</a></b>",
-                        ),
-                        linkStyles = TextLinkStyles(
-                            style = SpanStyle(
-                                color = MaterialTheme.colorScheme.primary,
-                                textDecoration = TextDecoration.Underline,
-                            ),
-                            pressedStyle = SpanStyle(
-                                color = MaterialTheme.colorScheme.primary,
-                                background = MaterialTheme.colorScheme.secondaryContainer,
-                                textDecoration = TextDecoration.Underline,
-                            ),
-                        ),
-                    ),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.TwoTone.Info,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
-                )
             }
 
             item {

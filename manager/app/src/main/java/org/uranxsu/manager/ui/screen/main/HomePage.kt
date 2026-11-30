@@ -104,6 +104,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
+import coil.size.Precision
+import coil.size.Scale
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
@@ -761,10 +763,16 @@ private fun StatusCard(
             else -> customText(CustomTextKey.HOME_STATUS_WORKING)
         }
         val workingModeSurfaceText = if (systemStatus.lkmMode == true) "LKM" else "Built-in"
+        val displayMetrics = remember(context) { context.resources.displayMetrics }
+        val maxCardWidth = remember(displayMetrics) { displayMetrics.widthPixels.coerceIn(720, 1440) }
+        val maxCardHeight = remember(maxCardWidth) { (maxCardWidth * 3 / 4).coerceAtLeast(960) }
         val painter = rememberAsyncImagePainter(
             model = ImageRequest.Builder(context)
                 .data(statusCardImageFile)
                 .setParameter("v", homeCustomization.statusCardImageVersion)
+                .size(maxCardWidth, maxCardHeight)
+                .scale(Scale.FILL)
+                .precision(Precision.INEXACT)
                 .crossfade(true)
                 .build(),
         )

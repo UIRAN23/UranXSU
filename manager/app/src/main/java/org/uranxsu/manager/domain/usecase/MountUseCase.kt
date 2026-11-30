@@ -19,6 +19,7 @@ class MountUseCase(
     suspend fun getNoMountRulesJson() = repository.getNoMountRulesJson()
     suspend fun addNoMountUid(uid: Int, pkg: String? = null) = repository.addNoMountUid(uid, pkg)
     suspend fun removeNoMountUid(uid: Int) = repository.removeNoMountUid(uid)
+    suspend fun clearNoMountUids() = repository.clearNoMountUids()
     suspend fun setNoMountConfig(
         config: NoMountConfig,
         clearBootloopDisable: Boolean = false,

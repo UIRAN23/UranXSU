@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import java.util.Locale
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -181,6 +182,7 @@ class SettingsViewModel(
     val uiState: StateFlow<SettingsUiState> = state
     private val mutableEvents = MutableSharedFlow<SettingsUiEvent>(extraBufferCapacity = 2)
     val events: SharedFlow<SettingsUiEvent> = mutableEvents.asSharedFlow()
+    private var featureSettingsJob: Job? = null
 
     init {
         dispatch(SettingsUiAction.Initialize)
@@ -196,7 +198,8 @@ class SettingsViewModel(
     }
 
     fun loadFeatureSettings() {
-        viewModelScope.launch {
+        if (featureSettingsJob?.isActive == true) return
+        featureSettingsJob = viewModelScope.launch {
             val features = getKernelFeatureSettings()
             val platform = getPlatformFeatureStatus()
             val zygiskStatus = runCatching { zygiskUseCase.getStatus() }.getOrNull()

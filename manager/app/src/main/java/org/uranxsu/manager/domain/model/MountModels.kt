@@ -9,6 +9,7 @@ data class MountOverallStatus(
     val nomountDriverReady: Boolean = false,
     val nomountDriverVersion: String = "",
     val nomountRuleCount: Int = 0,
+    val nomountBootloopDisabled: Boolean = false,
 )
 
 data class NoMountConfig(
@@ -53,4 +54,5 @@ data class NoMountAppCandidate(
     val uid: Int,
     val packageName: String,
     val label: String,
+    val isSystem: Boolean = false,
 )

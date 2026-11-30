@@ -417,7 +417,9 @@ fun FloatingBottomBar(
             }
         }
 
-        if (isBlurEnabled) {
+        val interactiveGlassActive = isBlurEnabled && dampedDragAnimation.pressProgress > 0.001f
+
+        if (interactiveGlassActive) {
             CompositionLocalProvider(
                 LocalFloatingBottomBarTabScale provides {
                     lerp(1f, 1.2f, dampedDragAnimation.pressProgress)
@@ -454,7 +456,7 @@ fun FloatingBottomBar(
 
         if (tabWidthPx > 0f) {
             val tabWidthDp = with(density) { tabWidthPx.toDp() }
-            if (isBlurEnabled) {
+            if (interactiveGlassActive) {
                 Box(
                     Modifier
                         .padding(horizontal = 4.dp)
@@ -518,7 +520,14 @@ fun FloatingBottomBar(
                                 if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
                         }
                         .clip(pillShape)
-                        .background(accentColor.copy(alpha = 0.15f), pillShape)
+                        .background(
+                            if (isBlurEnabled) {
+                                if (isInDark) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.1f)
+                            } else {
+                                accentColor.copy(alpha = 0.15f)
+                            },
+                            pillShape,
+                        )
                         .height(56.dp)
                         .width(tabWidthDp),
                     contentAlignment = Alignment.CenterStart,

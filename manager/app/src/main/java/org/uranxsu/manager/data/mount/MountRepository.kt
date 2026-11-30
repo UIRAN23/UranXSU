@@ -89,6 +89,8 @@ class MountRepository(
 
     suspend fun removeNoMountUid(uid: Int): Boolean = execMount("nomount uid-del $uid").success
 
+    suspend fun clearNoMountUids(): Boolean = execMount("nomount uid-clear").success
+
     suspend fun setNoMountConfig(
         config: NoMountConfig,
         clearBootloopDisable: Boolean = false,
@@ -118,13 +120,14 @@ class MountRepository(
     suspend fun getInstalledAppCandidates(): List<NoMountAppCandidate> = withContext(Dispatchers.IO) {
         runCatching { installedPackages.refresh() }
         return@withContext installedPackages.packages.value
-            .filter { it.uid >= 10000 }
+            .filter { (it.uid % 100000) >= 10000 }
             .distinctBy { it.uid }
             .map {
                 NoMountAppCandidate(
                     uid = it.uid,
                     packageName = it.packageName,
                     label = it.appLabel.ifBlank { it.packageName },
+                    isSystem = it.isSystem,
                 )
             }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
@@ -171,6 +174,8 @@ private data class MountOverallStatusData(
     val nomountDriverVersion: String = "",
     @SerializedName("nomount_rule_count")
     val nomountRuleCount: Int = 0,
+    @SerializedName("nomount_bootloop_disabled")
+    val nomountBootloopDisabled: Boolean = false,
 ) {
     fun toDomain() = MountOverallStatus(
         mode = mode,
@@ -181,6 +186,7 @@ private data class MountOverallStatusData(
         nomountDriverReady = nomountDriverReady,
         nomountDriverVersion = nomountDriverVersion,
         nomountRuleCount = nomountRuleCount,
+        nomountBootloopDisabled = nomountBootloopDisabled,
     )
 }
 

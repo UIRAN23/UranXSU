@@ -240,6 +240,39 @@ class SettingsPlatformRepository(
         (Natives.isLateLoadMode || settings.getBoolean("use_soft_reboot", false))
 
     suspend fun getFeatureStatus(): PlatformFeatureStatus = withContext(Dispatchers.IO) {
+        val jsonRaw = runCatching { ksuCliRepository.getFeaturesStatusJson() }.getOrDefault("")
+        if (jsonRaw.startsWith("{")) {
+            runCatching {
+                val root = org.json.JSONObject(jsonRaw)
+                fun org.json.JSONObject.optLongOrNull(key: String): Long? =
+                    if (has(key) && !isNull(key)) optLong(key) else null
+
+                val su = root.optJSONObject("su_compat")
+                val umount = root.optJSONObject("kernel_umount")
+                val adbRoot = root.optJSONObject("adb_root")
+                val shellSu = root.optJSONObject("shell_su_adb_only")
+                val sulog = root.optJSONObject("sulog")
+                val selinuxHide = root.optJSONObject("selinux_hide")
+                if (su != null || umount != null || adbRoot != null) {
+                    val adbPersist = adbRoot?.optLongOrNull("persist_value")
+                    return@withContext PlatformFeatureStatus(
+                        suCompatPersistValue = su?.optLongOrNull("persist_value"),
+                        suStatus = su?.optString("status").orEmpty(),
+                        kernelUmountStatus = umount?.optString("status").orEmpty(),
+                        adbRootStatus = adbRoot?.optString("status").orEmpty(),
+                        adbRootEnabled = adbPersist == 1L,
+                        adbRootValue = adbRoot?.optLongOrNull("value"),
+                        shellSuAdbOnlyStatus = shellSu?.optString("status").orEmpty(),
+                        shellSuAdbOnlyPersistValue = shellSu?.optLongOrNull("persist_value"),
+                        shellSuAdbOnlyValue = shellSu?.optLongOrNull("value"),
+                        sulogStatus = sulog?.optString("status").orEmpty(),
+                        sulogValue = sulog?.optLongOrNull("value"),
+                        selinuxHideStatus = selinuxHide?.optString("status").orEmpty(),
+                    )
+                }
+            }
+        }
+
         PlatformFeatureStatus(
             suCompatPersistValue = runCatching {
                 ksuCliRepository.getFeaturePersistValue("su_compat")

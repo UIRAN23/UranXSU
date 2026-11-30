@@ -141,11 +141,12 @@ fun SettingsPage(bottomPadding: Dp) {
     val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val mountUiState by mountSettingsViewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        settingsViewModel.dispatch(SettingsUiAction.LoadFeatureSettings)
-    }
-
+    var hasSkippedInitialResume by remember { mutableStateOf(false) }
     ActivityResumeEffect(settingsViewModel, mountSettingsViewModel) {
+        if (!hasSkippedInitialResume) {
+            hasSkippedInitialResume = true
+            return@ActivityResumeEffect
+        }
         settingsViewModel.dispatch(SettingsUiAction.LoadFeatureSettings)
         mountSettingsViewModel.refresh()
     }

@@ -60,12 +60,11 @@ class ComponentHealthRepository(
         val mountOverallDeferred = async {
             if (hasFullRoot) runCatching { mountRepository.getOverallStatus() }.getOrNull() else null
         }
-        val nomountDeferred = async {
-            if (hasFullRoot) runCatching { mountRepository.getNoMountStatus() }.getOrNull() else null
-        }
         val susfsDeferred = async {
             if (hasFullRoot) {
-                runCatching { suSFSRepository.loadStatusInfo(true) }.getOrNull()
+                runCatching {
+                    suSFSRepository.loadStatusInfo(forceRefresh = preloadedSusfs == null)
+                }.getOrNull()
             } else {
                 null
             }
@@ -86,7 +85,6 @@ class ComponentHealthRepository(
 
         val report = bootSessionDeferred.await()
         val mountOverall = mountOverallDeferred.await()
-        val nomount = nomountDeferred.await()
         val susfs = susfsDeferred.await()
         val susfsLkm = susfsLkmDeferred.await()
         val zygisk = zygiskDeferred.await()
@@ -154,11 +152,9 @@ class ComponentHealthRepository(
 
         // 4. NoMount / Mount Engine
         val mountMode = mountOverall?.mode?.ifBlank { "no_mount" } ?: "no_mount"
-        val nomountReady = nomount?.driverReady == true || mountOverall?.nomountDriverReady == true
-        val nomountVersion = nomount?.driverVersion.orEmpty().ifBlank {
-            mountOverall?.nomountDriverVersion.orEmpty()
-        }
-        val nomountRules = nomount?.ruleCount ?: mountOverall?.nomountRuleCount ?: 0
+        val nomountReady = mountOverall?.nomountDriverReady == true
+        val nomountVersion = mountOverall?.nomountDriverVersion.orEmpty()
+        val nomountRules = mountOverall?.nomountRuleCount ?: 0
         val extMetaName = mountOverall?.externalMetamoduleName.orEmpty()
             .ifBlank { mountOverall?.externalMetamoduleId.orEmpty() }
         val extMetaEnabled = mountOverall?.externalMetamoduleEnabled == true
@@ -270,7 +266,7 @@ class ComponentHealthRepository(
             nomountReady = nomountReady,
             nomountVersion = nomountVersion,
             nomountRules = nomountRules,
-            nomountBootloopDisabled = nomount?.bootloopDisabled == true,
+            nomountBootloopDisabled = mountOverall?.nomountBootloopDisabled == true,
             externalMetamoduleName = extMetaName,
             externalMetamoduleEnabled = extMetaEnabled,
             externalMetamoduleIsNomount = extMetaIsNomount,

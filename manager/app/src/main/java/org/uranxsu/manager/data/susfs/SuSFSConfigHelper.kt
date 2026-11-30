@@ -92,6 +92,22 @@ class SuSFSConfigHelper(
             }
 
             val statusInfo = withContext(Dispatchers.IO) {
+                val batched = executeSusfsCommand("show status-json")
+                if (batched.success && batched.stdout.startsWith("{")) {
+                    try {
+                        val data = gson.fromJson(batched.stdout, SuSFSStatusInfoJson::class.java)
+                        if (data != null) {
+                            return@withContext SuSFSStatusInfo(
+                                version = data.version,
+                                enabledFeatures = data.enabledFeatures,
+                                variant = data.variant,
+                            )
+                        }
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to parse SUSFS batched status-json, falling back", e)
+                    }
+                }
+
                 val version = executeSusfsCommand("show version")
                 val enabledFeatures = executeSusfsCommand("show enabled_features")
                 val variant = executeSusfsCommand("show variant")
@@ -522,6 +538,15 @@ data class SuSFSStatusInfo(
     val version: String,
     val enabledFeatures: String,
     val variant: String,
+)
+
+private data class SuSFSStatusInfoJson(
+    @SerializedName("version")
+    val version: String = "",
+    @SerializedName("enabled_features")
+    val enabledFeatures: String = "",
+    @SerializedName("variant")
+    val variant: String = "",
 )
 
 data class SuSFSLkmConfigData(

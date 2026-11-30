@@ -358,9 +358,13 @@ void ksu_sulog_emit_pending(struct ksu_sulog_pending_event *pending, int retval,
     if (!pending)
         return;
 
+    if (pending->event_type == KSU_SULOG_EVENT_ROOT_EXECVE && retval == -ENOENT)
+        goto out_free;
+
     event = pending->payload;
     event->retval = retval;
     ksu_event_queue_push(&sulog_queue, pending->event_type, 0, pending->payload, pending->payload_len, gfp);
+out_free:
     ksu_sulog_free_pending(pending);
 }
 

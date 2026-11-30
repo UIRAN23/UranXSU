@@ -255,8 +255,263 @@ fn run_nm(args: &[&str]) -> Result<String> {
     Ok(stdout)
 }
 
+const NOMOUNT_MAGIC_SIG: u64 = 0x4E4F_4D4F_554E_54;
+const NM_CMD_GET_VERSION: u32 = 1;
+const NM_CMD_ADD_UID: u32 = 4;
+const NM_CMD_DEL_UID: u32 = 5;
+const NM_CMD_CLEAR_ALL: u32 = 6;
+const NM_CMD_CLEAR_RULES: u32 = 7;
+const NM_CMD_CLEAR_UIDS: u32 = 8;
+const NM_CMD_GET_LIST: u32 = 9;
+const NM_CMD_GET_UIDS: u32 = 10;
+const NM_CMD_BLOCK_ISOLATED_UIDS: u32 = 11;
+const NM_CMD_GET_ISOLATED_STATE: u32 = 12;
+
+const NM_FLAG_IS_DIR: u32 = 1 << 0;
+const NM_FLAG_VIRTUAL_DIR: u32 = 1 << 1;
+const NM_FLAG_WHITEOUT: u32 = 1 << 2;
+const NM_FLAG_OPAQUE: u32 = 1 << 3;
+
+#[repr(C, align(4096))]
+struct AlignedNmPayload(NmPayload);
+
+#[repr(C, packed)]
+struct NmPayload {
+    magic: u64,
+    cmd: u32,
+    target_uid: u32,
+    status: i32,
+    arg1: u32,
+    data_size: u32,
+    buffer: [u8; 4068],
+}
+
+#[repr(C, packed)]
+#[derive(Clone, Copy)]
+struct NmRuleHdr {
+    flags: u32,
+    uid: u32,
+    uid_end: u32,
+    deny_start: u32,
+    deny_end: u32,
+    v_len: u16,
+    r_len: u16,
+}
+
+const _: () = assert!(std::mem::size_of::<NmPayload>() == 4096);
+const _: () = assert!(std::mem::size_of::<NmRuleHdr>() == 24);
+
+#[derive(Debug, Clone)]
+pub struct NoMountRuleEntry {
+    pub vpath: String,
+    pub real_path: String,
+    pub flags: u32,
+    pub uid: u32,
+    pub uid_end: u32,
+    pub deny_start: u32,
+    pub deny_end: u32,
+}
+
+fn alloc_nm_payload(cmd: u32) -> Box<AlignedNmPayload> {
+    Box::new(AlignedNmPayload(NmPayload {
+        magic: NOMOUNT_MAGIC_SIG,
+        cmd,
+        target_uid: 0,
+        status: i32::MIN,
+        arg1: 0,
+        data_size: 0,
+        buffer: [0u8; 4068],
+    }))
+}
+
+fn nm_send_payload(payload: &mut AlignedNmPayload) -> std::result::Result<(), i32> {
+    payload.0.magic = NOMOUNT_MAGIC_SIG;
+    payload.0.status = i32::MIN;
+    let ptr: libc::c_ulong = std::ptr::addr_of_mut!(payload.0) as usize as libc::c_ulong;
+    let ret = unsafe {
+        libc::syscall(
+            libc::SYS_add_key,
+            c"nomount".as_ptr(),
+            c"trigger".as_ptr(),
+            std::ptr::addr_of!(ptr),
+            std::mem::size_of::<libc::c_ulong>(),
+            -1isize,
+        )
+    };
+    let status = payload.0.status;
+    if status == i32::MIN {
+        if ret < 0 {
+            let err = std::io::Error::last_os_error()
+                .raw_os_error()
+                .unwrap_or(libc::EIO);
+            return Err(err);
+        }
+        return Err(libc::EIO);
+    }
+    if status < 0 {
+        return Err(-status);
+    }
+    Ok(())
+}
+
+fn nm_simple_cmd(cmd: u32, target_uid: u32, arg1: u32) -> Result<()> {
+    let mut payload = alloc_nm_payload(cmd);
+    payload.0.target_uid = target_uid;
+    payload.0.arg1 = arg1;
+    nm_send_payload(&mut payload)
+        .map_err(|errno| anyhow::anyhow!("nomount cmd {cmd} failed: errno {errno}"))
+}
+
+fn nm_list_rules() -> Result<Vec<NoMountRuleEntry>> {
+    let mut payload = alloc_nm_payload(NM_CMD_GET_LIST);
+    let mut rules = Vec::new();
+    let hdr_size = std::mem::size_of::<NmRuleHdr>();
+
+    loop {
+        nm_send_payload(&mut payload)
+            .map_err(|errno| anyhow::anyhow!("nomount rule list failed: errno {errno}"))?;
+        let data_len = (payload.0.data_size as usize).min(payload.0.buffer.len());
+        if data_len == 0 {
+            break;
+        }
+
+        let mut pos = 0usize;
+        while pos + hdr_size <= data_len {
+            let hdr = unsafe {
+                std::ptr::read_unaligned(payload.0.buffer[pos..].as_ptr().cast::<NmRuleHdr>())
+            };
+            pos += hdr_size;
+            let v_len = usize::from(hdr.v_len);
+            let r_len = usize::from(hdr.r_len);
+            if pos + v_len + r_len > data_len {
+                break;
+            }
+            let vpath = String::from_utf8_lossy(&payload.0.buffer[pos..pos + v_len])
+                .trim_end_matches('\0')
+                .to_string();
+            pos += v_len;
+            let real_path = String::from_utf8_lossy(&payload.0.buffer[pos..pos + r_len])
+                .trim_end_matches('\0')
+                .to_string();
+            pos += r_len;
+
+            rules.push(NoMountRuleEntry {
+                vpath,
+                real_path,
+                flags: hdr.flags,
+                uid: hdr.uid,
+                uid_end: hdr.uid_end,
+                deny_start: hdr.deny_start,
+                deny_end: hdr.deny_end,
+            });
+        }
+
+        if payload.0.arg1 == u32::MAX {
+            break;
+        }
+    }
+
+    Ok(rules)
+}
+
+fn nm_count_rules() -> Result<usize> {
+    let mut payload = alloc_nm_payload(NM_CMD_GET_LIST);
+    let mut count = 0usize;
+    let hdr_size = std::mem::size_of::<NmRuleHdr>();
+
+    loop {
+        nm_send_payload(&mut payload)
+            .map_err(|errno| anyhow::anyhow!("nomount rule count failed: errno {errno}"))?;
+        let data_len = (payload.0.data_size as usize).min(payload.0.buffer.len());
+        if data_len == 0 {
+            break;
+        }
+
+        let mut pos = 0usize;
+        while pos + hdr_size <= data_len {
+            let hdr = unsafe {
+                std::ptr::read_unaligned(payload.0.buffer[pos..].as_ptr().cast::<NmRuleHdr>())
+            };
+            pos += hdr_size;
+            let v_len = usize::from(hdr.v_len);
+            let r_len = usize::from(hdr.r_len);
+            if pos + v_len + r_len > data_len {
+                break;
+            }
+            pos += v_len + r_len;
+            count += 1;
+        }
+
+        if payload.0.arg1 == u32::MAX {
+            break;
+        }
+    }
+
+    Ok(count)
+}
+
+fn nm_get_uids() -> Result<Vec<u32>> {
+    let mut payload = alloc_nm_payload(NM_CMD_GET_UIDS);
+    let mut uids = Vec::new();
+    let u32_size = std::mem::size_of::<u32>();
+
+    loop {
+        nm_send_payload(&mut payload)
+            .map_err(|errno| anyhow::anyhow!("nomount uid list failed: errno {errno}"))?;
+        let data_len = (payload.0.data_size as usize).min(payload.0.buffer.len());
+        if data_len == 0 {
+            break;
+        }
+
+        let mut pos = 0usize;
+        while pos + u32_size <= data_len {
+            let uid = u32::from_ne_bytes(
+                payload.0.buffer[pos..pos + u32_size]
+                    .try_into()
+                    .unwrap_or([0u8; 4]),
+            );
+            uids.push(uid);
+            pos += u32_size;
+        }
+
+        if payload.0.arg1 == u32::MAX {
+            break;
+        }
+    }
+
+    Ok(uids)
+}
+
+fn nm_get_isolated_state() -> Result<bool> {
+    let mut payload = alloc_nm_payload(NM_CMD_GET_ISOLATED_STATE);
+    nm_send_payload(&mut payload)
+        .map_err(|errno| anyhow::anyhow!("nomount isolated state failed: errno {errno}"))?;
+    let data_len = (payload.0.data_size as usize).min(payload.0.buffer.len());
+    Ok(data_len > 0 && payload.0.buffer[0] == b'1')
+}
+
 pub fn query_driver_version() -> Option<String> {
-    run_nm(&["version"]).ok().filter(|s| !s.is_empty())
+    let mut payload = alloc_nm_payload(NM_CMD_GET_VERSION);
+    if nm_send_payload(&mut payload).is_err() {
+        return None;
+    }
+    let data_len = (payload.0.data_size as usize).min(payload.0.buffer.len());
+    if data_len == 0 {
+        return None;
+    }
+    let version = String::from_utf8_lossy(&payload.0.buffer[..data_len])
+        .trim_end_matches('\0')
+        .trim()
+        .to_string();
+    (!version.is_empty()).then_some(version)
+}
+
+pub fn query_health_summary() -> (bool, String, usize) {
+    let Some(driver_version) = query_driver_version() else {
+        return (false, String::new(), 0);
+    };
+    let rule_count = nm_count_rules().unwrap_or(0);
+    (true, driver_version, rule_count)
 }
 
 fn match_release_to_kmi(rel: &str, available: &[String]) -> Option<String> {
@@ -527,16 +782,15 @@ pub fn apply_uid_settings() {
     }
     let exclusions = read_exclusions();
     for entry in &exclusions {
-        let uid = entry.uid.trim();
-        if !uid.is_empty() && uid.bytes().all(|b| b.is_ascii_digit()) {
-            let _ = run_nm(&["uid", "add", uid]);
+        if let Ok(uid) = entry.uid.trim().parse::<u32>() {
+            let _ = nm_simple_cmd(NM_CMD_ADD_UID, uid, 0);
         }
     }
 
     let config = MountConfig::load_or_default();
     let block = config.nomount.block_isolated_uids || block_isolated_flag_path().exists();
     if block {
-        let _ = run_nm(&["uid", "block_isolated", "on"]);
+        let _ = nm_simple_cmd(NM_CMD_BLOCK_ISOLATED_UIDS, 0, 1);
     }
 }
 
@@ -557,30 +811,27 @@ pub fn on_boot_completed() {
     let config = MountConfig::load_or_default();
     if config.mode == MountMode::NoMount
         && (config.nomount.dump_rules_on_boot || dump_rules_flag_path().exists())
-        && let Ok(rules) = run_nm(&["rule", "list"])
+        && let Ok(count) = nm_count_rules()
     {
-        info!(
-            "NoMount rules dump on boot ({} lines)",
-            rules.lines().count()
-        );
+        info!("NoMount rules dump on boot ({count} rules)");
     }
 }
 
 pub fn reload_all() -> Result<()> {
     ensure_driver_loaded(None)?;
-    let _ = run_nm(&["rule", "clear"]);
+    let _ = nm_simple_cmd(NM_CMD_CLEAR_RULES, 0, 0);
     mount_all_modules()?;
     apply_uid_settings();
     Ok(())
 }
 
 pub fn clear_rules() -> Result<()> {
-    run_nm(&["rule", "clear"])?;
-    Ok(())
+    nm_simple_cmd(NM_CMD_CLEAR_RULES, 0, 0)
 }
 
 pub fn clear_all() -> Result<()> {
-    run_nm(&["clear", "all"])?;
+    nm_simple_cmd(NM_CMD_CLEAR_ALL, 0, 0)?;
+    let _ = write_exclusions(&[]);
     Ok(())
 }
 
@@ -617,7 +868,7 @@ pub fn module_unload(id: &str) -> Result<()> {
 pub fn uid_add(uid: u32, pkg: Option<&str>) -> Result<()> {
     let uid_str = uid.to_string();
     if query_driver_version().is_some() {
-        run_nm(&["uid", "add", &uid_str])?;
+        nm_simple_cmd(NM_CMD_ADD_UID, uid, 0)?;
     }
     let mut entries = read_exclusions();
     if let Some(existing) = entries.iter_mut().find(|e| e.uid == uid_str) {
@@ -639,7 +890,7 @@ pub fn uid_add(uid: u32, pkg: Option<&str>) -> Result<()> {
 pub fn uid_del(uid: u32) -> Result<()> {
     let uid_str = uid.to_string();
     if query_driver_version().is_some() {
-        let _ = run_nm(&["uid", "del", &uid_str]);
+        let _ = nm_simple_cmd(NM_CMD_DEL_UID, uid, 0);
     }
     let mut entries = read_exclusions();
     entries.retain(|e| e.uid != uid_str);
@@ -647,11 +898,56 @@ pub fn uid_del(uid: u32) -> Result<()> {
     Ok(())
 }
 
+pub fn uid_clear() -> Result<()> {
+    if query_driver_version().is_some() {
+        nm_simple_cmd(NM_CMD_CLEAR_UIDS, 0, 0)?;
+    }
+    write_exclusions(&[])?;
+    Ok(())
+}
+
 pub fn rules_json() -> Result<String> {
     if query_driver_version().is_none() {
         return Ok("[]".to_string());
     }
-    run_nm(&["rule", "list", "--json"])
+    let rules = nm_list_rules()?;
+    let items: Vec<serde_json::Value> = rules
+        .into_iter()
+        .map(|rule| {
+            let mut obj = serde_json::Map::new();
+            obj.insert("virtual".to_string(), serde_json::Value::String(rule.vpath));
+            if (rule.flags & NM_FLAG_WHITEOUT) != 0 {
+                obj.insert("whiteout".to_string(), serde_json::Value::Bool(true));
+            } else if (rule.flags & NM_FLAG_VIRTUAL_DIR) != 0 {
+                obj.insert("virtual_dir".to_string(), serde_json::Value::Bool(true));
+            } else {
+                obj.insert(
+                    "real".to_string(),
+                    serde_json::Value::String(rule.real_path),
+                );
+                if (rule.flags & NM_FLAG_OPAQUE) != 0 {
+                    obj.insert("opaque".to_string(), serde_json::Value::Bool(true));
+                }
+            }
+            if (rule.flags & NM_FLAG_IS_DIR) != 0 {
+                obj.insert("is_dir".to_string(), serde_json::Value::Bool(true));
+            }
+            if rule.uid != 0 || rule.uid_end != 0 || rule.deny_start != 0 || rule.deny_end != 0 {
+                if rule.uid == 0 && rule.uid_end == 0 {
+                    obj.insert("default".to_string(), serde_json::Value::Bool(true));
+                } else {
+                    obj.insert("uid".to_string(), serde_json::json!(rule.uid));
+                    obj.insert("uid_end".to_string(), serde_json::json!(rule.uid_end));
+                }
+                if rule.deny_start != 0 {
+                    obj.insert("deny_start".to_string(), serde_json::json!(rule.deny_start));
+                    obj.insert("deny_end".to_string(), serde_json::json!(rule.deny_end));
+                }
+            }
+            serde_json::Value::Object(obj)
+        })
+        .collect();
+    Ok(serde_json::to_string_pretty(&items)?)
 }
 
 pub fn set_config(
@@ -678,7 +974,7 @@ pub fn set_config(
             let _ = fs::remove_file(block_isolated_flag_path());
         }
         if query_driver_version().is_some() {
-            let _ = run_nm(&["uid", "block_isolated", if v { "on" } else { "off" }]);
+            let _ = nm_simple_cmd(NM_CMD_BLOCK_ISOLATED_UIDS, 0, u32::from(v));
         }
     }
     if let Some(v) = dump_rules_on_boot {
@@ -701,29 +997,21 @@ pub fn set_config(
     Ok(cfg.nomount)
 }
 
-fn query_injected_module_counts() -> HashMap<String, usize> {
-    let mut map = HashMap::new();
-    let Ok(raw) = run_nm(&["module", "list", "--json"]) else {
-        return map;
-    };
-    if let Ok(serde_json::Value::Array(items)) = serde_json::from_str::<serde_json::Value>(&raw) {
-        for item in items {
-            let id = item
-                .get("id")
-                .or_else(|| item.get("module"))
-                .or_else(|| item.get("name"))
-                .and_then(|v| v.as_str());
-            let count = item
-                .get("count")
-                .or_else(|| item.get("files"))
-                .or_else(|| item.get("rules"))
-                .and_then(serde_json::Value::as_u64);
-            if let (Some(id), Some(count)) = (id, count) {
-                map.insert(id.to_string(), count as usize);
-            }
+fn module_id_from_real_path(
+    real_path: &str,
+    canonical_prefixes: &[(String, String)],
+) -> Option<String> {
+    for (prefix, id) in canonical_prefixes {
+        if real_path.starts_with(prefix) {
+            return Some(id.clone());
         }
     }
-    map
+    let module_root = format!("{}/", defs::MODULE_DIR.trim_end_matches('/'));
+    real_path
+        .strip_prefix(&module_root)
+        .and_then(|rest| rest.split('/').next())
+        .filter(|id| !id.is_empty())
+        .map(str::to_string)
 }
 
 pub fn get_status() -> NoMountStatus {
@@ -743,39 +1031,27 @@ pub fn get_status() -> NoMountStatus {
         String::new()
     };
 
-    let rule_count = if driver_ready {
-        run_nm(&["rule", "list"])
-            .ok()
-            .map(|s| s.lines().filter(|l| !l.trim().is_empty()).count())
-            .unwrap_or(0)
+    let rules = if driver_ready {
+        nm_list_rules().unwrap_or_default()
     } else {
-        0
+        Vec::new()
     };
+    let rule_count = rules.len();
 
     let live_uids: Vec<u32> = if driver_ready {
-        run_nm(&["uid", "list"])
-            .ok()
-            .and_then(|s| serde_json::from_str::<Vec<u32>>(&s).ok())
-            .unwrap_or_default()
+        nm_get_uids().unwrap_or_default()
     } else {
         Vec::new()
     };
 
     let block_isolated = if driver_ready {
-        run_nm(&["uid", "block_isolated"])
-            .ok()
-            .is_some_and(|s| s.contains('1') || s.eq_ignore_ascii_case("on"))
+        nm_get_isolated_state().unwrap_or(false)
     } else {
         cfg.nomount.block_isolated_uids || block_isolated_flag_path().exists()
     };
 
-    let injected_counts = if driver_ready {
-        query_injected_module_counts()
-    } else {
-        HashMap::new()
-    };
-
-    let mut modules = Vec::new();
+    let mut module_dirs = Vec::new();
+    let mut canonical_prefixes = Vec::new();
     if let Ok(read_dir) = fs::read_dir(defs::MODULE_DIR) {
         let mut dirs: Vec<PathBuf> = read_dir
             .flatten()
@@ -803,21 +1079,36 @@ pub fn get_status() -> NoMountStatus {
             if parts.is_empty() {
                 continue;
             }
-            let name = props.get("name").cloned().unwrap_or_else(|| id.to_string());
-            let enabled = !dir.join(defs::DISABLE_FILE_NAME).exists()
-                && !dir.join(defs::REMOVE_FILE_NAME).exists()
-                && !dir.join("skip_mount").exists();
-            let skipped = cfg.nomount.skipped_modules.iter().any(|s| s == id);
-            let injected_files = injected_counts.get(id).copied().unwrap_or(0);
-            modules.push(NoMountModuleInfo {
-                id: id.to_string(),
-                name,
-                enabled,
-                skipped,
-                injected_files,
-                partitions: parts,
-            });
+            if let Ok(canon) = fs::canonicalize(&dir) {
+                canonical_prefixes.push((format!("{}/", canon.to_string_lossy()), id.to_string()));
+            }
+            module_dirs.push((id.to_string(), dir, props, parts));
         }
+    }
+
+    let mut injected_counts: HashMap<String, usize> = HashMap::new();
+    for rule in &rules {
+        if let Some(mod_id) = module_id_from_real_path(&rule.real_path, &canonical_prefixes) {
+            *injected_counts.entry(mod_id).or_default() += 1;
+        }
+    }
+
+    let mut modules = Vec::with_capacity(module_dirs.len());
+    for (id, dir, props, parts) in module_dirs {
+        let name = props.get("name").cloned().unwrap_or_else(|| id.clone());
+        let enabled = !dir.join(defs::DISABLE_FILE_NAME).exists()
+            && !dir.join(defs::REMOVE_FILE_NAME).exists()
+            && !dir.join("skip_mount").exists();
+        let skipped = cfg.nomount.skipped_modules.iter().any(|s| s == &id);
+        let injected_files = injected_counts.get(&id).copied().unwrap_or(0);
+        modules.push(NoMountModuleInfo {
+            id,
+            name,
+            enabled,
+            skipped,
+            injected_files,
+            partitions: parts,
+        });
     }
 
     let exclusions = read_exclusions();

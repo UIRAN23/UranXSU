@@ -1,7 +1,7 @@
 use std::{
     fmt::Write as FmtWrite,
     fs::{self, DirBuilder, File, OpenOptions, Permissions},
-    io::{self, ErrorKind, LineWriter, Write},
+    io::{self, BufWriter, ErrorKind, Write},
     mem::size_of,
     os::{
         fd::{AsRawFd, FromRawFd, OwnedFd, RawFd},
@@ -105,7 +105,7 @@ struct DailyLogWriter {
     current_index: u32,
     current_size: u64,
     max_file_size: u64,
-    writer: LineWriter<File>,
+    writer: BufWriter<File>,
 }
 
 impl EventRecordHeader {
@@ -224,6 +224,7 @@ impl DailyLogWriter {
         let current_day = current_log_day();
         let next_write_len = u64::try_from(next_write_len).context("invalid log line length")?;
         if current_day != self.current_day {
+            let _ = self.writer.flush();
             let config = ensure_sulog_config()?;
             cleanup_expired_logs(config.retention_days)?;
             let (current_index, current_size, writer) =
@@ -239,6 +240,7 @@ impl DailyLogWriter {
         if self.current_size > 0
             && self.current_size.saturating_add(next_write_len) > self.max_file_size
         {
+            let _ = self.writer.flush();
             self.current_index = self.current_index.saturating_add(1);
             let path = daily_log_path(&self.current_day, self.current_index);
             self.writer = open_line_writer(&path)?;
@@ -403,7 +405,7 @@ fn ensure_private_dir_exists(path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn open_line_writer(path: &Path) -> Result<LineWriter<File>> {
+fn open_line_writer(path: &Path) -> Result<BufWriter<File>> {
     let file = OpenOptions::new()
         .create(true)
         .append(true)
@@ -418,10 +420,10 @@ fn open_line_writer(path: &Path) -> Result<LineWriter<File>> {
                 SULOG_FILE_MODE
             )
         })?;
-    Ok(LineWriter::new(file))
+    Ok(BufWriter::with_capacity(16 * 1024, file))
 }
 
-fn open_log_writer_for_day(day: &str, max_file_size: u64) -> Result<(u32, u64, LineWriter<File>)> {
+fn open_log_writer_for_day(day: &str, max_file_size: u64) -> Result<(u32, u64, BufWriter<File>)> {
     let mut highest_index = 0u32;
     let mut found = false;
     for entry in
@@ -545,7 +547,6 @@ fn write_log_line(writer: &mut DailyLogWriter, line: &str) -> io::Result<()> {
         .map_err(io::Error::other)?;
     writer.writer.write_all(line.as_bytes())?;
     writer.writer.write_all(b"\n")?;
-    writer.writer.flush()?;
     writer.current_size = writer
         .current_size
         .saturating_add(u64::try_from(write_len).map_err(io::Error::other)?);
@@ -568,6 +569,7 @@ fn format_record_line(header: EventRecordHeader, payload: &[u8]) -> Result<Strin
 
 fn handle_readable(fd: RawFd, writer: &mut DailyLogWriter) -> Result<ReadState> {
     let mut buf = [0u8; READ_BUF_SIZE];
+    let mut wrote = false;
 
     loop {
         let read_len =
@@ -580,12 +582,21 @@ fn handle_readable(fd: RawFd, writer: &mut DailyLogWriter) -> Result<ReadState> 
             if matches!(err.kind(), ErrorKind::WouldBlock)
                 || err.raw_os_error() == Some(libc::EAGAIN)
             {
+                if wrote {
+                    writer.writer.flush().context("failed to flush sulog batch")?;
+                }
                 return Ok(ReadState::Drained);
+            }
+            if wrote {
+                let _ = writer.writer.flush();
             }
             return Err(err).context("failed to read sulog event queue");
         }
 
         if read_len == 0 {
+            if wrote {
+                writer.writer.flush().context("failed to flush sulog batch")?;
+            }
             return Ok(ReadState::Closed);
         }
 
@@ -627,6 +638,7 @@ fn handle_readable(fd: RawFd, writer: &mut DailyLogWriter) -> Result<ReadState> 
             match format_record_line(header, payload) {
                 Ok(line) => {
                     write_log_line(writer, &line).context("failed to write sulog line")?;
+                    wrote = true;
                 }
                 Err(err) => {
                     let seq = header.seq;
@@ -672,7 +684,11 @@ fn write_session_marker(
             escape_field(boot_id)
         )
     };
-    write_log_line(writer, &line).context("failed to write sulogd session marker")
+    write_log_line(writer, &line).context("failed to write sulogd session marker")?;
+    writer
+        .writer
+        .flush()
+        .context("failed to flush sulogd session marker")
 }
 
 fn run_sulog_session(restart_count: u64) -> Result<SessionExitReason> {

@@ -136,7 +136,8 @@ pub fn active_metamodule_env() -> Option<String> {
 
 pub fn get_overall_status() -> MountOverallStatus {
     let cfg = MountConfig::load_or_default();
-    let nm = nomount::get_status();
+    let (nomount_driver_ready, nomount_driver_version, nomount_rule_count) =
+        nomount::query_health_summary();
     let ext = metamodule::find_external_metamodule();
     let external_metamodule_id = ext.as_ref().map(|m| m.id.clone()).unwrap_or_default();
     let external_metamodule_name = ext.as_ref().map(|m| m.name.clone()).unwrap_or_default();
@@ -151,9 +152,9 @@ pub fn get_overall_status() -> MountOverallStatus {
         external_metamodule_name,
         external_metamodule_enabled,
         external_metamodule_is_nomount,
-        nomount_driver_ready: nm.driver_ready,
-        nomount_driver_version: nm.driver_version,
-        nomount_rule_count: nm.rule_count,
+        nomount_driver_ready,
+        nomount_driver_version,
+        nomount_rule_count,
     }
 }
 

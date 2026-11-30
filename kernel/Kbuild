@@ -106,7 +106,7 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
 ccflags-y += -DKSU_VERSION_FULL=\"$(KSU_VERSION_FULL)\"
 
 ifdef CONFIG_KSU_MULTI_MANAGER_SUPPORT
-$(info -- Supported Managers: UranXSU, BakaSU, KernelSU Official, KOWSU )
+$(info -- Supported Managers: UranXSU, KernelSU Official, KOWSU )
 endif
 
 KERNEL_VERSION := $(VERSION).$(PATCHLEVEL)
@@ -211,8 +211,7 @@ else
 endif
 
 ifndef CONFIG_KSU_TRACEPOINT_HOOK
-  # For old kernel, pkg observer maybe let system freeze
-  # https://github.com/Baka-SU/BakaSU/issues/82#issuecomment-4015396974
+  # For old kernels, pkg observer can cause system freezes
   #
   # 6.7- we use lsm_hooks to call ksu_handle_rename
   # 6.8+ we use pkg_observer to track_throne

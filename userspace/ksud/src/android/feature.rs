@@ -131,29 +131,22 @@ pub fn apply_config(features: &HashMap<u32, u64>) {
 
     let mut applied = 0;
     for (&id, &value) in features {
+        let Some(feature_id) = FeatureId::from_u32(id) else {
+            log::debug!("Skip unrecognized persisted feature id {id}");
+            continue;
+        };
         if is_forced(id) {
             log::info!("Skip feature {id}: forced by boot config");
             continue;
         }
-        match FeatureId::from_u32(id) {
-            Some(feature_id) => match set_kernel_feature(feature_id, value) {
-                Ok(()) => {
-                    log::info!("Set feature {} to {value}", feature_id.name());
-                    applied += 1;
-                }
-                Err(e) => {
-                    log::warn!("Failed to set feature {}: {e}", feature_id.name());
-                }
-            },
-            None => match crate::android::ksucalls::set_feature(id, value) {
-                Ok(()) => {
-                    log::info!("Set feature {id} to {value}");
-                    applied += 1;
-                }
-                Err(e) => {
-                    log::warn!("Failed to set feature {id}: {e}");
-                }
-            },
+        match set_kernel_feature(feature_id, value) {
+            Ok(()) => {
+                log::info!("Set feature {} to {value}", feature_id.name());
+                applied += 1;
+            }
+            Err(e) => {
+                log::warn!("Failed to set feature {}: {e}", feature_id.name());
+            }
         }
     }
 
@@ -342,6 +335,7 @@ pub fn save_config() -> Result<()> {
     // Keep persisted values of forced features, they are in effect again once
     // the boot config no longer forces them.
     let mut features = load_binary_config().unwrap_or_default();
+    features.retain(|id, _| FeatureId::from_u32(*id).is_some());
 
     for feature_id in &FeatureId::ALL {
         let id = *feature_id as u32;
@@ -417,6 +411,9 @@ pub fn init_features() -> Result<()> {
     log::info!("Initializing features from config...");
 
     let mut features = load_binary_config()?;
+    let raw_len = features.len();
+    features.retain(|id, _| FeatureId::from_u32(*id).is_some());
+    let had_unknown = features.len() != raw_len;
 
     // Get managed features from active modules and skip them during init
     if let Ok(managed_features_map) = module::get_managed_features() {
@@ -460,6 +457,9 @@ pub fn init_features() -> Result<()> {
     }
 
     if features.is_empty() {
+        if had_unknown {
+            let _ = save_binary_config(&features);
+        }
         log::info!("No features to apply, skipping initialization");
         return Ok(());
     }
@@ -470,5 +470,45 @@ pub fn init_features() -> Result<()> {
     save_binary_config(&features)?;
     log::info!("Saved feature configuration to file");
 
+    Ok(())
+}
+
+pub fn print_status_json() -> Result<()> {
+    let persisted = load_binary_config().unwrap_or_default();
+    let managed_map = module::get_managed_features().unwrap_or_default();
+    let mut out = serde_json::Map::new();
+
+    for feature_id in &FeatureId::ALL {
+        let id = *feature_id as u32;
+        let state = ksucalls::get_feature(id).unwrap_or_default();
+        let is_managed = managed_map
+            .values()
+            .any(|list| list.iter().any(|name| name == feature_id.name()));
+
+        let status = if state.forced {
+            "forced"
+        } else if is_managed {
+            "managed"
+        } else if state.supported {
+            "supported"
+        } else {
+            "unsupported"
+        };
+
+        out.insert(
+            feature_id.name().to_string(),
+            serde_json::json!({
+                "id": id,
+                "status": status,
+                "supported": state.supported,
+                "forced": state.forced,
+                "managed": is_managed,
+                "value": if state.supported { Some(state.value) } else { None::<u64> },
+                "persist_value": persisted.get(&id).copied(),
+            }),
+        );
+    }
+
+    println!("{}", serde_json::Value::Object(out));
     Ok(())
 }

@@ -53,6 +53,7 @@ pub enum NoMountCommand {
     UidDel {
         uid: u32,
     },
+    UidClear,
     SetConfig {
         #[arg(long)]
         auto_load_lkm: Option<bool>,
@@ -126,6 +127,10 @@ pub fn run_main(args: MountArgs) -> Result<()> {
             NoMountCommand::UidDel { uid } => {
                 nomount::uid_del(uid)?;
                 println!("Removed UID {uid}");
+            }
+            NoMountCommand::UidClear => {
+                nomount::uid_clear()?;
+                println!("Cleared NoMount UID exclusions");
             }
             NoMountCommand::SetConfig {
                 auto_load_lkm,

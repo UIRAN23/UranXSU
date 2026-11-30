@@ -416,7 +416,8 @@ pub fn load_now(kmi_override: Option<&str>, apply_config: bool) -> Result<()> {
     let _kptr_guard = KptrRestrictGuard::allow_kallsyms();
 
     let mut cmd = Command::new(&insmod_path);
-    cmd.arg("-v")
+    cmd.arg("-p")
+        .arg("-v")
         .arg(&ko_path)
         .args(&params)
         .stdout(Stdio::from(stdout_file))

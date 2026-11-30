@@ -522,6 +522,10 @@ enum Feature {
 
     /// Save current kernel feature states to file
     Save,
+
+    /// Print status, current value, and persisted value of all features as JSON
+    #[command(name = "status-json")]
+    StatusJson,
 }
 
 #[derive(clap::Subcommand, Debug)]
@@ -994,6 +998,7 @@ pub fn run() -> Result<()> {
             Feature::Check { id } => feature::check_feature(&id),
             Feature::Load => feature::load_config_and_apply(),
             Feature::Save => feature::save_config(),
+            Feature::StatusJson => feature::print_status_json(),
         },
 
         Commands::Debug { command } => match command {

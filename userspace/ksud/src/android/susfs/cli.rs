@@ -246,6 +246,8 @@ pub enum ShowType {
     #[command(name = "enabled_features")]
     EnabledFeatures,
     Variant,
+    #[command(name = "status-json")]
+    StatusJson,
 }
 
 #[derive(Debug, Parser)]
@@ -376,6 +378,26 @@ pub fn run_main(args: SusfsArgs) -> Result<()> {
             ShowType::Variant => {
                 let variant = api::variant()?;
                 println!("{variant}");
+            }
+            ShowType::StatusJson => {
+                let version = api::version().unwrap_or_default();
+                let (variant, enabled_features) = if !version.is_empty() && version != "Unsupported"
+                {
+                    (
+                        api::variant().unwrap_or_default(),
+                        api::enabled_features().unwrap_or_default(),
+                    )
+                } else {
+                    (String::new(), String::new())
+                };
+                println!(
+                    "{}",
+                    serde_json::json!({
+                        "version": version,
+                        "variant": variant,
+                        "enabled_features": enabled_features,
+                    })
+                );
             }
         },
         SuSFSSubCommands::SlotInfo { boot_image } => {

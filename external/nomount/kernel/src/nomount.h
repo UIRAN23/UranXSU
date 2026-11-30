@@ -36,7 +36,13 @@
 #define NM_CLEAR_EXIT  (1 << 2)
 
 /* logs */
+#ifdef DEBUG
 #define nm_debug(fmt, ...) printk(KERN_DEBUG "NoMount: [DEBUG] " fmt, ##__VA_ARGS__)
+#else
+#define nm_debug(fmt, ...)                                                                         \
+    do {                                                                                           \
+    } while (0)
+#endif
 #define nm_info(fmt, ...) printk(KERN_INFO "NoMount: " fmt, ##__VA_ARGS__)
 #define nm_warn(fmt, ...) printk(KERN_WARNING "NoMount: [WARN] " fmt, ##__VA_ARGS__)
 #define nm_err(fmt, ...)  printk(KERN_ERR "NoMount: [ERROR] " fmt, ##__VA_ARGS__)

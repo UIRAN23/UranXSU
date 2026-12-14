@@ -8,6 +8,7 @@
 #define pr_fmt(fmt) "susfs_guard_lkm: " fmt
 #endif
 
+#include <linux/atomic.h>
 #include <linux/delay.h>
 #include <linux/errno.h>
 #include <linux/module.h>
@@ -26,6 +27,7 @@
 
 static struct hk_cfg g_cfg;
 static bool g_exiting;
+static atomic_t g_exit_failed = ATOMIC_INIT(0);
 
 /*
  * the body of a function whose address was taken is named name$type on a clang cfi
@@ -137,6 +139,7 @@ int hk_init(const struct hk_cfg *cfg)
 
 	g_cfg = *cfg;
 	g_exiting = false;
+	atomic_set(&g_exit_failed, 0);
 	hk_patch_set_write(cfg->write);
 	/*
 	 * resolve the write path symbols here and not on first use: a lazy resolve
@@ -203,6 +206,19 @@ __nocfi noinline void hk_wait_tasks_rcu(void)
 	}
 	fn = (hk_synchronize_rcu_tasks_fn)sym;
 	fn();
+}
+
+void hk_exit_fail(int count)
+{
+	if (count > 0)
+		atomic_add(count, &g_exit_failed);
+}
+
+unsigned int hk_exit_failed(void)
+{
+	int v = atomic_read(&g_exit_failed);
+
+	return v > 0 ? (unsigned int)v : 0;
 }
 
 void hk_exit(void)

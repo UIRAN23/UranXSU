@@ -118,7 +118,7 @@ struct susfs_shutdown_ctx {
 struct susfs_fp_hook;
 struct kprobe;
 struct kretprobe;
-struct ksu_lsm_hook;
+struct susfs_lsm_hook;
 
 /* One probe owned by a feature layer.  The centre installs and removes it; the
  * handler stays in the feature.  Exactly one of kp/kr is set.  A probe that is
@@ -146,7 +146,7 @@ struct susfs_hook {
 	struct susfs_fp_hook *fp;
 	const struct susfs_hook_probe *probes;
 	unsigned int nprobes;
-	struct ksu_lsm_hook *lsm;
+	struct susfs_lsm_hook *lsm;
 	/* PAC-safe entry stub form: the centre patches the entry to jump to
 	 * stub() and publishes the trampoline address into *tramp. */
 	void (*stub)(void);

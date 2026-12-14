@@ -4,7 +4,13 @@
 
 #ifdef __aarch64__
 #include <linux/errno.h>
+#include <linux/version.h>
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 11, 0)
 #include <linux/math.h>
+#else
+#include <linux/kernel.h>
+#include <linux/math64.h>
+#endif
 #include <linux/mm.h>
 #include <linux/types.h>
 #include <asm/memory.h>

@@ -113,7 +113,7 @@ enum Commands {
 
     /// Uninstall KernelSU modules and itself(LKM Only)
     Uninstall {
-        #[arg(long, default_value_t = String::from("com.resukisu.resukisu"))]
+        #[arg(long, default_value_t = String::from("org.uranxsu.manager"))]
         package_name: String,
     },
 
@@ -173,6 +173,24 @@ enum Commands {
     Initrc {
         #[command(subcommand)]
         command: Initrc,
+    },
+
+    /// Manage module mounting backend (Built-in NoMount or Metamodule / None)
+    Mount {
+        #[command(subcommand)]
+        command: Mount,
+    },
+
+    /// Manage the built-in NoMount VFS backend
+    Nomount {
+        #[command(subcommand)]
+        command: Nomount,
+    },
+
+    /// Manage the built-in FolkZygisk provider
+    Zygisk {
+        #[command(subcommand)]
+        command: crate::android::zygisk::Command,
     },
 }
 
@@ -531,6 +549,13 @@ enum Kernel {
     },
     /// Notify that module is mounted
     NotifyModuleMounted,
+    /// Spoof kernel uname release/version at runtime
+    SpoofUname {
+        #[arg(long, default_value = "")]
+        release: String,
+        #[arg(long, default_value = "")]
+        version: String,
+    },
 }
 
 #[derive(clap::Subcommand, Debug)]
@@ -582,6 +607,85 @@ enum UmountOp {
 enum Initrc {
     /// Regenerate preinit rc file and preinit dirs
     Refresh,
+}
+
+#[derive(clap::Subcommand, Debug)]
+enum Mount {
+    /// Print current mount mode, provider, and metamodule emulation status
+    Status {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Set mount mode: nomount | metamodule
+    SetMode {
+        mode: String,
+    },
+    /// Arm or disarm hang capture for mount troubleshooting (on|off|dump)
+    Capture {
+        action: String,
+        #[arg(default_value_t = 150)]
+        seconds: u64,
+    },
+}
+
+#[derive(clap::Subcommand, Debug)]
+enum Nomount {
+    /// Print driver state, rule counts, and UID exclusions
+    Status {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Build rule list from modules and inject into kernel (or dry-run)
+    Inject {
+        #[arg(long)]
+        dry_run: bool,
+        #[arg(long)]
+        json: bool,
+        #[arg(long)]
+        verbose: bool,
+    },
+    /// Show rules currently held by kernel
+    List {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Clear all redirection rules while preserving excluded UIDs
+    Clear,
+    /// Hot-load one module's rules into kernel without rebooting
+    HotLoad {
+        id: String,
+    },
+    /// Hot-unload one module's rules from kernel without rebooting
+    HotUnload {
+        id: String,
+    },
+    /// Manage excluded UIDs that see stock filesystem
+    Uid {
+        #[command(subcommand)]
+        command: NomountUid,
+    },
+}
+
+#[derive(clap::Subcommand, Debug)]
+enum NomountUid {
+    List {
+        #[arg(long)]
+        json: bool,
+    },
+    Set {
+        uids: Vec<u32>,
+    },
+    Add {
+        #[arg(required = true)]
+        uids: Vec<u32>,
+    },
+    Del {
+        #[arg(required = true)]
+        uids: Vec<u32>,
+    },
+    Isolated {
+        state: String,
+    },
 }
 
 #[allow(clippy::similar_names)]
@@ -950,10 +1054,77 @@ pub fn run() -> Result<()> {
                 ksucalls::report_module_mounted();
                 Ok(())
             }
+            Kernel::SpoofUname { release, version } => {
+                ksucalls::set_spoof_version(&release, &version)
+            }
         },
         Commands::Initrc { command } => match command {
             Initrc::Refresh => regenerate_preinit(),
         },
+        Commands::Mount { command } => match command {
+            Mount::Status { json } => crate::android::mount_backend::print_status(json),
+            Mount::SetMode { mode } => crate::android::mount_backend::set_mode(&mode),
+            Mount::Capture { action, seconds } => {
+                crate::android::mount_capture::command(&action, seconds)
+            }
+        },
+        Commands::Nomount { command } => match command {
+            Nomount::Status { json } => {
+                let status = crate::android::nomount::Status::collect()?;
+                crate::android::nomount::log_probe(&status.probe);
+                status.print(json)
+            }
+            Nomount::Inject {
+                dry_run,
+                json,
+                verbose,
+            } => crate::android::nomount::inject(dry_run, json, verbose),
+            Nomount::List { json } => crate::android::nomount::print_rules(json),
+            Nomount::Clear => crate::android::nomount::clear_rules(),
+            Nomount::HotLoad { id } => {
+                let applied = crate::android::nomount::hot_load(&id)?;
+                println!("rules_applied={applied}");
+                Ok(())
+            }
+            Nomount::HotUnload { id } => {
+                let removed = crate::android::nomount::hot_unload(&id)?;
+                println!("rules_removed={removed}");
+                Ok(())
+            }
+            Nomount::Uid { command } => match command {
+                NomountUid::List { json } => crate::android::nomount::uid_edit(None, &[], json),
+                NomountUid::Set { uids } => crate::android::nomount::uid_edit(
+                    Some(crate::android::nomount::UidEdit::Set),
+                    &uids,
+                    false,
+                ),
+                NomountUid::Add { uids } => crate::android::nomount::uid_edit(
+                    Some(crate::android::nomount::UidEdit::Add),
+                    &uids,
+                    false,
+                ),
+                NomountUid::Del { uids } => crate::android::nomount::uid_edit(
+                    Some(crate::android::nomount::UidEdit::Del),
+                    &uids,
+                    false,
+                ),
+                NomountUid::Isolated { state } => {
+                    let on = match state.as_str() {
+                        "on" | "1" | "true" => true,
+                        "off" | "0" | "false" => false,
+                        other => {
+                            anyhow::bail!("invalid isolated state {other:?}; expected on or off")
+                        }
+                    };
+                    crate::android::nomount::uid_edit(
+                        Some(crate::android::nomount::UidEdit::Isolated(on)),
+                        &[],
+                        false,
+                    )
+                }
+            },
+        },
+        Commands::Zygisk { command } => crate::android::zygisk::run(&command),
     };
 
     if let Err(e) = &result {

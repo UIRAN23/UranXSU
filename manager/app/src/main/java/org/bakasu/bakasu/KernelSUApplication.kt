@@ -2,6 +2,8 @@ package org.bakasu.bakasu
 
 import android.app.Application
 import android.os.Build
+import com.itos.coui.material3.CouiMaterial3Style
+import com.itos.coui.theme.Coui
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.bakasu.bakasu.di.appModules
@@ -13,6 +15,7 @@ import org.koin.core.context.startKoin
 class KernelSUApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        Coui.initialize(defaultStyle = CouiMaterial3Style())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val processName = getProcessName()
             if (processName.endsWith("MagicaService")) {

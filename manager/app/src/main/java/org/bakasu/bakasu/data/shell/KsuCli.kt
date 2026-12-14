@@ -114,12 +114,44 @@ class KsuCliRepository(context: Context) {
         }
     }
 
+    data class KsudExecResult(
+        val isSuccess: Boolean,
+        val code: Int,
+        val out: List<String>,
+        val err: List<String>,
+    )
+
     fun execKsud(args: String, newShell: Boolean = false, globalMnt: Boolean = false): Boolean = if (newShell) {
         withNewRootShell(globalMnt = globalMnt) {
             ShellUtils.fastCmdResult(this, "${getKsuDaemonPath()} $args")
         }
     } else {
         ShellUtils.fastCmdResult(getRootShell(globalMnt), "${getKsuDaemonPath()} $args")
+    }
+
+    fun execKsudResult(args: String, newShell: Boolean = false, globalMnt: Boolean = false): KsudExecResult {
+        val out = ArrayList<String>()
+        val err = ArrayList<String>()
+        val command = "${getKsuDaemonPath()} $args"
+        val result = if (newShell) {
+            withNewRootShell(globalMnt = globalMnt) {
+                newJob().add(command).to(out, err).exec()
+            }
+        } else {
+            getRootShell(globalMnt).newJob().add(command).to(out, err).exec()
+        }
+        return KsudExecResult(
+            isSuccess = result.isSuccess,
+            code = result.code,
+            out = out,
+            err = err,
+        )
+    }
+
+    fun setFeaturePersist(feature: String, enabled: Boolean): Boolean {
+        val ok = execKsud("feature set $feature ${if (enabled) 1 else 0}", true)
+        if (ok) execKsud("feature save", true)
+        return ok
     }
 
     private fun shellQuote(value: String): String = "'${value.replace("'", "'\"'\"'")}'"
@@ -667,6 +699,16 @@ class KsuCliRepository(context: Context) {
 
     fun getMetaModuleImplement(): String {
         try {
+            val mountRes = execKsudResult("mount status --json")
+            if (mountRes.isSuccess) {
+                val payload = mountRes.out.firstOrNull { it.isNotBlank() }
+                if (!payload.isNullOrBlank()) {
+                    val obj = JSONObject(payload)
+                    if (obj.optString("configured_mode") == "nomount" || obj.optBoolean("nomount_meta_emulated")) {
+                        return "NoMount (VFS)"
+                    }
+                }
+            }
             val metaModuleProp = SuFile.open("/data/adb/metamodule/module.prop")
             if (!metaModuleProp.isFile) {
                 Log.i(TAG, "Meta module implement: None")
@@ -676,6 +718,9 @@ class KsuCliRepository(context: Context) {
             val prop = Properties()
             metaModuleProp.newInputStream().use { prop.load(it) }
 
+            if (prop.getProperty("id") == "nomount_meta") {
+                return "NoMount (VFS)"
+            }
             val name = prop.getProperty("name") ?: "None"
             Log.i(TAG, "Meta module implement: $name")
             return name
@@ -711,6 +756,21 @@ class KsuCliRepository(context: Context) {
 
             Log.i(TAG, "Zygisk implement: $name")
             return name
+        }
+
+        runCatching {
+            val res = execKsudResult("zygisk status --json")
+            val payload = res.out.firstOrNull { it.isNotBlank() }
+            if (res.isSuccess && !payload.isNullOrBlank()) {
+                val obj = JSONObject(payload)
+                val state = obj.optString("injection_state")
+                val enabled = obj.optBoolean("enabled", false)
+                val engineAvailable = obj.optBoolean("engine_available", false)
+                if ((enabled && engineAvailable) || state in setOf("injected", "partial", "starting")) {
+                    Log.i(TAG, "Zygisk implement: FolkZygisk")
+                    return "FolkZygisk"
+                }
+            }
         }
 
         Log.i(TAG, "Zygisk implement: None")

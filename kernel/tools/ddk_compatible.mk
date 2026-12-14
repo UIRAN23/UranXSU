@@ -27,4 +27,29 @@ ifeq ($(CONFIG_KSU_TRACEPOINT_HOOK),y)
 ccflags-y += -DCONFIG_KSU_TRACEPOINT_HOOK
 endif
 
+ifneq ($(CONFIG_KSU_MOUNT_HIDE),n)
+CONFIG_KSU_MOUNT_HIDE := y
+ccflags-y += -DCONFIG_KSU_MOUNT_HIDE
+endif
+
+ifneq ($(CONFIG_KSU_UTS_SPOOF),n)
+CONFIG_KSU_UTS_SPOOF := y
+ccflags-y += -DCONFIG_KSU_UTS_SPOOF
+endif
+
+ifneq ($(CONFIG_KSU_AVC_SPOOF),n)
+CONFIG_KSU_AVC_SPOOF := y
+ccflags-y += -DCONFIG_KSU_AVC_SPOOF
+endif
+
+ifeq ($(CONFIG_ARM64),y)
+ifeq ($(CONFIG_KSU_TRACEPOINT_HOOK),y)
+ifneq ($(CONFIG_KSU_SUSFS_LKM),n)
+CONFIG_KSU_SUSFS_LKM := y
+ccflags-y += -DCONFIG_KSU_SUSFS_LKM
+asflags-y += -DCONFIG_KSU_SUSFS_LKM
+endif
+endif
+endif
+
 CONFIG_KSU_FULL_NAME_FORMAT := "%TAG_NAME%-%COMMIT_SHA%@%REPO_NAME%"

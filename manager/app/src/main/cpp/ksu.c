@@ -328,3 +328,16 @@ bool get_managers_list(struct ksu_get_managers_cmd **out_cmd) {
     *out_cmd = cmd;
     return true;
 }
+
+bool set_spoof_version(const char *release, const char *version) {
+    struct ksu_set_spoof_version_cmd cmd = {};
+    if (release && release[0] != '\0') {
+        strncpy(cmd.release, release, sizeof(cmd.release) - 1);
+        cmd.release[sizeof(cmd.release) - 1] = '\0';
+    }
+    if (version && version[0] != '\0') {
+        strncpy(cmd.version, version, sizeof(cmd.version) - 1);
+        cmd.version[sizeof(cmd.version) - 1] = '\0';
+    }
+    return ksuctl(KSU_IOCTL_SET_SPOOF_VERSION, &cmd) == 0;
+}

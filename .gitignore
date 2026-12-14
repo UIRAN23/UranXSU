@@ -3,5 +3,15 @@
 build.sh
 *.code-workspace
 .trae
+__pycache__/
+*.pyc
 /userspace/ksud/.lkm_image_bootstrap.o
 out
+_refs/
+.signing/
+*.jks
+*.keystore
+*.der
+manager/local.properties
+manager/key.jks
+manager/pr-key.jks

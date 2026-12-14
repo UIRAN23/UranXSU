@@ -174,4 +174,20 @@ sealed interface Route :
         val selectedSlot: String?,
         val skipKsud: Boolean = false,
     ) : Route
+
+    @Parcelize
+    @Serializable
+    data object Nomount : Route
+
+    @Parcelize
+    @Serializable
+    data object NomountExclusions : Route
+
+    @Parcelize
+    @Serializable
+    data object FolkZygisk : Route
+
+    @Parcelize
+    @Serializable
+    data object HomeCustomization : Route
 }

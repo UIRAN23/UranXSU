@@ -186,7 +186,7 @@ baselineProfile {
 
 base {
     archivesName.set(
-        "BakaSU_${managerVersionName}_$managerVersionCode",
+        "UranXSU_${managerVersionName}_$managerVersionCode",
     )
 }
 
@@ -237,6 +237,10 @@ dependencies {
     implementation(libs.miuix.blur)
     implementation(libs.miuix.material)
     implementation(libs.miuix.nav)
+    implementation(libs.coui.material3)
+    implementation(libs.coui.icons)
+    implementation(libs.liquid.android)
+    implementation(libs.reorderable)
 
     implementation(libs.aboutlibraries.core)
     implementation(libs.aboutlibraries.compose.m3)
@@ -254,6 +258,7 @@ dependencies {
     implementation(libs.dev.rikka.rikkax.parcelablelist)
 
     implementation(libs.io.coil.kt.coil.compose)
+    implementation(libs.io.coil.kt.coil.gif)
     implementation(libs.ucrop)
 
     implementation(libs.kotlinx.coroutines.core)

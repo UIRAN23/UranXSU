@@ -18,12 +18,16 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.bakasu.bakasu.data.count.CountRepository
 import org.bakasu.bakasu.data.module.ModuleRepository
+import org.bakasu.bakasu.data.mount.MountModeRepository
 import org.bakasu.bakasu.data.packageinfo.SuperUserRepository
 import org.bakasu.bakasu.data.shell.KsuCliRepository
 import org.bakasu.bakasu.data.system.HomeStateRepository
+import org.bakasu.bakasu.data.zygisk.FolkZygiskRepository
 import org.bakasu.bakasu.domain.model.HomeDashboardState
 import org.bakasu.bakasu.domain.model.HomeSystemInfo
 import org.bakasu.bakasu.domain.model.ManagerUpdateChannel
+import org.bakasu.bakasu.domain.model.MountMode
+import org.bakasu.bakasu.domain.model.MountProvider
 import org.bakasu.bakasu.domain.usecase.CheckManagerUpdateUseCase
 import org.bakasu.bakasu.domain.usecase.GetBooleanPreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.GetHomeBasicInfoUseCase
@@ -55,6 +59,8 @@ class HomeViewModel(
     moduleRepository: ModuleRepository,
     private val countRepository: CountRepository,
     private val ksuCliRepository: KsuCliRepository,
+    private val mountModeRepository: MountModeRepository,
+    private val folkZygiskRepository: FolkZygiskRepository,
     private val checkManagerUpdate: CheckManagerUpdateUseCase,
     private val getKernelStatus: GetKernelStatusUseCase,
     private val getManagerRuntimeInfo: GetManagerRuntimeInfoUseCase,
@@ -137,9 +143,29 @@ class HomeViewModel(
                     }
                     val managers = async { getManagerRuntimeInfo() }
                     val susfs = async { getSuSFSStatus() }
+                    val mountJob = async { mountModeRepository.getMountStatus().getOrNull() }
+                    val nomountJob = async { mountModeRepository.getNomountStatus().getOrNull() }
+                    val zygiskJob = async { folkZygiskRepository.getStatus().getOrNull() }
                     val basicInfo = basic.await()
                     val managerInfo = managers.await()
                     val susfsInfo = susfs.await()
+                    val mountInfo = mountJob.await()
+                    val nomountInfo = nomountJob.await()
+                    val zygiskInfo = zygiskJob.await()
+                    val mountText = when {
+                        mountInfo?.configuredMode == MountMode.NOMOUNT -> when (mountInfo.bootProvider) {
+                            MountProvider.NOMOUNT -> "NoMount VFS"
+                            else -> "NoMount (Next boot)"
+                        }
+                        mountInfo?.metamoduleId != null -> mountInfo.metamoduleId
+                        else -> "Metamodule / None"
+                    }
+                    val nomountSummary = when {
+                        nomountInfo == null -> ""
+                        nomountInfo.injected -> "Ready (${nomountInfo.rulesApplied}/${nomountInfo.rulesExpected})"
+                        nomountInfo.apiOk -> "API OK (${nomountInfo.rulesApplied})"
+                        else -> nomountInfo.driverState.token
+                    }
                     homeStateRepository.update { current ->
                         current.copy(
                             systemInfo = HomeSystemInfo(
@@ -157,6 +183,15 @@ class HomeViewModel(
                                 managersList = managerInfo,
                                 isDynamicSignEnabled = managerInfo.dynamicSignatureEnabled,
                                 seccompStatus = basicInfo.seccompStatus,
+                                mountModeText = mountText,
+                                nomountStatusText = nomountSummary,
+                                zygiskImplement = if (zygiskInfo?.providesImplementation() == true &&
+                                    zygiskInfo.externalProviders.isEmpty()
+                                ) {
+                                    "FolkZygisk"
+                                } else {
+                                    current.systemInfo.zygiskImplement
+                                },
                             ),
                             isInitialDataLoaded = true,
                             isExtendedDataLoaded = true,

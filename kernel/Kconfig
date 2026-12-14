@@ -254,4 +254,34 @@ config KSU_SUSFS_PRIORITY_UID_FILTER
 
 endmenu
 
+config KSU_SUSFS_LKM
+	bool "Built-in SusFS-LKM Integration (ARM64 Tracepoint LKM)"
+	depends on KSU = m && KSU_TRACEPOINT_HOOK && ARM64
+	default y
+	help
+	  Embeds SusFS-LKM (from SusFS-LKM-by-uran) directly into kernelsu.ko
+	  while keeping Tracepoint Syscall Redirect as the core hook backend.
+
+config KSU_MOUNT_HIDE
+	bool "Hide overlay/module mounts for umounted apps"
+	depends on KSU
+	default y
+	help
+	  Filters KernelSU/overlay/module mount entries in procfs mount readers
+	  for isolated and umounted UIDs.
+
+config KSU_UTS_SPOOF
+	bool "Enable runtime uname release/version spoofing IOCTL"
+	depends on KSU
+	default y
+	help
+	  Adds KSU_IOCTL_SET_SPOOF_VERSION for runtime utsname spoofing.
+
+config KSU_AVC_SPOOF
+	bool "Enable policy-level AVC auditdeny spoofing feature"
+	depends on KSU
+	default y
+	help
+	  Prunes redundant SELinux auditdeny rules to reduce AVC noise.
+
 endmenu

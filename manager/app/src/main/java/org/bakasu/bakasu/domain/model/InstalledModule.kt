@@ -21,6 +21,7 @@ data class InstalledModule(
     val webUiIconPath: String?,
     val dirId: String,
     val moduleUpdate: ModuleUpdateMetadata?,
+    val zygiskRequired: Boolean = false,
 )
 
 data class InstalledModulesState(
@@ -29,6 +30,7 @@ data class InstalledModulesState(
     val hasModuleRequireMount: Boolean = false,
     val hasMagisk: Boolean = false,
     val metaModuleStatus: MetaModuleStatus = MetaModuleStatus.MISSING,
+    val isBuiltinNomountMode: Boolean = false,
 )
 
 data class ModulePreferences(

@@ -18,6 +18,7 @@
 #include "uapi/supercall.h"
 #include "supercall/internal.h"
 #include "arch.h"
+#include "feature/uts_spoof.h"
 #include "policy/allowlist.h"
 #include "policy/feature.h"
 #include "klog.h" // IWYU pragma: keep
@@ -1319,6 +1320,18 @@ int ksu_try_handle_toolkit_cmd(int magic2, unsigned int cmd, void __user **arg)
 }
 #endif
 
+static int do_set_spoof_version(void __user *arg)
+{
+    struct ksu_set_spoof_version_cmd cmd;
+
+    if (copy_from_user(&cmd, arg, sizeof(cmd)))
+        return -EFAULT;
+
+    cmd.release[sizeof(cmd.release) - 1] = '\0';
+    cmd.version[sizeof(cmd.version) - 1] = '\0';
+    return ksu_set_spoof_version(cmd.release, cmd.version);
+}
+
 // IOCTL handlers mapping table
 // clang-format off
 static const struct ksu_ioctl_cmd_map ksu_ioctl_handlers[] = {
@@ -1504,6 +1517,12 @@ static const struct ksu_ioctl_cmd_map ksu_ioctl_handlers[] = {
         .name = "GET_KERNEL_PATCH_IMPLEMENT", 
         .handler = do_get_kernel_patch_implement, 
         .perm_check = manager_or_root 
+    },
+    { 
+        .cmd = KSU_IOCTL_SET_SPOOF_VERSION, 
+        .name = "SET_SPOOF_VERSION", 
+        .handler = do_set_spoof_version, 
+        .perm_check = only_root 
     },
     { 
         .cmd = 0, 

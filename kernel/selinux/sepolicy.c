@@ -1227,6 +1227,89 @@ bool ksu_dontauditxperm(struct policydb *db, const char *src, const char *tgt, c
     return add_xperm_rule(db, src, tgt, cls, range, AVTAB_XPERMS_DONTAUDIT, false);
 }
 
+#ifdef CONFIG_KSU_AVC_SPOOF
+bool ksu_set_auditdeny_raw(struct policydb *db, u32 src, u32 tgt, u16 cls, u32 data, u32 *old_data)
+{
+    struct avtab_key key = {
+        .source_type = src,
+        .target_type = tgt,
+        .target_class = cls,
+        .specified = AVTAB_AUDITDENY,
+    };
+    struct avtab_node *node;
+
+    if (!db || !src || src > U16_MAX || !tgt || tgt > U16_MAX || !cls)
+        return false;
+
+    node = avtab_search_node(&db->te_avtab, &key);
+    if (old_data)
+        *old_data = node ? node->datum.u.data : ~0U;
+
+    if (data == ~0U) {
+        if (node)
+            node->datum.u.data = ~0U;
+        return true;
+    }
+
+    if (!node) {
+        node = get_avtab_node(db, &key, NULL);
+        if (!node)
+            return false;
+    }
+
+    node->datum.u.data = data;
+    return true;
+}
+
+void ksu_prune_redundant_auditdeny(struct policydb *db)
+{
+    struct avtab removed = {};
+    struct avtab_node *n;
+    struct avtab_node *prev;
+    struct avtab_node *next;
+    u32 i;
+
+    if (!db || !db->te_avtab.htable || !db->te_avtab.nslot)
+        return;
+
+    if (avtab_alloc(&removed, 1) < 0)
+        return;
+
+    for (i = 0; i < db->te_avtab.nslot; i++) {
+        prev = NULL;
+        for (n = db->te_avtab.htable[i]; n; n = next) {
+            size_t shrink_size;
+
+            next = n->next;
+            if (n->key.specified != AVTAB_AUDITDENY || n->datum.u.data != ~0U) {
+                prev = n;
+                continue;
+            }
+
+            if (prev)
+                prev->next = next;
+            else
+                db->te_avtab.htable[i] = next;
+
+            if (db->te_avtab.nel > 0)
+                db->te_avtab.nel--;
+
+            shrink_size = sizeof(n->key.source_type) + sizeof(n->key.target_type) +
+                          sizeof(n->key.target_class) + sizeof(n->key.specified) +
+                          sizeof(n->datum.u.data);
+            if (db->len >= shrink_size)
+                db->len -= shrink_size;
+
+            n->next = removed.htable[0];
+            removed.htable[0] = n;
+            removed.nel++;
+        }
+    }
+
+    avtab_destroy(&removed);
+}
+#endif
+
 // Type rules
 bool ksu_type_transition(struct policydb *db, const char *src, const char *tgt, const char *cls, const char *def,
                          const char *obj)
@@ -1379,32 +1462,85 @@ void ksu_destroy_sepolicy(struct selinux_policy *pol)
     kfree(pol);
 }
 
-struct selinux_policy *ksu_dup_sepolicy(struct selinux_policy *old_pol)
+int ksu_write_sepolicy_snapshot(struct selinux_policy *old_pol, struct policy_file *snapshot)
 {
+    struct policydb *old_db = &old_pol->policydb;
+    struct policy_file fp = { 0 };
+    void *data;
     int ret;
     size_t len;
+
+    len = old_db->len + (size_t)old_db->p_types.nprim * (sizeof(u32) + sizeof(u64));
+    data = vmalloc(len);
+    if (!data) {
+        pr_err("alloc policy buffer len %zu\n", len);
+        return -ENOMEM;
+    }
+
+    fp.data = data;
+    fp.len = len;
+
+    ret = policydb_write(old_db, &fp);
+    if (ret) {
+        pr_err("sepolicy: policydb_write: %d\n", ret);
+        vfree(data);
+        return ret;
+    }
+    len -= fp.len;
+
+    static const size_t kConfigOff = 20;
+    if (len >= kConfigOff + sizeof(u32)) {
+        u32 *config_ptr = data + kConfigOff;
+#ifdef KSU_COMPAT_HAS_POLICYDB_CONFIG_ANDROID_NETLINK_ROUTE
+        if (old_db->android_netlink_route)
+            *config_ptr |= POLICYDB_CONFIG_ANDROID_NETLINK_ROUTE;
+#endif
+#ifdef KSU_COMPAT_HAS_POLICYDB_CONFIG_ANDROID_NETLINK_GETNEIGH
+        if (old_db->android_netlink_getneigh)
+            *config_ptr |= POLICYDB_CONFIG_ANDROID_NETLINK_GETNEIGH;
+#endif
+    }
+
+    snapshot->data = data;
+    snapshot->len = len;
+    return 0;
+}
+
+struct selinux_policy *ksu_read_sepolicy_snapshot(struct selinux_policy *old_pol, const struct policy_file *snapshot)
+{
+    struct policy_file fp = *snapshot;
     struct selinux_policy *new_pol;
+    int ret;
 
     new_pol = kmemdup(old_pol, sizeof(*old_pol), GFP_KERNEL);
-
     if (!new_pol) {
-        ret = -ENOMEM;
         pr_err("sepolicy: dup old pol\n");
-        goto out;
+        return ERR_PTR(-ENOMEM);
     }
     memset(&new_pol->policydb, 0, sizeof(new_pol->policydb));
 
-    ret = ksu_dup_policydb(&old_pol->policydb, &new_pol->policydb);
-
-    if (ret < 0) {
-        goto out_free_policydb;
+    ret = policydb_read(&new_pol->policydb, &fp);
+    if (ret) {
+        pr_err("sepolicy: policydb_read: %d\n", ret);
+        kfree(new_pol);
+        return ERR_PTR(ret);
     }
-
+    new_pol->policydb.len = snapshot->len;
     return new_pol;
+}
 
-out_free_policydb:
-    kfree(new_pol);
-out:
-    return ERR_PTR(ret);
+struct selinux_policy *ksu_dup_sepolicy(struct selinux_policy *old_pol)
+{
+    struct policy_file snapshot;
+    struct selinux_policy *pol;
+    int ret;
+
+    ret = ksu_write_sepolicy_snapshot(old_pol, &snapshot);
+    if (ret)
+        return ERR_PTR(ret);
+
+    pol = ksu_read_sepolicy_snapshot(old_pol, &snapshot);
+    vfree(snapshot.data);
+    return pol;
 }
 #endif

@@ -14,14 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -43,6 +40,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.checkbox.Checkbox as CouiCheckbox
+import com.itos.coui.radiobutton.RadioButton as CouiRadioButton
+import com.itos.coui.shape.CouiShape
+import com.itos.coui.theme.CouiTheme
+import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerTextButtonMinWidth
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -151,9 +156,9 @@ fun SettingsChooseWidget(
                                 currentIndex = index
                             },
                             leadingContent = {
-                                RadioButton(
+                                CouiRadioButton(
                                     selected = currentIndex == index,
-                                    onClick = null,
+                                    enabled = true,
                                 )
                             },
                         ) {
@@ -206,9 +211,9 @@ fun SettingsChooseDialog(
                         currentIndex = index
                     },
                     leadingContent = {
-                        RadioButton(
+                        CouiRadioButton(
                             selected = currentIndex == index,
-                            onClick = null,
+                            enabled = true,
                         )
                     },
                 ) {
@@ -326,9 +331,9 @@ fun SettingsChooseWidget(
                             }
                         },
                         leadingContent = {
-                            Checkbox(
+                            CouiCheckbox(
                                 checked = isSelected,
-                                onCheckedChange = null,
+                                enabled = true,
                             )
                         },
                     ) {
@@ -354,8 +359,8 @@ private fun SettingsChooseDialogFrame(
         modifier = Modifier
             .sizeIn(minWidth = 280.dp, maxWidth = 560.dp)
             .padding(horizontal = 32.dp),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = CouiShape(24.dp),
+        color = CouiTheme.colorScheme.card,
     ) {
         Column(
             modifier = Modifier
@@ -383,7 +388,7 @@ private fun SettingsChooseDialogFrame(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 12.dp),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (footerStartContent != null) {
@@ -393,11 +398,21 @@ private fun SettingsChooseDialogFrame(
                     }
                     Spacer(modifier = Modifier.weight(1f))
                 }
-                TextButton(onClick = onDismiss) {
+                ManagerActionButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.sizeIn(minWidth = ManagerTextButtonMinWidth),
+                    style = CouiButtonStyle.Secondary,
+                    colors = CouiButtonDefaults.secondaryColors(),
+                ) {
                     Text(text = stringResource(id = R.string.cancel))
                 }
                 if (showConfirmButton) {
-                    TextButton(onClick = onConfirm) {
+                    ManagerActionButton(
+                        onClick = onConfirm,
+                        modifier = Modifier.sizeIn(minWidth = ManagerTextButtonMinWidth),
+                        style = CouiButtonStyle.Primary,
+                        colors = CouiButtonDefaults.primaryColors(),
+                    ) {
                         Text(text = stringResource(id = R.string.ok))
                     }
                 }

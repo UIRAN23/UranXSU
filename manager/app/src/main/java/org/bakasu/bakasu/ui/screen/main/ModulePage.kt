@@ -24,7 +24,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,18 +40,18 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.Undo
 import androidx.compose.material.icons.automirrored.twotone.Wysiwyg
-import androidx.compose.material.icons.twotone.Check
+import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.twotone.ChevronRight
-import androidx.compose.material.icons.twotone.Close
 import androidx.compose.material.icons.twotone.Cloud
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.Download
@@ -82,8 +81,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -104,11 +101,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -122,12 +121,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.shape.CouiShape
+import com.itos.coui.switch.Switch as CouiSwitch
+import com.itos.coui.theme.CouiTheme
 import com.kyant.capsule.ContinuousRoundedRectangle
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.data.customization.CustomizationRepository
+import org.bakasu.bakasu.data.customization.CustomizationState
+import org.bakasu.bakasu.data.customization.ModuleButtonStyle
 import org.bakasu.bakasu.data.settings.SettingsPlatformRepository
 import org.bakasu.bakasu.domain.model.DocumentFormat
 import org.bakasu.bakasu.domain.model.DocumentPolicy
@@ -151,6 +157,8 @@ import org.bakasu.bakasu.ui.component.WarningCard
 import org.bakasu.bakasu.ui.component.ZipFileDetector
 import org.bakasu.bakasu.ui.component.ZipFileInfo
 import org.bakasu.bakasu.ui.component.ZipType
+import org.bakasu.bakasu.ui.component.card.ModuleCustomizationDialog
+import org.bakasu.bakasu.ui.component.media.LocalFileMediaImage
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.rememberLoadingDialog
 import org.bakasu.bakasu.ui.component.rememberSearchAppBarScrollBehavior
@@ -168,10 +176,8 @@ import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
 import org.bakasu.bakasu.ui.util.LocalPermissionRequestInterface
-import org.bakasu.bakasu.ui.util.LocalSelectedPage
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.util.Shortcut
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
 import org.bakasu.bakasu.ui.util.downloader.download
 import org.bakasu.bakasu.ui.util.downloader.downloadFailureMessage
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
@@ -183,6 +189,8 @@ import org.bakasu.bakasu.ui.viewmodel.ModuleViewModel
 import org.bakasu.bakasu.ui.webui.WebUIActivity
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 enum class ShortcutType {
     Action,
@@ -582,10 +590,12 @@ private fun ModuleDropdown(
 private fun getMetaModuleWarningText(
     hasModuleRequireMount: Boolean,
     showWarning: Boolean,
+    isBuiltinNomountMode: Boolean,
     context: Context,
     status: MetaModuleStatus,
 ): String? {
     if (!showWarning) return null
+    if (isBuiltinNomountMode) return null
     if (!hasModuleRequireMount) return null
 
     return status.resId?.let { context.getString(it) }
@@ -630,13 +640,41 @@ private fun ModuleList(
 ) {
     val shortcut = koinInject<Shortcut>()
     val settings = koinInject<SettingsPlatformRepository>()
+    val customizationRepository = koinInject<CustomizationRepository>()
+    val customization by customizationRepository.state.collectAsStateWithLifecycle()
+    val hapticFeedback = LocalHapticFeedback.current
     var showMetaModuleWarning by rememberSaveable { mutableStateOf(true) }
+    var customizeTarget by remember { mutableStateOf<InstalledModule?>(null) }
+    var bannerPickerModuleId by remember { mutableStateOf<String?>(null) }
     val enqueueDownload = koinInject<EnqueueDownloadUseCase>()
     val observeDownload = koinInject<ObserveDownloadUseCase>()
     val permissionRequestInterface = LocalPermissionRequestInterface.current
     var requestingLocalNetworkPermission by remember { mutableStateOf(false) }
     val localNetworkPermissionDescription = stringResource(R.string.local_network_permission_description)
     val scope = rememberCoroutineScope()
+    val bannerPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent(),
+    ) { uri ->
+        val targetId = bannerPickerModuleId
+        if (uri != null && targetId != null) {
+            scope.launch {
+                customizationRepository.saveModuleBanner(targetId, uri)
+            }
+        }
+    }
+    var displayModules by remember(uiState.moduleList) { mutableStateOf(uiState.moduleList) }
+    val reorderEnabled = !uiState.sortEnabledFirst && !uiState.sortActionFirst && uiState.search.isBlank()
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+        val fromKey = (from.key as? String)?.removePrefix("module-") ?: return@rememberReorderableLazyListState
+        val toKey = (to.key as? String)?.removePrefix("module-") ?: return@rememberReorderableLazyListState
+        val fromIdx = displayModules.indexOfFirst { it.dirId == fromKey }
+        val toIdx = displayModules.indexOfFirst { it.dirId == toKey }
+        if (fromIdx in displayModules.indices && toIdx in displayModules.indices && fromIdx != toIdx) {
+            displayModules = displayModules.toMutableList().apply {
+                add(toIdx, removeAt(fromIdx))
+            }
+        }
+    }
     val pullRefreshState = rememberPullToRefreshState()
     val failedEnable = stringResource(R.string.module_failed_to_enable)
     val failedDisable = stringResource(R.string.module_failed_to_disable)
@@ -966,12 +1004,14 @@ private fun ModuleList(
             initialValue = null,
             uiState.hasModuleRequireMount,
             showMetaModuleWarning,
+            uiState.isBuiltinNomountMode,
             uiState.metaModuleStatus,
         ) {
             value = withContext(Dispatchers.IO) {
                 getMetaModuleWarningText(
                     uiState.hasModuleRequireMount,
                     showMetaModuleWarning,
+                    uiState.isBuiltinNomountMode,
                     context,
                     uiState.metaModuleStatus,
                 )
@@ -1008,53 +1048,100 @@ private fun ModuleList(
             }
 
             items(
-                items = uiState.moduleList,
-                key = { "module-$it.id" },
+                items = displayModules,
+                key = { "module-${it.dirId}" },
             ) { module ->
-                ModuleItem(
-                    viewModel = viewModel,
-                    module = module,
-                    moduleSizes = uiState.moduleSizes,
-                    updateUrl = module.moduleUpdate?.zipUrl.orEmpty(),
-                    onUninstallClicked = {
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                onModuleUninstallClicked(module)
-                            }
-                        }
-                    },
-                    onCheckChanged = { enabled ->
-                        viewModel.dispatch(ModuleUiAction.SetEnabled(module.dirId, enabled))
-                        true
-                    },
-                    onUpdate = {
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                onModuleUpdate(
-                                    module,
-                                    module.moduleUpdate!!.changelog,
-                                    module.moduleUpdate.zipUrl,
-                                    "${module.name}-${module.moduleUpdate.version}.zip",
+                ReorderableItem(
+                    state = reorderState,
+                    key = "module-${module.dirId}",
+                    enabled = reorderEnabled,
+                ) {
+                    val dragHandle = if (reorderEnabled) {
+                        Modifier.draggableHandle(
+                            onDragStarted = {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                            },
+                            onDragStopped = {
+                                viewModel.dispatch(
+                                    ModuleUiAction.SetCustomOrder(displayModules.map { it.dirId }),
                                 )
-                            }
-                        }
-                    },
-                    onClick = {
-                        onClickModule(it.dirId, it.hasWebUi)
-                    },
-                    onModuleAddShortcut = { module, type ->
-                        onModuleAddShortcut(module, type)
-                    },
-                    showMoreModuleInfo = uiState.showMoreModuleInfo,
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
+                            },
+                        )
+                    } else {
+                        null
+                    }
+                    val bannerFile = remember(module.dirId, customization.mediaRevision) {
+                        customizationRepository.resolveModuleBannerFile(module.dirId)
+                    }
+                    Box(modifier = Modifier.padding(bottom = 16.dp)) {
+                        ModuleItem(
+                            viewModel = viewModel,
+                            module = module,
+                            moduleSizes = uiState.moduleSizes,
+                            updateUrl = module.moduleUpdate?.zipUrl.orEmpty(),
+                            customization = customization,
+                            bannerFile = bannerFile,
+                            onUninstallClicked = {
+                                scope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        onModuleUninstallClicked(module)
+                                    }
+                                }
+                            },
+                            onCheckChanged = { enabled ->
+                                viewModel.dispatch(ModuleUiAction.SetEnabled(module.dirId, enabled))
+                                true
+                            },
+                            onUpdate = {
+                                scope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        onModuleUpdate(
+                                            module,
+                                            module.moduleUpdate!!.changelog,
+                                            module.moduleUpdate.zipUrl,
+                                            "${module.name}-${module.moduleUpdate.version}.zip",
+                                        )
+                                    }
+                                }
+                            },
+                            onClick = {
+                                onClickModule(it.dirId, it.hasWebUi)
+                            },
+                            onModuleAddShortcut = { mod, type ->
+                                onModuleAddShortcut(mod, type)
+                            },
+                            onLongClickCustomize = { customizeTarget = it },
+                            dragHandleModifier = dragHandle,
+                            showMoreModuleInfo = uiState.showMoreModuleInfo,
+                        )
+                    }
+                }
             }
 
             item {
                 Spacer(modifier = Modifier.height(bottomPadding))
             }
         }
+    }
+
+    customizeTarget?.let { target ->
+        val targetBanner = remember(target.dirId, customization.mediaRevision) {
+            customizationRepository.resolveModuleBannerFile(target.dirId)
+        }
+        ModuleCustomizationDialog(
+            module = target,
+            initialInfo = customization.moduleCustomInfoMap[target.dirId],
+            hasBanner = targetBanner != null,
+            onDismiss = { customizeTarget = null },
+            onPickBanner = {
+                bannerPickerModuleId = target.dirId
+                bannerPickerLauncher.launch("image/*")
+            },
+            onClearBanner = { customizationRepository.clearModuleBanner(target.dirId) },
+            onSaveInfo = { info ->
+                viewModel.dispatch(ModuleUiAction.SaveCustomInfo(target.dirId, info))
+            },
+        )
     }
 
     if (showShortcutDialog.value) {
@@ -1261,11 +1348,15 @@ fun ModuleItem(
     module: InstalledModule,
     moduleSizes: Map<String, String>,
     updateUrl: String,
+    customization: CustomizationState,
+    bannerFile: File?,
     onUninstallClicked: (InstalledModule) -> Unit,
     onCheckChanged: suspend (Boolean) -> Boolean,
     onUpdate: (InstalledModule) -> Unit,
     onClick: (InstalledModule) -> Unit,
     onModuleAddShortcut: (InstalledModule, ShortcutType) -> Unit,
+    onLongClickCustomize: (InstalledModule) -> Unit,
+    dragHandleModifier: Modifier? = null,
     showMoreModuleInfo: Boolean,
 ) {
     val themeConfig: ThemeConfig = koinInject()
@@ -1282,20 +1373,27 @@ fun ModuleItem(
         isEnabled = module.enabled
     }
 
+    val customInfo = customization.moduleCustomInfoMap[module.dirId]
+    val displayName = customInfo?.name?.takeIf { it.isNotBlank() } ?: module.name
+    val displayVersion = customInfo?.version?.takeIf { it.isNotBlank() } ?: module.version
+    val displayAuthor = customInfo?.author?.takeIf { it.isNotBlank() } ?: module.author
+    val displayDescription = customInfo?.description?.takeIf { it.isNotBlank() } ?: module.description
+    val showBanner = customization.moduleBannersEnabled && bannerFile != null
+    val cardShape = CouiShape(18.dp)
+    val baseContainerColor = if (themeConfig.isEnableBlurExp) {
+        Color.Transparent
+    } else {
+        MaterialTheme.colorScheme.surfaceBright.copy(cardConfig.cardAlpha)
+    }
+
     Surface(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(cardShape)
             .renderBackgroundBlur(),
-        color =
-            if (themeConfig.isEnableBlurExp) {
-                Color.Transparent
-            } else {
-                MaterialTheme.colorScheme.surfaceBright.copy(cardConfig.cardAlpha)
-            },
-        shape = RoundedCornerShape(16.dp),
+        color = baseContainerColor,
+        shape = cardShape,
     ) {
         val textDecoration = if (!module.remove) null else TextDecoration.LineThrough
-        val interactionSource = remember { MutableInteractionSource() }
 
         LaunchedEffect(module.dirId) {
             viewModel.dispatch(ModuleUiAction.LoadSize(module.dirId))
@@ -1303,268 +1401,354 @@ fun ModuleItem(
 
         val sizeStr = moduleSizes[module.dirId]
 
-        Column(
-            modifier = Modifier
-                .run {
-                    if (module.hasActionScript || module.hasWebUi) {
-                        combinedClickable(
-                            onClick = {
-                                if (module.hasWebUi) {
-                                    onClick(module)
-                                }
-                            },
-                        )
-                    } else {
-                        this
-                    }
-                }
-                .padding(horizontal = ScreenEdgePadding)
-                .padding(top = 12.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+        Box(modifier = Modifier.fillMaxWidth()) {
+            if (showBanner && bannerFile != null) {
+                LocalFileMediaImage(
+                    file = bannerFile,
+                    modifier = Modifier.matchParentSize(),
+                    alpha = customization.moduleBannerOpacity,
+                    contentScale = ContentScale.Crop,
+                    revision = customization.mediaRevision,
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.52f),
+                                    MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.88f),
+                                ),
+                            ),
+                        ),
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        onClick = {
+                            if (module.hasWebUi) {
+                                onClick(module)
+                            }
+                        },
+                        onLongClick = {
+                            hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onLongClickCustomize(module)
+                        },
+                    )
+                    .padding(horizontal = ScreenEdgePadding)
+                    .padding(top = 12.dp),
             ) {
-                val moduleVersion = stringResource(id = R.string.module_version)
-                val moduleAuthor = stringResource(id = R.string.module_author)
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(0.8f),
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    val moduleVersion = stringResource(id = R.string.module_version)
+                    val moduleAuthor = stringResource(id = R.string.module_author)
+
+                    Column(
+                        modifier = Modifier.weight(1f),
                     ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = displayName,
+                                fontSize = MaterialTheme.typography.titleMedium.fontSize,
+                                fontWeight = FontWeight.SemiBold,
+                                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                                fontFamily = MaterialTheme.typography.titleMedium.fontFamily,
+                                textDecoration = textDecoration,
+                                modifier = Modifier.weight(1f, false),
+                            )
+                        }
+
                         Text(
-                            text = module.name,
-                            fontSize = MaterialTheme.typography.titleMedium.fontSize,
-                            fontWeight = FontWeight.SemiBold,
-                            lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
-                            fontFamily = MaterialTheme.typography.titleMedium.fontFamily,
-                            textDecoration = textDecoration,
-                            modifier = Modifier.weight(1f, false),
-                        )
-                    }
-
-                    Text(
-                        text = "$moduleVersion: ${module.version}",
-                        fontSize = MaterialTheme.typography.bodySmall.fontSize,
-                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
-                        fontFamily = MaterialTheme.typography.bodySmall.fontFamily,
-                        textDecoration = textDecoration,
-                    )
-
-                    Text(
-                        text = "$moduleAuthor: ${module.author}",
-                        fontSize = MaterialTheme.typography.bodySmall.fontSize,
-                        lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
-                        fontFamily = MaterialTheme.typography.bodySmall.fontFamily,
-                        textDecoration = textDecoration,
-                    )
-
-                    // 显示更多模块信息时添加updateJson
-                    if (showMoreModuleInfo && module.updateJson.isNotEmpty()) {
-                        val updateJsonLabel = stringResource(R.string.module_update_json)
-                        Text(
-                            text = "$updateJsonLabel: ${module.updateJson}",
+                            text = "$moduleVersion: $displayVersion",
                             fontSize = MaterialTheme.typography.bodySmall.fontSize,
                             lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
                             fontFamily = MaterialTheme.typography.bodySmall.fontFamily,
                             textDecoration = textDecoration,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 5,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .combinedClickable(
-                                    onClick = { },
-                                    onLongClick = {
-                                        val clipData = ClipData.newPlainText(
-                                            "Update JSON URL",
-                                            module.updateJson,
-                                        )
-                                        clipboardManager.setPrimaryClip(clipData)
-                                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                        )
 
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(R.string.module_update_json_copied),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
+                        Text(
+                            text = "$moduleAuthor: $displayAuthor",
+                            fontSize = MaterialTheme.typography.bodySmall.fontSize,
+                            lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                            fontFamily = MaterialTheme.typography.bodySmall.fontFamily,
+                            textDecoration = textDecoration,
+                        )
+
+                        // 显示更多模块信息时添加updateJson
+                        if (showMoreModuleInfo && module.updateJson.isNotEmpty()) {
+                            val updateJsonLabel = stringResource(R.string.module_update_json)
+                            Text(
+                                text = "$updateJsonLabel: ${module.updateJson}",
+                                fontSize = MaterialTheme.typography.bodySmall.fontSize,
+                                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                                fontFamily = MaterialTheme.typography.bodySmall.fontFamily,
+                                textDecoration = textDecoration,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 5,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .combinedClickable(
+                                        onClick = { },
+                                        onLongClick = {
+                                            val clipData = ClipData.newPlainText(
+                                                "Update JSON URL",
+                                                module.updateJson,
+                                            )
+                                            clipboardManager.setPrimaryClip(clipData)
+                                            hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+
+                                            Toast.makeText(
+                                                context,
+                                                context.getString(R.string.module_update_json_copied),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        },
+                                    ),
+                            )
+                        }
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        CouiSwitch(
+                            enabled = !module.update && !isChangingEnabled,
+                            checked = isEnabled,
+                            onCheckedChange = { enabled ->
+                                scope.launch {
+                                    isChangingEnabled = true
+                                    try {
+                                        if (onCheckChanged(enabled)) {
+                                            isEnabled = enabled
+                                        }
+                                    } finally {
+                                        isChangingEnabled = false
+                                    }
+                                }
+                            },
+                        )
+                        if (dragHandleModifier != null) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .then(dragHandleModifier),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DragHandle,
+                                    contentDescription = stringResource(R.string.module_sort_drag_to_reorder),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = displayDescription,
+                    fontSize = MaterialTheme.typography.bodySmall.fontSize,
+                    fontFamily = MaterialTheme.typography.bodySmall.fontFamily,
+                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                    fontWeight = MaterialTheme.typography.bodySmall.fontWeight,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = customization.moduleDescriptionMaxLines,
+                    textDecoration = textDecoration,
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    LabelText(
+                        label = module.dirId,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                    )
+                    if (module.metamodule) {
+                        LabelText(
+                            label = "META",
+                            containerColor = MaterialTheme.colorScheme.tertiary,
+                        )
+                    }
+                    if (module.zygiskRequired) {
+                        LabelText(
+                            label = "ZYGISK",
+                            containerColor = CouiTheme.colorScheme.controlAccent,
+                            contentColor = CouiTheme.colorScheme.onAccent,
+                        )
+                    }
+                    LabelText(
+                        label = sizeStr ?: "0 KB",
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                HorizontalDivider(thickness = Dp.Hairline)
+
+                val iconOnlyButtons = customization.moduleButtonStyle == ModuleButtonStyle.ICON_ONLY
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (module.hasActionScript) {
+                        Surface(
+                            modifier = Modifier
+                                .padding(vertical = 5.dp)
+                                .defaultMinSize(minWidth = 44.dp, minHeight = 32.dp)
+                                .clip(ButtonDefaults.filledTonalShape)
+                                .combinedClickable(
+                                    onClick = {
+                                        navigator.push(Route.ExecuteModuleAction(module.dirId, false))
+                                        viewModel.dispatch(ModuleUiAction.MarkNeedRefresh)
+                                    },
+                                    onLongClick = {
+                                        onModuleAddShortcut(module, ShortcutType.Action)
                                     },
                                 ),
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    Switch(
-                        enabled = !module.update && !isChangingEnabled,
-                        checked = isEnabled,
-                        onCheckedChange = { enabled ->
-                            scope.launch {
-                                isChangingEnabled = true
-                                try {
-                                    if (onCheckChanged(enabled)) {
-                                        isEnabled = enabled
-                                    }
-                                } finally {
-                                    isChangingEnabled = false
+                            color =
+                                if (!module.remove && isEnabled) {
+                                    ButtonDefaults.filledTonalButtonColors().containerColor
+                                } else {
+                                    ButtonDefaults.filledTonalButtonColors().disabledContainerColor
+                                },
+                            contentColor = if (!module.remove && isEnabled) {
+                                ButtonDefaults.filledTonalButtonColors().contentColor
+                            } else {
+                                ButtonDefaults.filledTonalButtonColors().disabledContentColor
+                            },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(18.dp),
+                                    imageVector = Icons.TwoTone.PlayArrow,
+                                    contentDescription = stringResource(R.string.action),
+                                )
+                                if (!iconOnlyButtons) {
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(
+                                        text = stringResource(R.string.action),
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
                                 }
                             }
-                        },
-                        interactionSource = if (!module.hasWebUi) interactionSource else null,
-                        thumbContent = {
-                            if (isEnabled) {
-                                Icon(
-                                    imageVector = Icons.TwoTone.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                                )
+                        }
+                    }
+
+                    if (module.hasWebUi) {
+                        Surface(
+                            modifier = Modifier
+                                .padding(vertical = 5.dp)
+                                .defaultMinSize(minWidth = 44.dp, minHeight = 32.dp)
+                                .clip(ButtonDefaults.filledTonalShape)
+                                .combinedClickable(
+                                    onClick = { onClick(module) },
+                                    onLongClick = {
+                                        onModuleAddShortcut(module, ShortcutType.WebUI)
+                                    },
+                                ),
+                            color =
+                                if (!module.remove && isEnabled) {
+                                    ButtonDefaults.filledTonalButtonColors().containerColor
+                                } else {
+                                    ButtonDefaults.filledTonalButtonColors().disabledContainerColor
+                                },
+                            contentColor = if (!module.remove && isEnabled) {
+                                ButtonDefaults.filledTonalButtonColors().contentColor
                             } else {
+                                ButtonDefaults.filledTonalButtonColors().disabledContentColor
+                            },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
                                 Icon(
-                                    imageVector = Icons.TwoTone.Close,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.surfaceBright,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    modifier = Modifier.size(18.dp),
+                                    imageVector = Icons.AutoMirrored.TwoTone.Wysiwyg,
+                                    contentDescription = stringResource(R.string.open),
                                 )
+                                if (!iconOnlyButtons) {
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(
+                                        text = stringResource(R.string.open),
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                }
                             }
-                        },
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = module.description,
-                fontSize = MaterialTheme.typography.bodySmall.fontSize,
-                fontFamily = MaterialTheme.typography.bodySmall.fontFamily,
-                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
-                fontWeight = MaterialTheme.typography.bodySmall.fontWeight,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 4,
-                textDecoration = textDecoration,
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                LabelText(
-                    label = module.dirId,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                )
-                if (module.metamodule) {
-                    LabelText(
-                        label = "META",
-                        containerColor = MaterialTheme.colorScheme.tertiary,
-                    )
-                }
-                LabelText(
-                    label = sizeStr ?: "0 KB",
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            HorizontalDivider(thickness = Dp.Hairline)
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (module.hasActionScript) {
-                    Surface(
-                        modifier = Modifier
-                            .padding(vertical = 5.dp)
-                            .defaultMinSize(minWidth = 52.dp, minHeight = 32.dp)
-                            .clip(ButtonDefaults.filledTonalShape)
-                            .combinedClickable(
-                                onClick = {
-                                    navigator.push(Route.ExecuteModuleAction(module.dirId, false))
-                                    viewModel.dispatch(ModuleUiAction.MarkNeedRefresh)
-                                },
-                                onLongClick = {
-                                    onModuleAddShortcut(module, ShortcutType.Action)
-                                },
-                            ),
-                        color =
-                            if (!module.remove && isEnabled) {
-                                ButtonDefaults.filledTonalButtonColors().containerColor
-                            } else {
-                                ButtonDefaults.filledTonalButtonColors().disabledContainerColor
-                            },
-                        contentColor = if (!module.remove && isEnabled) {
-                            ButtonDefaults.filledTonalButtonColors().contentColor
-                        } else {
-                            ButtonDefaults.filledTonalButtonColors().disabledContentColor
-                        },
-                    ) {
-                        Icon(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .padding(12.dp, 7.dp, 12.dp, 7.dp),
-                            imageVector = Icons.TwoTone.PlayArrow,
-                            contentDescription = null,
-                        )
+                        }
                     }
-                }
 
-                if (module.hasWebUi) {
-                    Surface(
-                        modifier = Modifier
-                            .padding(vertical = 5.dp)
-                            .defaultMinSize(minWidth = 52.dp, minHeight = 32.dp)
-                            .clip(ButtonDefaults.filledTonalShape)
-                            .combinedClickable(
-                                onClick = { onClick(module) },
-                                onLongClick = {
-                                    onModuleAddShortcut(module, ShortcutType.WebUI)
-                                },
-                            ),
-                        color =
-                            if (!module.remove && isEnabled) {
-                                ButtonDefaults.filledTonalButtonColors().containerColor
-                            } else {
-                                ButtonDefaults.filledTonalButtonColors().disabledContainerColor
-                            },
-                        contentColor = if (!module.remove && isEnabled) {
-                            ButtonDefaults.filledTonalButtonColors().contentColor
-                        } else {
-                            ButtonDefaults.filledTonalButtonColors().disabledContentColor
-                        },
-                    ) {
-                        Icon(
+                    Spacer(modifier = Modifier.weight(1f, true))
+
+                    if (updateUrl.isNotEmpty()) {
+                        Surface(
                             modifier = Modifier
-                                .size(20.dp)
-                                .padding(12.dp, 7.dp, 12.dp, 7.dp),
-                            imageVector = Icons.AutoMirrored.TwoTone.Wysiwyg,
-                            contentDescription = null,
-                        )
+                                .padding(vertical = 5.dp)
+                                .defaultMinSize(minWidth = 44.dp, minHeight = 32.dp)
+                                .clip(ButtonDefaults.filledTonalShape)
+                                .clickable {
+                                    onUpdate(module)
+                                },
+                            color =
+                                if (!module.remove) {
+                                    ButtonDefaults.filledTonalButtonColors().containerColor
+                                } else {
+                                    ButtonDefaults.filledTonalButtonColors().disabledContainerColor
+                                },
+                            contentColor = if (!module.remove) {
+                                ButtonDefaults.filledTonalButtonColors().contentColor
+                            } else {
+                                ButtonDefaults.filledTonalButtonColors().disabledContentColor
+                            },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(18.dp),
+                                    imageVector = Icons.TwoTone.Download,
+                                    contentDescription = stringResource(R.string.module_update),
+                                )
+                                if (!iconOnlyButtons) {
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(
+                                        text = stringResource(R.string.module_update),
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                }
+                            }
+                        }
                     }
-                }
 
-                Spacer(modifier = Modifier.weight(1f, true))
-
-                if (updateUrl.isNotEmpty()) {
                     Surface(
                         modifier = Modifier
                             .padding(vertical = 5.dp)
-                            .defaultMinSize(minWidth = 52.dp, minHeight = 32.dp)
+                            .defaultMinSize(minWidth = 44.dp, minHeight = 32.dp)
                             .clip(ButtonDefaults.filledTonalShape)
                             .clickable {
-                                onUpdate(module)
+                                onUninstallClicked(module)
                             },
                         color =
                             if (!module.remove) {
@@ -1578,53 +1762,40 @@ fun ModuleItem(
                             ButtonDefaults.filledTonalButtonColors().disabledContentColor
                         },
                     ) {
-                        Icon(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .padding(12.dp, 7.dp, 12.dp, 7.dp),
-                            imageVector = Icons.TwoTone.Download,
-                            contentDescription = null,
-                        )
-                    }
-                }
-
-                Surface(
-                    modifier = Modifier
-                        .padding(vertical = 5.dp)
-                        .defaultMinSize(minWidth = 52.dp, minHeight = 32.dp)
-                        .clip(ButtonDefaults.filledTonalShape)
-                        .clickable {
-                            onUninstallClicked(module)
-                        },
-                    color =
-                        if (!module.remove) {
-                            ButtonDefaults.filledTonalButtonColors().containerColor
-                        } else {
-                            ButtonDefaults.filledTonalButtonColors().disabledContainerColor
-                        },
-                    contentColor = if (!module.remove) {
-                        ButtonDefaults.filledTonalButtonColors().contentColor
-                    } else {
-                        ButtonDefaults.filledTonalButtonColors().disabledContentColor
-                    },
-                ) {
-                    if (!module.remove) {
-                        Icon(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .padding(12.dp, 7.dp, 12.dp, 7.dp),
-                            imageVector = Icons.TwoTone.Delete,
-                            contentDescription = null,
-                        )
-                    } else {
-                        Icon(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .rotate(180f)
-                                .padding(12.dp, 7.dp, 12.dp, 7.dp),
-                            imageVector = Icons.TwoTone.Refresh,
-                            contentDescription = null,
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (!module.remove) {
+                                Icon(
+                                    modifier = Modifier.size(18.dp),
+                                    imageVector = Icons.TwoTone.Delete,
+                                    contentDescription = stringResource(R.string.uninstall),
+                                )
+                                if (!iconOnlyButtons) {
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(
+                                        text = stringResource(R.string.uninstall),
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                }
+                            } else {
+                                Icon(
+                                    modifier = Modifier
+                                        .size(18.dp)
+                                        .rotate(180f),
+                                    imageVector = Icons.TwoTone.Refresh,
+                                    contentDescription = stringResource(R.string.restore),
+                                )
+                                if (!iconOnlyButtons) {
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(
+                                        text = stringResource(R.string.restore),
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

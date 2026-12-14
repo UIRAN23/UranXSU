@@ -38,4 +38,6 @@ data class KernelFeatureSettings(
     val suLogEnabled: Boolean,
     val selinuxHideEnabled: Boolean,
     val defaultUmountModules: Boolean,
+    val mountHideEnabled: Boolean = false,
+    val avcSpoofEnabled: Boolean = false,
 )

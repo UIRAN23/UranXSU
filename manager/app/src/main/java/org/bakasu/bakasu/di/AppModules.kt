@@ -180,6 +180,7 @@ import org.bakasu.bakasu.ui.viewmodel.AppProfileViewModel
 import org.bakasu.bakasu.ui.viewmodel.DynamicManagerViewModel
 import org.bakasu.bakasu.ui.viewmodel.ExecuteModuleActionViewModel
 import org.bakasu.bakasu.ui.viewmodel.FlashViewModel
+import org.bakasu.bakasu.ui.viewmodel.FolkZygiskViewModel
 import org.bakasu.bakasu.ui.viewmodel.HomeViewModel
 import org.bakasu.bakasu.ui.viewmodel.InstallViewModel
 import org.bakasu.bakasu.ui.viewmodel.KernelFlashViewModel
@@ -187,6 +188,7 @@ import org.bakasu.bakasu.ui.viewmodel.MainIntentViewModel
 import org.bakasu.bakasu.ui.viewmodel.ModuleDetailViewModel
 import org.bakasu.bakasu.ui.viewmodel.ModuleRepoViewModel
 import org.bakasu.bakasu.ui.viewmodel.ModuleViewModel
+import org.bakasu.bakasu.ui.viewmodel.NomountViewModel
 import org.bakasu.bakasu.ui.viewmodel.RepositorySourcesViewModel
 import org.bakasu.bakasu.ui.viewmodel.ScriptRunViewModel
 import org.bakasu.bakasu.ui.viewmodel.SettingsViewModel
@@ -218,7 +220,7 @@ val coreModule = module {
             .addInterceptor { chain ->
                 chain.proceed(
                     chain.request().newBuilder()
-                        .header("User-Agent", "BakaSU/${BuildConfig.VERSION_CODE}")
+                        .header("User-Agent", "UranXSU/${BuildConfig.VERSION_CODE}")
                         .header("Accept-Language", Locale.getDefault().toLanguageTag())
                         .build(),
                 )
@@ -285,6 +287,10 @@ val repositoryModule = module {
     singleOf(::SulogRepository)
     singleOf(::BugreportRepository)
     singleOf(::UmountRepository)
+    singleOf(::org.bakasu.bakasu.data.mount.MountModeRepository)
+    singleOf(::org.bakasu.bakasu.data.zygisk.FolkZygiskRepository)
+    singleOf(::org.bakasu.bakasu.data.customization.CustomizationRepository)
+    singleOf(::org.bakasu.bakasu.data.customization.ThemePackageRepository)
     singleOf(::ModuleCatalogRepository)
     single { ModuleReleaseRepository(get(), get(applicationScopeQualifier)) }
     singleOf(::ModuleIconRepository)
@@ -348,6 +354,9 @@ val useCaseModule = module {
     factoryOf(::ConfigureSuLogUseCase)
     factoryOf(::SetSelinuxHideEnabledUseCase)
     factoryOf(::SetDefaultUmountModulesUseCase)
+    factoryOf(::org.bakasu.bakasu.domain.usecase.SetMountHideEnabledUseCase)
+    factoryOf(::org.bakasu.bakasu.domain.usecase.SetAvcSpoofEnabledUseCase)
+    factoryOf(::org.bakasu.bakasu.domain.usecase.SetSpoofVersionUseCase)
     factoryOf(::IsLateLoadModeUseCase)
     factoryOf(::GetAppProfileUseCase)
     factoryOf(::SetAppProfileUseCase)
@@ -475,6 +484,8 @@ val viewModelModule = module {
     viewModelOf(::SulogViewModel)
     viewModelOf(::DynamicManagerViewModel)
     viewModelOf(::FlashViewModel)
+    viewModelOf(::NomountViewModel)
+    viewModelOf(::FolkZygiskViewModel)
     viewModelOf(::UmountManagerScreenViewModel)
     viewModel { parameters ->
         ExecuteModuleActionViewModel(

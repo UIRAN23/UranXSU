@@ -67,9 +67,13 @@ class KernelRepository(
             kernelUmountEnabled = runCatching { Natives.isKernelUmountEnabled() }.getOrDefault(false),
             suLogEnabled = runCatching { Natives.isSuLogEnabled() }.getOrDefault(false),
             selinuxHideEnabled = runCatching { Natives.isSelinuxHideEnabled() }.getOrDefault(false),
-            defaultUmountModules = runCatching { Natives.isDefaultUmountModules() }.getOrDefault(
-                false,
-            ),
+            defaultUmountModules = runCatching { Natives.isDefaultUmountModules() }.getOrDefault(false),
+            mountHideEnabled = runCatching {
+                ksuCliRepository.getFeatureValue("mount_hide") == 1L
+            }.getOrDefault(false),
+            avcSpoofEnabled = runCatching {
+                ksuCliRepository.getFeatureValue("avc_spoof") == 1L
+            }.getOrDefault(false),
         )
     }
 
@@ -96,6 +100,25 @@ class KernelRepository(
     }
 
     suspend fun setDefaultUmountModules(enabled: Boolean): Boolean = withContext(Dispatchers.IO) { Natives.setDefaultUmountModules(enabled) }
+
+    suspend fun setMountHideEnabled(enabled: Boolean): Boolean = saveFeature {
+        ksuCliRepository.execKsud("feature set mount_hide ${if (enabled) 1 else 0}", true)
+    }
+
+    suspend fun setAvcSpoofEnabled(enabled: Boolean): Boolean = saveFeature {
+        ksuCliRepository.execKsud("feature set avc_spoof ${if (enabled) 1 else 0}", true)
+    }
+
+    suspend fun setSpoofVersion(release: String, version: String): Boolean = withContext(Dispatchers.IO) {
+        val nativeOk = runCatching { Natives.setSpoofVersion(release, version) }.getOrDefault(false)
+        val args = buildString {
+            append("kernel spoof-uname")
+            if (release.isNotBlank()) append(" --release '${release.replace("'", "'\"'\"'")}'")
+            if (version.isNotBlank()) append(" --version '${version.replace("'", "'\"'\"'")}'")
+        }
+        val cliOk = runCatching { ksuCliRepository.execKsud(args, true) }.getOrDefault(false)
+        nativeOk || cliOk
+    }
 
     fun isLateLoadMode(): Boolean = runCatching { Natives.isLateLoadMode }.getOrDefault(false)
 

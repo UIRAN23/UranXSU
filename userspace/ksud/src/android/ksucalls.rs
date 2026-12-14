@@ -562,3 +562,23 @@ pub fn umount_list_list() -> anyhow::Result<Vec<MountInfo>> {
 
     Ok(list)
 }
+
+pub fn set_spoof_version(release: &str, version: &str) -> anyhow::Result<()> {
+    let mut cmd = uapi::ksu_set_spoof_version_cmd {
+        release: [0; 65],
+        version: [0; 65],
+    };
+    let copy_cstr = |src: &str, dst: &mut [std::ffi::c_char]| {
+        let bytes = src.as_bytes();
+        let max_len = dst.len().saturating_sub(1);
+        let len = bytes.len().min(max_len);
+        for i in 0..len {
+            dst[i] = bytes[i] as std::ffi::c_char;
+        }
+        dst[len] = 0;
+    };
+    copy_cstr(release, &mut cmd.release);
+    copy_cstr(version, &mut cmd.version);
+    ksuctl(uapi::KSU_IOCTL_SET_SPOOF_VERSION_RUST, &raw mut cmd)?;
+    Ok(())
+}

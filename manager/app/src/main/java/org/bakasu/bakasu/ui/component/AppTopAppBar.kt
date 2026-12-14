@@ -134,15 +134,19 @@ internal fun AppTopAppBar(
     val glass = isGlassTopAppBarActive
     val color = if (glass) Color.Transparent else containerColor
     val bar: @Composable () -> Unit = {
-        LargeFlexibleTopAppBar(
-            title = title,
-            subtitle = subtitle,
-            navigationIcon = navigationIcon,
-            actions = actions,
-            windowInsets = windowInsets,
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = color, scrolledContainerColor = color),
-            scrollBehavior = scrollBehavior,
-        )
+        CompositionLocalProvider(
+            org.bakasu.bakasu.ui.component.coui.LocalManagerCouiToolbar provides true,
+        ) {
+            LargeFlexibleTopAppBar(
+                title = title,
+                subtitle = subtitle,
+                navigationIcon = navigationIcon,
+                actions = actions,
+                windowInsets = windowInsets,
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = color, scrolledContainerColor = color),
+                scrollBehavior = scrollBehavior,
+            )
+        }
     }
     val content: @Composable () -> Unit = {
         if (belowBar == null) {
@@ -191,5 +195,5 @@ private fun GlassTopAppBar(
 internal fun appTopAppBarContainerColor(): Color = if (koinInject<ThemeConfig>().isEnableBlur) {
     Color.Transparent
 } else {
-    MaterialTheme.colorScheme.surfaceContainer.copy(alpha = koinInject<CardConfig>().cardAlpha)
+    com.itos.coui.theme.CouiTheme.colorScheme.background.copy(alpha = koinInject<CardConfig>().cardAlpha)
 }

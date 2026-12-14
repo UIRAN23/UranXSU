@@ -99,4 +99,18 @@ extern u32 ksu_file_sid;
 
 void __init ksu_selinux_init();
 
+#ifdef CONFIG_KSU_AVC_SPOOF
+bool ksu_selinux_get_avc_spoof(void);
+int ksu_selinux_set_avc_spoof(bool enabled);
+void ksu_selinux_exit_avc_spoof(void);
+#else
+static inline bool ksu_selinux_get_avc_spoof(void) { return false; }
+static inline int ksu_selinux_set_avc_spoof(bool enabled)
+{
+    (void)enabled;
+    return -EOPNOTSUPP;
+}
+static inline void ksu_selinux_exit_avc_spoof(void) {}
+#endif
+
 #endif

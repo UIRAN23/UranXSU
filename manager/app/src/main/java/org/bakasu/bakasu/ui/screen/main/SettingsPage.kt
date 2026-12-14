@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -31,11 +32,13 @@ import androidx.compose.material.icons.automirrored.twotone.Article
 import androidx.compose.material.icons.automirrored.twotone.Undo
 import androidx.compose.material.icons.twotone.Adb
 import androidx.compose.material.icons.twotone.BugReport
+import androidx.compose.material.icons.twotone.Computer
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.DeleteForever
 import androidx.compose.material.icons.twotone.ElectricalServices
 import androidx.compose.material.icons.twotone.Extension
 import androidx.compose.material.icons.twotone.Fence
+import androidx.compose.material.icons.twotone.Folder
 import androidx.compose.material.icons.twotone.FolderDelete
 import androidx.compose.material.icons.twotone.FolderOff
 import androidx.compose.material.icons.twotone.Info
@@ -50,12 +53,15 @@ import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material.icons.twotone.Share
 import androidx.compose.material.icons.twotone.Update
 import androidx.compose.material.icons.twotone.VerifiedUser
+import androidx.compose.material.icons.twotone.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -77,8 +83,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.shape.CouiShape
+import com.itos.coui.theme.CouiTheme
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CancellationException
@@ -87,10 +99,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.bakasu.bakasu.BuildConfig
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.domain.model.MountMode
+import org.bakasu.bakasu.domain.model.NomountDriverState
 import org.bakasu.bakasu.domain.usecase.GenerateBugreportUseCase
 import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.ConfirmResult
 import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
+import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerTextButtonMinWidth
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.rememberLoadingDialog
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
@@ -100,16 +116,12 @@ import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
-import org.bakasu.bakasu.ui.theme.CardConfig
-import org.bakasu.bakasu.ui.theme.ThemeConfig
-import org.bakasu.bakasu.ui.theme.blurEffect
 import org.bakasu.bakasu.ui.theme.blurSource
-import org.bakasu.bakasu.ui.util.LocalSelectedPage
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.HomeViewModel
 import org.bakasu.bakasu.ui.viewmodel.SettingsUiAction
+import org.bakasu.bakasu.ui.viewmodel.SettingsUiEvent
 import org.bakasu.bakasu.ui.viewmodel.SettingsViewModel
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -154,10 +166,30 @@ fun SettingsPage(bottomPadding: Dp) {
     ) { innerPadding ->
         val loadingDialog = rememberLoadingDialog()
         var showBottomsheet by remember { mutableStateOf(false) }
+        var showUnameSpoofDialog by remember { mutableStateOf(false) }
         val logSaved = stringResource(R.string.log_saved)
         val operationFailed = stringResource(R.string.operation_failed)
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
+
+        LaunchedEffect(settingsViewModel) {
+            settingsViewModel.events.collect { event ->
+                when (event) {
+                    is SettingsUiEvent.Error -> if (event.message.isNotBlank()) {
+                        snackBarHost.showReplacingSnackbar(event.message)
+                    }
+                    is SettingsUiEvent.Message -> {
+                        val msg = if (event.formatArg != null) {
+                            context.getString(event.stringResource, event.formatArg)
+                        } else {
+                            context.getString(event.stringResource)
+                        }
+                        snackBarHost.showReplacingSnackbar(msg)
+                    }
+                    SettingsUiEvent.RestartActivity -> Unit
+                }
+            }
+        }
         val exportBugreportLauncher = rememberLauncherForActivityResult(
             ActivityResultContracts.CreateDocument("application/gzip"),
         ) { uri: Uri? ->
@@ -196,6 +228,99 @@ fun SettingsPage(bottomPadding: Dp) {
                 bottom = innerPadding.calculateBottomPadding() + bottomPadding + 15.dp,
             ),
         ) {
+            if (homeState.systemStatus.isRootAvailable) {
+                item {
+                    val mountModeOptions = listOf(
+                        stringResource(R.string.mount_mode_nomount_title),
+                        stringResource(R.string.mount_mode_metamodule_title),
+                    )
+                    val mountModeDescs = listOf(
+                        stringResource(R.string.mount_mode_nomount_desc),
+                        stringResource(R.string.mount_mode_metamodule_desc),
+                    )
+                    val mountSummary = buildString {
+                        append(
+                            if (uiState.mountMode == MountMode.NOMOUNT) {
+                                mountModeOptions[0]
+                            } else {
+                                mountModeOptions[1]
+                            },
+                        )
+                        val bootProvider = uiState.mountStatus?.bootProvider
+                        val nextProvider = uiState.mountStatus?.nextProvider
+                        if (bootProvider != null && nextProvider != null && bootProvider != nextProvider) {
+                            append(" • ")
+                            append(stringResource(R.string.settings_mount_mode_reboot_hint))
+                        } else if (uiState.mountStatus?.metamoduleId != null && uiState.mountMode == MountMode.METAMODULE) {
+                            append(" (${uiState.mountStatus?.metamoduleId})")
+                        }
+                    }
+                    val nomountSummary = when (val nomount = uiState.mountStatus?.nomount) {
+                        null -> stringResource(R.string.nomount_summary_default)
+                        else -> when {
+                            nomount.injected -> stringResource(
+                                R.string.nomount_summary_active,
+                                nomount.rulesApplied,
+                                nomount.rulesExpected,
+                            )
+                            nomount.driverState == NomountDriverState.READY -> stringResource(
+                                R.string.nomount_summary_ready,
+                                nomount.rulesApplied,
+                            )
+                            else -> stringResource(R.string.nomount_summary_inactive)
+                        }
+                    }
+                    val zygiskSummary = when (val zygisk = uiState.folkZygiskStatus) {
+                        null -> stringResource(R.string.folk_zygisk_summary_default)
+                        else -> when {
+                            zygisk.externalProviders.isNotEmpty() -> stringResource(
+                                R.string.folk_zygisk_summary_external,
+                                zygisk.externalProviders.joinToString(),
+                            )
+                            zygisk.enabled -> stringResource(R.string.folk_zygisk_enabled)
+                            else -> stringResource(R.string.folk_zygisk_disabled)
+                        }
+                    }
+                    SegmentedColumn(
+                        title = stringResource(R.string.settings_mount_and_zygisk),
+                    ) {
+                        item {
+                            SettingsChooseWidget(
+                                icon = Icons.TwoTone.Folder,
+                                title = stringResource(R.string.settings_mount_mode_title),
+                                description = mountSummary,
+                                items = mountModeOptions,
+                                itemDescriptions = mountModeDescs,
+                                selectedIndex = if (uiState.mountMode == MountMode.NOMOUNT) 0 else 1,
+                                enabled = !uiState.mountModeBusy,
+                                onSelectedIndexChange = { index ->
+                                    val selected = if (index == 0) MountMode.NOMOUNT else MountMode.METAMODULE
+                                    settingsViewModel.dispatch(SettingsUiAction.SetMountMode(selected))
+                                },
+                            )
+                        }
+
+                        item {
+                            SettingsJumpPageWidget(
+                                icon = Icons.TwoTone.Folder,
+                                title = stringResource(R.string.nomount_title),
+                                description = nomountSummary,
+                                onClick = { navigator.push(Route.Nomount) },
+                            )
+                        }
+
+                        item {
+                            SettingsJumpPageWidget(
+                                icon = Icons.TwoTone.Extension,
+                                title = stringResource(R.string.folk_zygisk_title),
+                                description = zygiskSummary,
+                                onClick = { navigator.push(Route.FolkZygisk) },
+                            )
+                        }
+                    }
+                }
+            }
+
             // 配置卡片
             if (homeState.systemStatus.isFullFeatured) {
                 item {
@@ -389,6 +514,53 @@ fun SettingsPage(bottomPadding: Dp) {
                             }
 
                             item {
+                                val mountHideSummary = when (uiState.mountHideStatus) {
+                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
+                                    else -> stringResource(id = R.string.settings_mount_hide_summary)
+                                }
+                                SettingsSwitchWidget(
+                                    icon = Icons.TwoTone.VisibilityOff,
+                                    title = stringResource(id = R.string.settings_mount_hide),
+                                    description = mountHideSummary,
+                                    enabled = uiState.mountHideStatus == "supported",
+                                    checked = uiState.isMountHideEnabled,
+                                    onCheckedChange = { checked ->
+                                        settingsViewModel.dispatch(SettingsUiAction.SetMountHide(checked))
+                                    },
+                                )
+                            }
+
+                            item {
+                                val avcSpoofSummary = when (uiState.avcSpoofStatus) {
+                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
+                                    else -> stringResource(id = R.string.settings_avc_spoof_summary)
+                                }
+                                SettingsSwitchWidget(
+                                    icon = Icons.TwoTone.Security,
+                                    title = stringResource(id = R.string.settings_avc_spoof),
+                                    description = avcSpoofSummary,
+                                    enabled = uiState.avcSpoofStatus == "supported",
+                                    checked = uiState.isAvcSpoofEnabled,
+                                    onCheckedChange = { checked ->
+                                        settingsViewModel.dispatch(SettingsUiAction.SetAvcSpoof(checked))
+                                    },
+                                )
+                            }
+
+                            item {
+                                SettingsBaseWidget(
+                                    icon = Icons.TwoTone.Computer,
+                                    title = stringResource(id = R.string.settings_kernel_uname_spoof),
+                                    description = stringResource(id = R.string.settings_kernel_uname_spoof_summary),
+                                    onClick = { showUnameSpoofDialog = true },
+                                )
+                            }
+
+                            item {
                                 // 卸载模块开关
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.FolderDelete,
@@ -537,7 +709,7 @@ fun SettingsPage(bottomPadding: Dp) {
                         onSaveLog = {
                             val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH_mm")
                             val current = LocalDateTime.now().format(formatter)
-                            exportBugreportLauncher.launch("KernelSU_bugreport_$current.tar.gz")
+                            exportBugreportLauncher.launch("UranXSU_bugreport_$current.tar.gz")
                             showBottomsheet = false
                         },
                         onShareLog = {
@@ -590,6 +762,90 @@ fun SettingsPage(bottomPadding: Dp) {
                         }
                     },
                 )
+            }
+        }
+
+        if (showUnameSpoofDialog) {
+            KernelUnameSpoofDialog(
+                onDismiss = { showUnameSpoofDialog = false },
+                onApply = { release, version ->
+                    settingsViewModel.dispatch(SettingsUiAction.SetKernelUnameSpoof(release, version))
+                    showUnameSpoofDialog = false
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun KernelUnameSpoofDialog(
+    onDismiss: () -> Unit,
+    onApply: (String, String) -> Unit,
+) {
+    var release by remember { mutableStateOf(Build.VERSION.RELEASE ?: "") }
+    var version by remember { mutableStateOf("") }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier
+                .sizeIn(minWidth = 290.dp, maxWidth = 520.dp)
+                .padding(horizontal = 24.dp),
+            shape = CouiShape(24.dp),
+            color = CouiTheme.colorScheme.card,
+        ) {
+            Column(
+                modifier = Modifier.padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_kernel_uname_spoof),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Text(
+                    text = stringResource(R.string.settings_kernel_uname_spoof_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = release,
+                    onValueChange = { release = it },
+                    label = { Text(stringResource(R.string.susfs_standard_uname_release)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = version,
+                    onValueChange = { version = it },
+                    label = { Text(stringResource(R.string.susfs_standard_uname_version)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                ) {
+                    ManagerActionButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.sizeIn(minWidth = ManagerTextButtonMinWidth),
+                        style = CouiButtonStyle.Secondary,
+                        colors = CouiButtonDefaults.secondaryColors(),
+                    ) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
+                    ManagerActionButton(
+                        onClick = { onApply(release.trim(), version.trim()) },
+                        modifier = Modifier.sizeIn(minWidth = ManagerTextButtonMinWidth),
+                        style = CouiButtonStyle.Primary,
+                        colors = CouiButtonDefaults.primaryColors(),
+                    ) {
+                        Text(stringResource(android.R.string.ok))
+                    }
+                }
             }
         }
     }

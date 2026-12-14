@@ -156,6 +156,8 @@ object Natives {
     external fun isSelinuxHideEnabled(): Boolean
     external fun setSelinuxHideEnabled(enabled: Boolean): Int
 
+    external fun setSpoofVersion(release: String, version: String): Boolean
+
     external fun getHookType(): String
 
     /**

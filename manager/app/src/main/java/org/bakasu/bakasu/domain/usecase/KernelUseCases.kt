@@ -38,6 +38,18 @@ class SetDefaultUmountModulesUseCase(private val repository: KernelRepository) {
     suspend operator fun invoke(enabled: Boolean) = repository.setDefaultUmountModules(enabled)
 }
 
+class SetMountHideEnabledUseCase(private val repository: KernelRepository) {
+    suspend operator fun invoke(enabled: Boolean) = repository.setMountHideEnabled(enabled)
+}
+
+class SetAvcSpoofEnabledUseCase(private val repository: KernelRepository) {
+    suspend operator fun invoke(enabled: Boolean) = repository.setAvcSpoofEnabled(enabled)
+}
+
+class SetSpoofVersionUseCase(private val repository: KernelRepository) {
+    suspend operator fun invoke(release: String, version: String) = repository.setSpoofVersion(release, version)
+}
+
 class IsLateLoadModeUseCase(private val repository: KernelRepository) {
     operator fun invoke() = repository.isLateLoadMode()
 }

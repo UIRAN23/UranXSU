@@ -14,6 +14,7 @@ import android.graphics.Shader
 import android.net.Uri
 import android.os.Build
 import android.util.Log
+import android.webkit.MimeTypeMap
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -98,6 +99,8 @@ import java.io.FileOutputStream
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
+import com.itos.coui.menu.ProvideCouiMenuBackdrop
+import com.itos.coui.theme.LocalCouiDarkTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -153,7 +156,7 @@ class ThemeConfig(
             _isEnableBlurExp.value = value
         }
     var isUseBackgroundSeedColor by mutableStateOf(false)
-    var bottomBarStyle by mutableStateOf(BottomBarStyle.MATERIAL3_EXPRESSIVE)
+    var bottomBarStyle by mutableStateOf(BottomBarStyle.FLOATING)
     internal var preferGlassTopAppBar by mutableStateOf(false)
     val canEnableGlassTopAppBar: Boolean
         get() = isEnableBlur && customBackgroundUri != null
@@ -310,6 +313,9 @@ class BackgroundManager(
         config.customBackgroundUri = null
         cardConfig.updateBackground(false)
         clearBackgroundBlurCache(context)
+        context.filesDir.listFiles { file ->
+            file.isFile && file.name.startsWith("custom_background")
+        }?.forEach { it.delete() }
         config.backgroundImageLoaded = false
     }
 
@@ -350,7 +356,16 @@ class BackgroundManager(
     private fun copyImageToInternalStorage(context: Context, uri: Uri): Uri? {
         return try {
             val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-            val fileName = "custom_background.jpg"
+            val mimeType = context.contentResolver.getType(uri)
+            val rawExt = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType)?.lowercase()
+            val ext = when (rawExt) {
+                "gif", "webp", "png", "jpeg", "jpg" -> rawExt
+                else -> "jpg"
+            }
+            context.filesDir.listFiles { existing ->
+                existing.isFile && existing.name.startsWith("custom_background")
+            }?.forEach { it.delete() }
+            val fileName = "custom_background.$ext"
             val file = File(context.filesDir, fileName)
 
             FileOutputStream(file).use { outputStream ->
@@ -420,9 +435,11 @@ fun KernelSUTheme(
         }
     }
 
+    val darkTheme = isInDarkTheme(themeConfig.forceDarkMode)
     CompositionLocalProvider(
         LocalDensity provides density,
         LocalBackgroundRenderState provides backgroundRenderState,
+        LocalCouiDarkTheme provides darkTheme,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
@@ -449,13 +466,16 @@ fun KernelSUTheme(
                     }
                 }
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(backgroundMotionConnection),
-            ) {
-                BackgroundLayer(themeConfig, settings, backgroundRenderState)
-                content()
+            ProvideCouiMenuBackdrop { windowSource ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(windowSource)
+                        .nestedScroll(backgroundMotionConnection),
+                ) {
+                    BackgroundLayer(themeConfig, settings, backgroundRenderState)
+                    content()
+                }
             }
         }
     }
@@ -494,7 +514,7 @@ private fun ThemeInitializer(
             themeConfig.dynamicColorSpec,
         )
         themeConfig.isEnableBlur = settings.getBoolean("enable_blur", false)
-        themeConfig.bottomBarStyle = BottomBarStyle.fromOrdinal(settings.getInt("bottom_bar_style", 0))
+        themeConfig.bottomBarStyle = BottomBarStyle.fromOrdinal(settings.getInt("bottom_bar_style", BottomBarStyle.FLOATING.ordinal))
         cardConfig.load()
         backgroundManager.loadCustomBackground()
     }

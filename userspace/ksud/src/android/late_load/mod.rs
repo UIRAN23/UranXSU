@@ -129,9 +129,9 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
         warn!("load system.prop failed: {e}");
     }
 
-    // 10. Execute metamodule mount script (OverlayFS)
-    if let Err(e) = metamodule::exec_mount_script(defs::MODULE_DIR) {
-        warn!("execute metamodule mount failed: {e}");
+    // 10. Execute selected mount backend (NoMount or Metamodule / None)
+    if let Err(e) = crate::android::mount_backend::mount_selected_provider() {
+        warn!("mount selected provider failed: {e:#}");
     }
     // 11. Execute dynamic manager booted load
     if let Err(e) = dynamic_manager::booted_load() {
@@ -141,11 +141,21 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
     // 12. Execute post-mount stage scripts (blocking)
     init_event::run_stage("post-mount", wait);
 
+    if let Err(e) = crate::android::zygisk::post_fs_data(false) {
+        warn!("built-in zygisk late-load post-fs-data failed: {e:#}");
+    }
+
     // 13. Execute service stage scripts (non-blocking)
     init_event::run_stage("service", ScriptWait::NoWait);
+    if let Err(e) = crate::android::zygisk::services() {
+        warn!("built-in zygisk late-load services failed: {e:#}");
+    }
 
     // 14. Execute boot-completed stage scripts (non-blocking)
     init_event::run_stage("boot-completed", ScriptWait::NoWait);
+    if let Err(e) = crate::android::zygisk::boot_completed() {
+        warn!("built-in zygisk late-load boot-completed failed: {e:#}");
+    }
 
     // 15. Restart Manager so it gets a fresh ksu fd from the newly loaded kernel module
     info!("Restarting KernelSU Manager {package_name}...");

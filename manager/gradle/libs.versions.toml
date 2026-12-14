@@ -38,6 +38,9 @@ xz = "1.12"
 spotless = "8.10.3"
 ktlint = "1.8.0"
 compose-rules = "0.6.7"
+coui = "17.0.1"
+liquid = "1.1.1"
+reorderable = "3.1.0"
 
 [plugins]
 agp-app = { id = "com.android.application", version.ref = "agp" }
@@ -105,6 +108,11 @@ org-lsposed-hiddenapibypass = { group = "org.lsposed.hiddenapibypass", name = "h
 miuix-nav = { group = "top.yukonga.miuix.kmp", name = "miuix-nav", version.ref = "miuix" }
 miuix-blur = { group = "top.yukonga.miuix.kmp", name = "miuix-blur-android", version.ref = "miuix" }
 miuix-material = { group = "top.yukonga.miuix.kmp", name = "miuix-material", version.ref = "miuix" }
+coui-material3 = { module = "io.github.itoseo:coui-material3", version.ref = "coui" }
+coui-icons = { module = "io.github.itoseo:coui-icons", version.ref = "coui" }
+liquid-android = { group = "io.github.fletchmckee.liquid", name = "liquid-android", version.ref = "liquid" }
+reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
+io-coil-kt-coil-gif = { group = "io.coil-kt", name = "coil-gif", version.ref = "coil-compose" }
 
 markdown = { group = "io.noties.markwon", name = "core", version.ref = "markdown" }
 markwon-tables = { group = "io.noties.markwon", name = "ext-tables", version.ref = "markdown" }

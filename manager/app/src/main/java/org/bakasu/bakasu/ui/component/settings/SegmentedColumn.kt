@@ -196,7 +196,7 @@ fun SegmentedColumn(
 
         Layout(
             modifier = if (themeConfig.isEnableBlurExp) {
-                Modifier.clip(RoundedCornerShape(16.dp)).renderBackgroundBlur()
+                Modifier.clip(RoundedCornerShape(18.dp)).renderBackgroundBlur()
             } else {
                 Modifier
             },
@@ -211,8 +211,8 @@ fun SegmentedColumn(
                             val isLast =
                                 index == lastVisibleIndex || (index == allItems.lastIndex && !itemData.visible)
 
-                            val baseTopRadius = if (isFirst) 16.dp else 5.dp
-                            val baseBottomRadius = if (isLast) 16.dp else 5.dp
+                            val baseTopRadius = if (isFirst) 18.dp else 4.dp
+                            val baseBottomRadius = if (isLast) 18.dp else 4.dp
 
                             // Blurred backgrounds must be rendered as one continuous group. Keep
                             // only the outer corners rounded, regardless of item-level overrides.

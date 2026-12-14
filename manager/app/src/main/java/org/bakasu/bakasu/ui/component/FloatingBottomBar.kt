@@ -35,10 +35,8 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,24 +59,30 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.shape.CouiShape
+import com.itos.coui.theme.CouiTheme
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
+import org.bakasu.bakasu.data.customization.CustomizationRepository
 import org.bakasu.bakasu.ui.component.liquid.lens
 import org.bakasu.bakasu.ui.component.liquid.vibrancy
 import org.bakasu.bakasu.ui.screen.BottomBarDestination
 import org.bakasu.bakasu.ui.theme.blurEffect
 import org.bakasu.bakasu.ui.util.LocalBlurState
+import org.koin.compose.koinInject
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
 
-private val FloatingBarShape = RoundedCornerShape(50.dp)
-private val FloatingBarShadow = Shadow(radius = 10.dp, color = Color.Black, alpha = 0.2f)
-private val BarHorizontalPadding = 4.dp
+private val FloatingBarShape = CouiShape(28.dp)
+private val FloatingBarShadow = Shadow(radius = 12.dp, color = Color.Black, alpha = 0.16f)
+private val BarHorizontalPadding = 6.dp
 private val BarVerticalPadding = 4.dp
 private val ItemWidth = 76.dp
 private val ItemHeight = 56.dp
@@ -98,6 +102,9 @@ internal fun FloatingNavigationBar(
 ) {
     if (items.isEmpty()) return
 
+    val customizationRepo = koinInject<CustomizationRepository>()
+    val customization by customizationRepo.state.collectAsStateWithLifecycle()
+    val showLabels = customization.showNavBarLabels
     val navigationBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val captionBarBottom = WindowInsets.captionBar.asPaddingValues().calculateBottomPadding()
     val animatedCaptionBarHeight by animateDpAsState(
@@ -107,7 +114,7 @@ internal fun FloatingNavigationBar(
     )
     val barWidth = BarHorizontalPadding * 2 + ItemWidth * items.size
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val indicatorColor = MaterialTheme.colorScheme.secondaryContainer
+    val indicatorColor = CouiTheme.colorScheme.controlAccent.copy(alpha = 0.14f)
     val selectPage by rememberUpdatedState(onPageSelected)
     var dragPosition by remember(items, pagerState) { mutableStateOf<Float?>(null) }
     var dragTarget by remember(items, pagerState) { mutableStateOf<Int?>(null) }
@@ -152,8 +159,8 @@ internal fun FloatingNavigationBar(
                 .width(barWidth)
                 .dropShadow(FloatingBarShape, FloatingBarShadow),
             shape = FloatingBarShape,
-            color = if (blurEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            color = if (blurEnabled) Color.Transparent else CouiTheme.colorScheme.card,
+            contentColor = CouiTheme.colorScheme.onSurface,
         ) {
             val backdrop = LocalBlurState.current
             val backdropModifier = if (blurEnabled) {
@@ -243,6 +250,7 @@ internal fun FloatingNavigationBar(
                         FloatingNavigationBarItem(
                             destination = item,
                             selected = index == selectedIndex,
+                            showLabel = showLabels,
                             onClick = {
                                 dragTarget = null
                                 dragPosition = null
@@ -262,15 +270,17 @@ internal fun FloatingNavigationBar(
 private fun FloatingNavigationBarItem(
     destination: BottomBarDestination,
     selected: Boolean,
+    showLabel: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     badge: @Composable () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    val couiColors = CouiTheme.colorScheme
     val contentColor = when {
-        selected -> MaterialTheme.colorScheme.onSecondaryContainer
-        else -> LocalContentColor.current
+        selected -> couiColors.controlAccent
+        else -> couiColors.onSurfaceVariant
     }
     val tint = if (pressed) contentColor.copy(alpha = contentColor.alpha * 0.6f) else contentColor
 
@@ -296,12 +306,16 @@ private fun FloatingNavigationBarItem(
                 tint = tint,
             )
         }
-        Text(
-            text = stringResource(destination.label),
-            color = tint,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (showLabel) {
+            Text(
+                text = stringResource(destination.label),
+                color = tint,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

@@ -70,9 +70,47 @@ pub fn get_metamodule_path() -> Option<PathBuf> {
     result
 }
 
+/// Determine whether a path points to the internal virtual NoMount metamodule metadata dir.
+pub fn is_builtin_nomount_path(path: &Path) -> bool {
+    let nomount_meta = Path::new(defs::NOMOUNT_META_DIR);
+    path == nomount_meta
+        || path.canonicalize().ok().zip(nomount_meta.canonicalize().ok()).is_some_and(|(a, b)| a == b)
+}
+
+/// Find any external user-installed metamodule in `/data/adb/modules/*`.
+pub fn find_external_metamodule_path() -> Option<PathBuf> {
+    let link_path = Path::new(defs::METAMODULE_DIR);
+    if link_path.is_symlink()
+        && let Ok(target) = std::fs::read_link(link_path)
+    {
+        let resolved = if target.is_absolute() {
+            target
+        } else {
+            link_path.parent()?.join(target)
+        };
+        if resolved.exists() && resolved.is_dir() && !is_builtin_nomount_path(&resolved) {
+            return Some(resolved);
+        }
+    }
+
+    let mut result = None;
+    let _ = module::foreach_module(All, |module_path| {
+        if let Ok(props) = module::read_module_prop(module_path)
+            && is_metamodule(&props)
+        {
+            result = Some(module_path.to_path_buf());
+        }
+        Ok(())
+    });
+    result
+}
+
 /// Get Metamodule Id
 pub fn get_metamodule_id() -> Option<String> {
     get_metamodule_path().and_then(|path| {
+        if is_builtin_nomount_path(&path) {
+            return Some(defs::NOMOUNT_META_ID.to_string());
+        }
         path.file_name()
             .and_then(|os_str| os_str.to_str())
             .map(ToString::to_string)
@@ -93,6 +131,9 @@ pub fn check_install_safety() -> Result<(), bool> {
     let Some(metamodule_path) = get_metamodule_path() else {
         return Ok(());
     };
+    if is_builtin_nomount_path(&metamodule_path) {
+        return Ok(());
+    }
 
     // No metainstall.sh → safe (uses default installer)
     // The staged update directory may contain the latest scripts, so check both locations

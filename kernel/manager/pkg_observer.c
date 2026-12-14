@@ -10,6 +10,7 @@
 #include <linux/version.h>
 #include "klog.h" // IWYU pragma: keep
 #include "manager/throne_tracker.h"
+#include "susfs_lkm/susfs_lkm.h"
 
 #define MASK_SYSTEM (FS_CREATE | FS_MOVE | FS_EVENT_ON_CHILD)
 
@@ -64,6 +65,7 @@ static int ksu_handle_inode_event(struct fsnotify_mark *mark, u32 mask, struct i
     if (file_name->len == 13 && !memcmp(file_name->name, "packages.list", 13)) {
         pr_info("packages.list detected: %d\n", mask);
         ksu_defer_track_throne();
+        susfs_priority_observer_hit(file_name);
     }
     return 0;
 }

@@ -113,9 +113,9 @@ fun NavigationBar(
                 if (themeConfig.isEnableBlur || glass) {
                     Color.Transparent
                 } else {
-                    MaterialTheme.colorScheme.surfaceContainer.copy(cardConfig.cardAlpha)
+                    com.itos.coui.theme.CouiTheme.colorScheme.card.copy(cardConfig.cardAlpha)
                 },
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            contentColor = com.itos.coui.theme.CouiTheme.colorScheme.onSurface,
         ) {
             destinations.forEachIndexed { index, destination ->
                 BottomBarNavigationItem(
@@ -288,7 +288,8 @@ private fun DestinationBadge(
         exit = fadeOut(),
     ) {
         Badge(
-            containerColor = MaterialTheme.colorScheme.primary,
+            containerColor = com.itos.coui.theme.CouiTheme.colorScheme.accent,
+            contentColor = com.itos.coui.theme.CouiTheme.colorScheme.onAccent,
         ) {
             Text(count.toString())
         }

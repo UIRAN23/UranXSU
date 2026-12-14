@@ -56,18 +56,18 @@ inline fun <T> LazyListScope.lazySegmentColumn(
         val isLast = index == items.lastIndex
 
         val topRadius = if (isFirst) {
-            16.dp
+            18.dp
         } else if (continuous) {
             0.dp
         } else {
-            5.dp
+            4.dp
         }
         val bottomRadius = if (isLast) {
-            16.dp
+            18.dp
         } else if (continuous) {
             0.dp
         } else {
-            5.dp
+            4.dp
         }
 
         val shape = RoundedCornerShape(

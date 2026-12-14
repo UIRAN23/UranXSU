@@ -37,10 +37,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.scale
@@ -97,15 +100,24 @@ import org.bakasu.bakasu.ui.screen.ScriptRunScreen
 import org.bakasu.bakasu.ui.screen.SulogScreen
 import org.bakasu.bakasu.ui.screen.TemplateEditorScreen
 import org.bakasu.bakasu.ui.screen.UmountManagerScreen
+import org.bakasu.bakasu.data.customization.CustomizationRepository
+import org.bakasu.bakasu.ui.component.media.LocalFileMediaImage
+import org.bakasu.bakasu.ui.component.media.VideoBackgroundLayer
+import org.bakasu.bakasu.ui.component.media.VignetteOverlay
+import org.bakasu.bakasu.ui.component.media.isAnimatedMediaFile
 import org.bakasu.bakasu.ui.screen.about.AboutScreen
 import org.bakasu.bakasu.ui.screen.about.OpenSourceLicenseScreen
+import org.bakasu.bakasu.ui.screen.customization.HomeCustomizationScreen
 import org.bakasu.bakasu.ui.screen.kernelFlash.KernelFlashScreen
 import org.bakasu.bakasu.ui.screen.main.MainScreen
 import org.bakasu.bakasu.ui.screen.moduleRepo.AddRepositoryScreen
 import org.bakasu.bakasu.ui.screen.moduleRepo.ModuleRepoScreen
 import org.bakasu.bakasu.ui.screen.moduleRepo.OnlineModuleDetailScreen
+import org.bakasu.bakasu.ui.screen.nomount.NomountExclusionsScreen
+import org.bakasu.bakasu.ui.screen.nomount.NomountScreen
 import org.bakasu.bakasu.ui.screen.susfs.SuSFSConfigScreen
 import org.bakasu.bakasu.ui.screen.themeSettings.ThemeSettingsScreen
+import org.bakasu.bakasu.ui.screen.zygisk.FolkZygiskScreen
 import org.bakasu.bakasu.ui.theme.BackgroundRenderState
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.LocalBackgroundRenderState
@@ -621,6 +633,50 @@ fun NavContainer(
                     KernelFlashScreen(key.kernelUri, key.selectedSlot, key.skipKsud)
                 }
             }
+            entry<Route.Nomount>(swipeDismiss = swipeBackDirection) {
+                ManagerNavEntry(
+                    interceptPredictiveBack = interceptPredictiveBack,
+                    onBack = onBack,
+                    themeConfig = themeConfig,
+                    backgroundRenderState = backgroundRenderState,
+                    useBlur = useBlur,
+                ) {
+                    NomountScreen()
+                }
+            }
+            entry<Route.NomountExclusions>(swipeDismiss = swipeBackDirection) {
+                ManagerNavEntry(
+                    interceptPredictiveBack = interceptPredictiveBack,
+                    onBack = onBack,
+                    themeConfig = themeConfig,
+                    backgroundRenderState = backgroundRenderState,
+                    useBlur = useBlur,
+                ) {
+                    NomountExclusionsScreen()
+                }
+            }
+            entry<Route.FolkZygisk>(swipeDismiss = swipeBackDirection) {
+                ManagerNavEntry(
+                    interceptPredictiveBack = interceptPredictiveBack,
+                    onBack = onBack,
+                    themeConfig = themeConfig,
+                    backgroundRenderState = backgroundRenderState,
+                    useBlur = useBlur,
+                ) {
+                    FolkZygiskScreen()
+                }
+            }
+            entry<Route.HomeCustomization>(swipeDismiss = swipeBackDirection) {
+                ManagerNavEntry(
+                    interceptPredictiveBack = interceptPredictiveBack,
+                    onBack = onBack,
+                    themeConfig = themeConfig,
+                    backgroundRenderState = backgroundRenderState,
+                    useBlur = useBlur,
+                ) {
+                    HomeCustomizationScreen()
+                }
+            }
         }
     }
 }
@@ -705,35 +761,90 @@ private fun ManagerNavEntry(
             LocalTopBarHeightState provides topBarHeightState,
             LocalNavigationRailPresentState provides navigationRailPresentState,
         ) {
-            backgroundRenderState.imagePainter?.let { painter ->
-                val backgroundBitmap = backgroundRenderState.imageBitmap
-                // Draw the decoded bitmap once available so the background does
-                // not depend on the async painter's crossfade invalidations.
-                val backgroundPainter = remember(backgroundBitmap, painter) {
-                    backgroundBitmap?.let { BitmapPainter(it) } ?: painter
+            val customizationRepo = koinInject<CustomizationRepository>()
+            val customization by customizationRepo.state.collectAsStateWithLifecycle()
+            val bgVideoFile = if (customization.backgroundVideoEnabled && customization.backgroundVideoPath != null) {
+                java.io.File(customization.backgroundVideoPath!!).takeIf { it.isFile }
+            } else {
+                null
+            }
+            if (bgVideoFile != null) {
+                VideoBackgroundLayer(
+                    file = bgVideoFile,
+                    dim = themeConfig.backgroundDim,
+                    muted = customization.backgroundVideoMuted,
+                    revision = customization.mediaRevision,
+                )
+                if (customization.backgroundVignette > 0f) {
+                    VignetteOverlay(strength = customization.backgroundVignette)
                 }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(if (cutoutBackdrop != null) Modifier.layerBackdrop(cutoutBackdrop) else Modifier)
-                        .onGloballyPositioned { coordinates ->
-                            backgroundBlurAnchorCoordinates = coordinates.takeIf {
-                                it.isAttached
+            } else {
+                val animatedBgFile = themeConfig.customBackgroundUri?.path?.let { path ->
+                    java.io.File(path).takeIf { it.isFile && isAnimatedMediaFile(it) }
+                }
+                if (animatedBgFile != null) {
+                    LocalFileMediaImage(
+                        file = animatedBgFile,
+                        modifier = Modifier.fillMaxSize(),
+                        blurRadiusDp = customization.backgroundBlurRadius,
+                        dim = themeConfig.backgroundDim,
+                        saturation = customization.backgroundSaturation,
+                        grayscale = customization.backgroundGrayscale,
+                        vignette = customization.backgroundVignette,
+                        revision = customization.mediaRevision,
+                    )
+                } else {
+                    backgroundRenderState.imagePainter?.let { painter ->
+                        val backgroundBitmap = backgroundRenderState.imageBitmap
+                        val backgroundPainter = remember(backgroundBitmap, painter) {
+                            backgroundBitmap?.let { BitmapPainter(it) } ?: painter
+                        }
+                        val colorFilter = remember(customization.backgroundSaturation, customization.backgroundGrayscale) {
+                            if (!customization.backgroundGrayscale && customization.backgroundSaturation == 1f) {
+                                null
+                            } else {
+                                ColorFilter.colorMatrix(
+                                    ColorMatrix().apply {
+                                        setToSaturation(if (customization.backgroundGrayscale) 0f else customization.backgroundSaturation)
+                                    },
+                                )
                             }
                         }
-                        .paint(
-                            painter = backgroundPainter,
-                            contentScale = ContentScale.Crop,
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(if (cutoutBackdrop != null) Modifier.layerBackdrop(cutoutBackdrop) else Modifier)
+                                .onGloballyPositioned { coordinates ->
+                                    backgroundBlurAnchorCoordinates = coordinates.takeIf {
+                                        it.isAttached
+                                    }
+                                }
+                                .let {
+                                    if (customization.backgroundBlurRadius > 0f) {
+                                        it.blur(customization.backgroundBlurRadius.dp)
+                                    } else {
+                                        it
+                                    }
+                                }
+                                .paint(
+                                    painter = backgroundPainter,
+                                    contentScale = ContentScale.Crop,
+                                    colorFilter = colorFilter,
+                                )
+                                .drawWithContent {
+                                    drawContent()
+                                    drawRect(
+                                        color = surfaceContainer.copy(
+                                            alpha = themeConfig.backgroundDim,
+                                        ),
+                                    )
+                                },
                         )
-                        .drawWithContent {
-                            drawContent()
-                            drawRect(
-                                color = surfaceContainer.copy(
-                                    alpha = themeConfig.backgroundDim,
-                                ),
-                            )
-                        },
-                )
+                        if (customization.backgroundVignette > 0f) {
+                            VignetteOverlay(strength = customization.backgroundVignette)
+                        }
+                    }
+                }
             }
             Box(
                 modifier = Modifier

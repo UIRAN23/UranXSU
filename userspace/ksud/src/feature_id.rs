@@ -14,16 +14,20 @@ pub enum FeatureId {
     SelinuxHide = 4,
     // 5 was webview_zygote_umount (v3.3.0), keep it unused so stale configs don't apply
     ShellSuAdbOnly = 6,
+    MountHide = 7,
+    AvcSpoof = 8,
 }
 
 impl FeatureId {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 8] = [
         Self::SuCompat,
         Self::KernelUmount,
         Self::Sulog,
         Self::AdbRoot,
         Self::SelinuxHide,
         Self::ShellSuAdbOnly,
+        Self::MountHide,
+        Self::AvcSpoof,
     ];
 
     pub const fn from_u32(id: u32) -> Option<Self> {
@@ -34,6 +38,8 @@ impl FeatureId {
             3 => Some(Self::AdbRoot),
             4 => Some(Self::SelinuxHide),
             6 => Some(Self::ShellSuAdbOnly),
+            7 => Some(Self::MountHide),
+            8 => Some(Self::AvcSpoof),
             _ => None,
         }
     }
@@ -46,6 +52,8 @@ impl FeatureId {
             Self::AdbRoot => "adb_root",
             Self::SelinuxHide => "selinux_hide",
             Self::ShellSuAdbOnly => "shell_su_adb_only",
+            Self::MountHide => "mount_hide",
+            Self::AvcSpoof => "avc_spoof",
         }
     }
 
@@ -67,6 +75,12 @@ impl FeatureId {
             Self::ShellSuAdbOnly => {
                 "Shell SU ADB Only - when shell is granted root, additionally require the process to be spawned by adbd or a KernelSU root process (ksu domain)"
             }
+            Self::MountHide => {
+                "Mount Hide - filters KernelSU and overlay module mounts from procfs for excluded/isolated UIDs"
+            }
+            Self::AvcSpoof => {
+                "AVC Spoof - prunes redundant SELinux auditdeny rules to reduce AVC audit noise"
+            }
         }
     }
 }
@@ -79,6 +93,8 @@ pub fn parse_feature_id(name: &str) -> Result<FeatureId> {
         "adb_root" | "3" => Ok(FeatureId::AdbRoot),
         "selinux_hide" | "4" => Ok(FeatureId::SelinuxHide),
         "shell_su_adb_only" | "6" => Ok(FeatureId::ShellSuAdbOnly),
+        "mount_hide" | "7" => Ok(FeatureId::MountHide),
+        "avc_spoof" | "8" => Ok(FeatureId::AvcSpoof),
         _ => bail!("Unknown feature: {name}"),
     }
 }

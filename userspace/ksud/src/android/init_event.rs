@@ -7,8 +7,9 @@ use crate::{
     android::{
         dynamic_manager, feature, ksucalls,
         module::{self, ScriptWait, handle_updated_modules, metamodule, prune_modules},
-        restorecon,
+        mount_backend, mount_guard, restorecon,
         utils::{self, is_safe_mode},
+        zygisk,
     },
     assets, defs,
 };
@@ -123,9 +124,9 @@ pub fn on_post_fs_data() -> Result<()> {
         warn!("load system.prop failed: {e}");
     }
 
-    // execute metamodule mount script
-    if let Err(e) = metamodule::exec_mount_script(module_dir) {
-        warn!("execute metamodule mount failed: {e}");
+    // Mount modules through selected backend (Built-in NoMount or Metamodule / None).
+    if let Err(e) = mount_backend::mount_selected_provider() {
+        warn!("mount selected provider failed: {e:#}");
     }
 
     // Load umount config and apply to kernel
@@ -134,6 +135,10 @@ pub fn on_post_fs_data() -> Result<()> {
     }
 
     run_stage("post-mount", wait);
+
+    if let Err(e) = zygisk::post_fs_data(safe_mode) {
+        warn!("built-in zygisk post-fs-data failed: {e:#}");
+    }
 
     std::env::set_current_dir("/").with_context(|| "failed to chdir to /")?;
 
@@ -188,6 +193,9 @@ pub fn on_services() {
 
     info!("on_services triggered!");
     run_stage("service", ScriptWait::NoWait);
+    if let Err(e) = zygisk::services() {
+        warn!("built-in zygisk services failed: {e:#}");
+    }
 }
 
 pub fn on_boot_completed() {
@@ -202,6 +210,12 @@ pub fn on_boot_completed() {
     crate::android::preinit::on_boot_completed();
 
     run_stage("boot-completed", ScriptWait::NoWait);
+    if let Err(e) = mount_guard::clear_if_ours(Path::new(defs::MOUNT_INFLIGHT)) {
+        warn!("clear mount inflight guard failed: {e:#}");
+    }
+    if let Err(e) = zygisk::boot_completed() {
+        warn!("built-in zygisk boot-completed failed: {e:#}");
+    }
     // Load susfs boot-completed
     if !is_safe_mode() {
         crate::android::susfs::init_event::on_boot_completed();

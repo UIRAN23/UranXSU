@@ -383,6 +383,32 @@ pub fn parse_kmi(buffer: &[u8]) -> Result<String> {
         })
 }
 
+#[cfg(target_os = "android")]
+pub fn get_current_kmi() -> Result<String> {
+    let parse_kmi_str = |s: &str| -> Result<String> {
+        let mut buf = s.as_bytes().to_vec();
+        buf.push(0);
+        parse_kmi(&buf)
+    };
+    let uname = rustix::system::uname();
+    if let Ok(kmi) = parse_kmi_str(&uname.release().to_string_lossy()) {
+        return Ok(kmi);
+    }
+    use std::io::BufRead;
+    let modfile = std::fs::read_dir("/vendor/lib/modules")?
+        .filter_map(Result::ok)
+        .find(|entry| entry.path().extension().is_some_and(|ext| ext == "ko"))
+        .map(|entry| entry.path())
+        .ok_or_else(|| anyhow!("No kernel module found"))?;
+    let output = Command::new("modinfo").arg(modfile).output()?;
+    for line in output.stdout.lines().map_while(Result::ok) {
+        if line.starts_with("vermagic") {
+            return parse_kmi_str(&line);
+        }
+    }
+    bail!("Parse KMI from modules failed")
+}
+
 fn parse_kmi_from_kernel(kernel: &PathBuf) -> Result<String> {
     let data = std::fs::read(kernel).context("Failed to read kernel file")?;
 

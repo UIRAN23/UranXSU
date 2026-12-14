@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.bakasu.bakasu.data.customization.CustomModuleInfo
+import org.bakasu.bakasu.data.customization.CustomizationRepository
 import org.bakasu.bakasu.data.module.ModulePreferencesRepository
 import org.bakasu.bakasu.domain.model.InstalledModule
 import org.bakasu.bakasu.domain.model.MetaModuleStatus
@@ -41,6 +43,7 @@ data class ModuleUiState(
     val hasModuleRequireMount: Boolean = false,
     val hasMagisk: Boolean = false,
     val metaModuleStatus: MetaModuleStatus = MetaModuleStatus.MISSING,
+    val isBuiltinNomountMode: Boolean = false,
     val isNeedRefresh: Boolean = false,
     val showMoreModuleInfo: Boolean = false,
 )
@@ -56,6 +59,8 @@ sealed interface ModuleUiAction {
     data class UpdateCachedEnabled(val moduleId: String, val enabled: Boolean) : ModuleUiAction
     data class SetEnabled(val moduleId: String, val enabled: Boolean) : ModuleUiAction
     data class SetRemoved(val moduleId: String, val removed: Boolean) : ModuleUiAction
+    data class SetCustomOrder(val order: List<String>) : ModuleUiAction
+    data class SaveCustomInfo(val moduleId: String, val info: CustomModuleInfo) : ModuleUiAction
     data object Reboot : ModuleUiAction
 }
 
@@ -85,6 +90,7 @@ private data class ModuleControls(
 class ModuleViewModel(
     private val observeInstalledModules: ObserveInstalledModulesUseCase,
     private val modulePreferences: ModulePreferencesRepository,
+    private val customizationRepository: CustomizationRepository,
     private val refreshInstalledModules: RefreshInstalledModulesUseCase,
     private val calculateModuleSize: CalculateInstalledModuleSizeUseCase,
     private val updateCachedModuleEnabledUseCase: UpdateCachedModuleEnabledUseCase,
@@ -105,13 +111,15 @@ class ModuleViewModel(
         observeInstalledModules(),
         controls,
         modulePreferences.preferences,
-    ) { source, local, preferences ->
+        customizationRepository.state,
+    ) { source, local, preferences, customization ->
         ModuleUiState(
             moduleList = buildModuleList(
                 modules = source.modules,
                 search = local.search,
                 sortEnabledFirst = preferences.sortEnabledFirst,
                 sortActionFirst = preferences.sortActionFirst,
+                customOrder = customization.moduleCustomOrder,
             ),
             moduleSizes = local.moduleSizes,
             isRefreshing = source.refreshing,
@@ -121,6 +129,7 @@ class ModuleViewModel(
             hasModuleRequireMount = source.hasModuleRequireMount,
             hasMagisk = source.hasMagisk,
             metaModuleStatus = source.metaModuleStatus,
+            isBuiltinNomountMode = source.isBuiltinNomountMode,
             isNeedRefresh = local.isNeedRefresh,
             showMoreModuleInfo = preferences.showMoreModuleInfo,
         )
@@ -181,6 +190,10 @@ class ModuleViewModel(
                 )
             }
 
+            is ModuleUiAction.SetCustomOrder -> customizationRepository.setModuleCustomOrder(action.order)
+
+            is ModuleUiAction.SaveCustomInfo -> customizationRepository.saveModuleCustomInfo(action.moduleId, action.info)
+
             ModuleUiAction.Reboot -> viewModelScope.launch {
                 val reason = if (isSoftRebootPreferred()) "soft_reboot" else ""
                 reboot(reason).onFailure { mutableEvents.tryEmit(ModuleUiEvent.Error(it.message.orEmpty())) }
@@ -213,7 +226,9 @@ class ModuleViewModel(
         search: String,
         sortEnabledFirst: Boolean,
         sortActionFirst: Boolean,
+        customOrder: List<String>,
     ): List<InstalledModule> {
+        val customRank = customOrder.withIndex().associate { it.value to it.index }
         val comparator = compareBy<InstalledModule>(
             {
                 val executable = it.hasWebUi || it.hasActionScript
@@ -236,6 +251,7 @@ class ModuleViewModel(
             },
             { if (sortEnabledFirst) !it.enabled else false },
             { if (sortActionFirst) !(it.hasWebUi || it.hasActionScript) else false },
+            { customRank[it.id] ?: Int.MAX_VALUE },
         ).thenBy(Collator.getInstance(Locale.getDefault()), InstalledModule::id)
 
         return modules.filter { module ->

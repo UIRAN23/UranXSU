@@ -191,6 +191,10 @@ pub fn soft_reboot() -> Result<()> {
         terminate_waitsys(&mut waitsys);
     }
 
+    if let Err(error) = crate::android::zygisk::prepare_soft_reboot() {
+        warn!("built-in zygisk prepare_soft_reboot failed: {error:#}");
+    }
+
     info!("stop");
     let status = Command::new("stop").status().context("stop failed")?;
     if !status.success() {

@@ -235,7 +235,7 @@ fun SettingsBaseWidget(
 
     val shapes = ListItemDefaults.shapes(
         shape = baseShape,
-        pressedShape = if (themeConfig.isEnableBlurExp) baseShape else RoundedCornerShape(16.dp),
+        pressedShape = if (themeConfig.isEnableBlurExp) baseShape else RoundedCornerShape(18.dp),
         selectedShape = baseShape,
         focusedShape = baseShape,
         hoveredShape = baseShape,

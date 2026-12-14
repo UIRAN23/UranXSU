@@ -526,6 +526,34 @@ NativeBridge(setSelinuxHideEnabled, jint, jboolean enabled) {
     return set_selinux_hide_enabled(enabled);
 }
 
+NativeBridge(setSpoofVersion, jboolean, jstring release, jstring version) {
+    const char *crelease = nullptr;
+    const char *cversion = nullptr;
+    if (release != nullptr) {
+        crelease = GetEnvironment()->GetStringUTFChars(env, release, nullptr);
+        if (crelease == nullptr) {
+            return false;
+        }
+    }
+    if (version != nullptr) {
+        cversion = GetEnvironment()->GetStringUTFChars(env, version, nullptr);
+        if (cversion == nullptr) {
+            if (release != nullptr) {
+                GetEnvironment()->ReleaseStringUTFChars(env, release, crelease);
+            }
+            return false;
+        }
+    }
+    bool result = set_spoof_version(crelease, cversion);
+    if (release != nullptr) {
+        GetEnvironment()->ReleaseStringUTFChars(env, release, crelease);
+    }
+    if (version != nullptr) {
+        GetEnvironment()->ReleaseStringUTFChars(env, version, cversion);
+    }
+    return result;
+}
+
 NativeBridge(getUserName, jstring, jint uid) {
     struct passwd *pw = getpwuid((uid_t) uid);
     if (pw && pw->pw_name && pw->pw_name[0] != '\0') {

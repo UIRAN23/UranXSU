@@ -1,5 +1,7 @@
+#include <asm/barrier.h>
 #include <linux/init.h>
 #include <linux/slab.h>
+#include <linux/smp.h>
 #include <linux/string.h>
 
 #ifdef CONFIG_KSU_TRACEPOINT_HOOK
@@ -86,7 +88,8 @@ void __init ksu_module_blacklist_init(const char *modules)
         return;
     }
 
-    *kernel_module_blacklist = blacklist;
+    smp_store_release(kernel_module_blacklist, blacklist);
+    kick_all_cpus_sync();
     orig_blacklist = (char *)existing;
     pr_info("module_blacklist: blocked modules: %s\n", blacklist);
 
@@ -125,10 +128,10 @@ void __exit ksu_module_blacklist_exit()
         return;
     }
 
-    *kernel_module_blacklist = orig_blacklist;
-    kfree(blacklist); // kasprintf alloc
-
-    pr_info("module_blacklist: blacklist reverted and memory freed!\n");
+    smp_store_release(kernel_module_blacklist, orig_blacklist);
+    kick_all_cpus_sync();
+    /* Leave `blacklist` allocated if lockless readers may have just dereferenced it before kick_all_cpus_sync */
+    pr_info("module_blacklist: blacklist reverted\n");
 }
 #else
 void __init ksu_module_blacklist_init(const char *modules)

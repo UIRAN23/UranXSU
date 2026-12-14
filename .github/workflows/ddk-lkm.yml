@@ -1,4 +1,4 @@
-name: Build KernelSU Kernel Module
+name: Build UranXSU Kernel Modules
 
 on:
   workflow_call:
@@ -40,10 +40,12 @@ jobs:
     steps:
     - name: Checkout source code
       uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
 
     - name: Add Safe Directory
       run: |
-        git config --global --add safe.directory /__w/BakaSU/BakaSU
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
     - name: Build kernelsu.ko
       if: ${{ inputs.arch == 'arm64' }}
@@ -68,7 +70,7 @@ jobs:
           EXTRA_ARGS="KSU_EXPECTED_PR_BUILD_SIZE=$EXPECTED_PR_BUILD_SIZE KSU_EXPECTED_PR_BUILD_HASH=$EXPECTED_PR_BUILD_HASH"
         fi
 
-        CONFIG_KSU=m CONFIG_KSU_MULTI_MANAGER_SUPPORT=y CONFIG_KSU_TRACEPOINT_HOOK=y CC=clang make $EXTRA_ARGS
+        CONFIG_KSU=m CONFIG_KSU_MULTI_MANAGER_SUPPORT=y CONFIG_KSU_TRACEPOINT_HOOK=y CONFIG_KSU_SUSFS_LKM=y CC=clang make $EXTRA_ARGS
         
         echo "=== Build completed ==="
         # Create output directory in GitHub workspace
@@ -85,12 +87,22 @@ jobs:
         llvm-strip -d "$OUT_DIR/$OUTPUT_NAME"
         echo "Size after stripping: $(du -h "$OUT_DIR/$OUTPUT_NAME" | cut -f1)"
 
-    - name: Upload kernelsu.ko artifact
+    - name: Build nomount.ko
+      if: ${{ inputs.arch == 'arm64' }}
+      run: |
+        echo "=== Building NoMount for KMI: ${{ inputs.kmi }} ==="
+        NOMOUNT_OUT="/github/workspace/out/aarch64/${{ inputs.kmi }}_nomount.ko" \
+          sh "$GITHUB_WORKSPACE/userspace/nomount/build-lkm.sh"
+        echo "Size: $(du -h "/github/workspace/out/aarch64/${{ inputs.kmi }}_nomount.ko" | cut -f1)"
+
+    - name: Upload kernelsu.ko and nomount.ko artifacts
       if: ${{ inputs.arch == 'arm64' }}
       uses: actions/upload-artifact@v7
       with:
         name: aarch64-${{ inputs.kmi }}-lkm
-        path: /github/workspace/out/aarch64/${{ inputs.kmi }}_kernelsu.ko
+        path: |
+          /github/workspace/out/aarch64/${{ inputs.kmi }}_kernelsu.ko
+          /github/workspace/out/aarch64/${{ inputs.kmi }}_nomount.ko
 
     - name: Build kernelsu.ko for x64
       if: ${{ inputs.arch == 'x86_64' }}
@@ -125,6 +137,7 @@ jobs:
             scripts/config --file $KDIR/.config -e CONFIG_CFI_ICALL_NORMALIZE_INTEGERS
         fi
         make O=$KDIR modules_prepare
+        make O=$KDIR headers_install INSTALL_HDR_PATH=$KDIR/usr
         # Generate SELinux headers through Kbuild in this x86 output tree.
         make O=$KDIR security/selinux/built-in.a
         popd
@@ -167,10 +180,22 @@ jobs:
         echo "Size: $(du -h "$OUT_DIR/$OUTPUT_NAME" | cut -f1)"
         llvm-strip -d "$OUT_DIR/$OUTPUT_NAME"
         echo "Size after stripping: $(du -h "$OUT_DIR/$OUTPUT_NAME" | cut -f1)"
-        
-    - name: Upload x64 kernelsu.ko artifact
+
+    - name: Build nomount.ko for x64
+      if: ${{ inputs.arch == 'x86_64' }}
+      run: |
+        echo "=== Building x64 NoMount for KMI: ${{ inputs.kmi }} ==="
+        NOMOUNT_ARCH=x86_64 \
+        KDIR="/opt/ddk/kdir-x64/${{ inputs.kmi }}" \
+        NOMOUNT_OUT="/github/workspace/out/x86_64/${{ inputs.kmi }}_nomount.ko" \
+          sh "$GITHUB_WORKSPACE/userspace/nomount/build-lkm.sh"
+        echo "Size: $(du -h "/github/workspace/out/x86_64/${{ inputs.kmi }}_nomount.ko" | cut -f1)"
+
+    - name: Upload x64 module artifacts
       if: ${{ inputs.arch == 'x86_64' }}
       uses: actions/upload-artifact@v7
       with:
         name: x86_64-${{ inputs.kmi }}-lkm
-        path: /github/workspace/out/x86_64/${{ inputs.kmi }}_kernelsu.ko
+        path: |
+          /github/workspace/out/x86_64/${{ inputs.kmi }}_kernelsu.ko
+          /github/workspace/out/x86_64/${{ inputs.kmi }}_nomount.ko

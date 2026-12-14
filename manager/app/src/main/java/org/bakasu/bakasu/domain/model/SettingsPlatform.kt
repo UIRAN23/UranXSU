@@ -42,6 +42,8 @@ data class PlatformFeatureStatus(
     val sulogStatus: String = "",
     val sulogValue: Long? = null,
     val selinuxHideStatus: String = "",
+    val mountHideStatus: String = "",
+    val avcSpoofStatus: String = "",
 )
 
 sealed interface AppearanceSetting {

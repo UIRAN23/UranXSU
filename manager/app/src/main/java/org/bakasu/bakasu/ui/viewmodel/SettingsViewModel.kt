@@ -102,6 +102,15 @@ data class SettingsUiState(
     val isSuLogEnabled: Boolean = false,
     val selinuxHideStatus: String = "",
     val isSelinuxHideEnabled: Boolean = false,
+    val mountHideStatus: String = "",
+    val isMountHideEnabled: Boolean = false,
+    val avcSpoofStatus: String = "",
+    val isAvcSpoofEnabled: Boolean = false,
+    val mountMode: org.bakasu.bakasu.domain.model.MountMode = org.bakasu.bakasu.domain.model.MountMode.NOMOUNT,
+    val mountStatus: org.bakasu.bakasu.domain.model.MountModeStatus? = null,
+    val mountModeBusy: Boolean = false,
+    val folkZygiskStatus: org.bakasu.bakasu.domain.model.FolkZygiskStatus? = null,
+    val folkZygiskBusy: Boolean = false,
     val defaultUmountModules: Boolean = false,
     val useBuiltinMonoFont: Boolean = false,
     val useSoftReboot: Boolean = false,
@@ -150,6 +159,12 @@ sealed interface SettingsUiAction {
     data class SetUseSoftReboot(val enabled: Boolean) : SettingsUiAction
     data class SetSwipeDismiss(val enabled: Boolean) : SettingsUiAction
     data class SetPagerInterceptionMode(val index: Int) : SettingsUiAction
+    data class SetMountHide(val enabled: Boolean) : SettingsUiAction
+    data class SetAvcSpoof(val enabled: Boolean) : SettingsUiAction
+    data class SetMountMode(val mode: org.bakasu.bakasu.domain.model.MountMode) : SettingsUiAction
+    data object RefreshMountAndZygisk : SettingsUiAction
+    data class ToggleFolkZygisk(val enabled: Boolean) : SettingsUiAction
+    data class SetKernelUnameSpoof(val release: String, val version: String) : SettingsUiAction
 }
 
 sealed interface SettingsUiEvent {
@@ -170,6 +185,11 @@ class SettingsViewModel(
     private val setSuLogEnabled: ConfigureSuLogUseCase,
     private val setSelinuxHideEnabled: SetSelinuxHideEnabledUseCase,
     private val setDefaultUmountModules: SetDefaultUmountModulesUseCase,
+    private val setMountHideEnabled: org.bakasu.bakasu.domain.usecase.SetMountHideEnabledUseCase,
+    private val setAvcSpoofEnabled: org.bakasu.bakasu.domain.usecase.SetAvcSpoofEnabledUseCase,
+    private val setSpoofVersion: org.bakasu.bakasu.domain.usecase.SetSpoofVersionUseCase,
+    private val mountModeRepository: org.bakasu.bakasu.data.mount.MountModeRepository,
+    private val folkZygiskRepository: org.bakasu.bakasu.data.zygisk.FolkZygiskRepository,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = mutableState.asStateFlow()
@@ -194,6 +214,8 @@ class SettingsViewModel(
         viewModelScope.launch {
             val features = getKernelFeatureSettings()
             val platform = getPlatformFeatureStatus()
+            val mountSt = mountModeRepository.getMountStatus().getOrNull()
+            val zygiskSt = folkZygiskRepository.getStatus().getOrNull()
             // A forced feature value overrides the persisted configuration.
             val suCompatMode = if (platform.suStatus == "forced") {
                 if (features.suEnabled) 0 else 2
@@ -234,6 +256,13 @@ class SettingsViewModel(
                     },
                     selinuxHideStatus = platform.selinuxHideStatus,
                     isSelinuxHideEnabled = features.selinuxHideEnabled,
+                    mountHideStatus = platform.mountHideStatus,
+                    isMountHideEnabled = features.mountHideEnabled,
+                    avcSpoofStatus = platform.avcSpoofStatus,
+                    isAvcSpoofEnabled = features.avcSpoofEnabled,
+                    mountMode = mountSt?.configuredMode ?: it.mountMode,
+                    mountStatus = mountSt ?: it.mountStatus,
+                    folkZygiskStatus = zygiskSt ?: it.folkZygiskStatus,
                     defaultUmountModules = features.defaultUmountModules,
                 )
             }
@@ -539,6 +568,64 @@ class SettingsViewModel(
 
             is SettingsUiAction.SetPagerInterceptionMode ->
                 handlePagerInterceptionModeChange(action.index)
+
+            is SettingsUiAction.SetMountHide -> viewModelScope.launch {
+                if (setMountHideEnabled(action.enabled)) {
+                    mutableState.update { it.copy(isMountHideEnabled = action.enabled) }
+                }
+            }
+
+            is SettingsUiAction.SetAvcSpoof -> viewModelScope.launch {
+                if (setAvcSpoofEnabled(action.enabled)) {
+                    mutableState.update { it.copy(isAvcSpoofEnabled = action.enabled) }
+                }
+            }
+
+            is SettingsUiAction.SetMountMode -> viewModelScope.launch {
+                mutableState.update { it.copy(mountModeBusy = true) }
+                val res = mountModeRepository.setMountMode(action.mode)
+                val status = mountModeRepository.getMountStatus().getOrNull()
+                mutableState.update {
+                    it.copy(
+                        mountModeBusy = false,
+                        mountMode = status?.configuredMode ?: action.mode,
+                        mountStatus = status ?: it.mountStatus,
+                    )
+                }
+                res.onSuccess {
+                    mutableEvents.tryEmit(SettingsUiEvent.Message(R.string.settings_mount_mode_reboot_hint))
+                }.onFailure(::emitError)
+            }
+
+            SettingsUiAction.RefreshMountAndZygisk -> loadFeatureSettings()
+
+            is SettingsUiAction.ToggleFolkZygisk -> viewModelScope.launch {
+                mutableState.update { it.copy(folkZygiskBusy = true) }
+                val act = if (action.enabled) {
+                    org.bakasu.bakasu.domain.model.FolkZygiskAction.Enable
+                } else {
+                    org.bakasu.bakasu.domain.model.FolkZygiskAction.Disable
+                }
+                val res = folkZygiskRepository.performAction(act)
+                mutableState.update {
+                    it.copy(
+                        folkZygiskBusy = false,
+                        folkZygiskStatus = res.getOrNull() ?: it.folkZygiskStatus,
+                    )
+                }
+                res.onSuccess {
+                    mutableEvents.tryEmit(SettingsUiEvent.Message(R.string.folkzygisk_reboot_required))
+                }.onFailure(::emitError)
+            }
+
+            is SettingsUiAction.SetKernelUnameSpoof -> viewModelScope.launch {
+                val ok = setSpoofVersion(action.release, action.version)
+                if (ok) {
+                    mutableEvents.tryEmit(SettingsUiEvent.Message(R.string.settings_uname_spoof_applied))
+                } else {
+                    mutableEvents.tryEmit(SettingsUiEvent.Error("Failed to apply UTS uname spoof"))
+                }
+            }
         }
     }
 

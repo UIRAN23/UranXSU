@@ -58,12 +58,15 @@ class ModuleRepository(
                         }
                     }.awaitAll().any { it }
                 }
+                val isBuiltinNomount = isBuiltinNomountActive()
+                val metaStatus = if (isBuiltinNomount) MetaModuleStatus.ACTIVE else getMetaModuleStatus()
                 mutableInstalledModules.value = InstalledModulesState(
                     modules = modules,
                     refreshing = false,
                     hasModuleRequireMount = requiresMount,
                     hasMagisk = ksuCliRepository.hasMagisk(),
-                    metaModuleStatus = getMetaModuleStatus(),
+                    metaModuleStatus = metaStatus,
+                    isBuiltinNomountMode = isBuiltinNomount,
                 )
 
                 if (!checkUpdates || !networkStatusRepository.isAvailable()) return@runCatching false
@@ -182,9 +185,17 @@ class ModuleRepository(
                 webUiIconPath = value.optString("webuiIcon").takeIf(String::isNotBlank),
                 dirId = value.optString("dir_id", id),
                 moduleUpdate = null,
+                zygiskRequired = value.getBooleanCompat("zygiskRequired"),
             )
         }
     }
+
+    private fun isBuiltinNomountActive(): Boolean = runCatching {
+        val mountRes = ksuCliRepository.execKsudResult("mount status --json")
+        val payload = mountRes.out.firstOrNull { it.isNotBlank() } ?: return@runCatching false
+        val json = JSONObject(payload)
+        json.optString("configured_mode") == "nomount" || json.optBoolean("nomount_meta_emulated", false)
+    }.getOrDefault(false)
 
     private fun getMetaModuleStatus(): MetaModuleStatus {
         val directory = "/data/adb/metamodule"

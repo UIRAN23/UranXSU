@@ -234,7 +234,21 @@ endif
 ifdef CONFIG_KSU_SUSFS_LKM
   $(info -- $(REPO_NAME): embedding SusFS-LKM (arm64 tracepoint LKM))
   ccflags-y += -DKSU_SUSFS_MERGED -I$(src)/susfs_lkm -I$(src)/susfs_lkm/HooKern -I$(srctree)/fs
+  ccflags-y += -DHK_NO_KPROBE -DHK_NO_KRETPROBE -DHK_NO_PTR -DHK_NO_SIGHOOK -DHK_NO_REDIR
+  ccflags-y += $(call cc-disable-warning, gcc-compat)
   asflags-y += -DKSU_SUSFS_MERGED
+  CFLAGS_hk.o := -fno-sanitize=cfi
+  CFLAGS_hk_ksym.o := -fno-sanitize=cfi
+  CFLAGS_hk_patch.o := -fno-sanitize=cfi
+  CFLAGS_hk_inline.o := -fno-sanitize=cfi
+  CFLAGS_core.o := -std=gnu11
+  CFLAGS_access.o := -std=gnu11
+  CFLAGS_discover.o := -std=gnu11
+  CFLAGS_symbol.o := -std=gnu11
+  CFLAGS_slide.o := -std=gnu11
+  CFLAGS_fastboot.o := -std=gnu11
+  CFLAGS_hint.o := -std=gnu11
+  CFLAGS_variant.o := -std=gnu11
   kernelsu-objs += \
     susfs_lkm/btf_layout.o \
     susfs_lkm/fsnotify_lifetime.o \
@@ -314,18 +328,10 @@ ifdef CONFIG_KSU_SUSFS_LKM
     susfs_lkm/symbol_resolver.o \
     susfs_lkm/susfs_vfs_stub.o \
     susfs_lkm/HooKern/hk.o \
-    susfs_lkm/HooKern/hk_binder.o \
-    susfs_lkm/HooKern/hk_cfi.o \
     susfs_lkm/HooKern/hk_flush.o \
     susfs_lkm/HooKern/hk_inline.o \
-    susfs_lkm/HooKern/hk_kprobe.o \
-    susfs_lkm/HooKern/hk_kretprobe.o \
     susfs_lkm/HooKern/hk_ksym.o \
-    susfs_lkm/HooKern/hk_lsm.o \
     susfs_lkm/HooKern/hk_patch.o \
-    susfs_lkm/HooKern/hk_ptr.o \
-    susfs_lkm/HooKern/hk_redir.o \
-    susfs_lkm/HooKern/hk_sighook.o \
     susfs_lkm/kallrecon/lib/access.o \
     susfs_lkm/kallrecon/lib/anchor.o \
     susfs_lkm/kallrecon/lib/core.o \
@@ -334,11 +340,7 @@ ifdef CONFIG_KSU_SUSFS_LKM
     susfs_lkm/kallrecon/lib/hint.o \
     susfs_lkm/kallrecon/lib/slide.o \
     susfs_lkm/kallrecon/lib/symbol.o \
-    susfs_lkm/kallrecon/lib/variant.o \
-    susfs_lkm/kallrecon/lib/raana/raana.o \
-    susfs_lkm/kallrecon/lib/raana/raana_run_multi.o \
-    susfs_lkm/kallrecon/lib/raana/raana_run_single.o \
-    susfs_lkm/kallrecon/lib/raana/raana_task.o
+    susfs_lkm/kallrecon/lib/variant.o
 endif
 
 include $(KSU_SRC)/tools/kernel_compat.mk

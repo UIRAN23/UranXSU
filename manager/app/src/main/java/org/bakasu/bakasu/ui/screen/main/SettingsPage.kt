@@ -134,6 +134,7 @@ import org.koin.compose.viewmodel.koinViewModel
 private val SPACING_MEDIUM = 8.dp
 private val SPACING_LARGE = 16.dp
 
+@SuppressLint("LocalContextGetResourceValueCall")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsPage(bottomPadding: Dp) {

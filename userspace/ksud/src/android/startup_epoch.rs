@@ -4,6 +4,8 @@
 //! mode uses a soft reboot. Consumers that protect a startup step need to
 //! distinguish those cycles without allowing a second attempt in one cycle.
 
+#![cfg_attr(not(test), allow(dead_code))]
+
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use std::fs::{self, File, OpenOptions};

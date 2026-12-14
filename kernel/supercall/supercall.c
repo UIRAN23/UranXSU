@@ -16,14 +16,14 @@
 #include <linux/susfs.h>
 #endif // #ifdef CONFIG_KSU_SUSFS
 
+#include "compat/kernel_compat.h"
+#include "uapi/supercall.h"
+#include "supercall/internal.h"
+
 #ifdef CONFIG_KSU_SUSFS_LKM
 #include "susfs_lkm/susfs_abi.h"
 #include "susfs_lkm/susfs_lkm.h"
 #endif
-
-#include "compat/kernel_compat.h"
-#include "uapi/supercall.h"
-#include "supercall/internal.h"
 #include "arch.h"
 #include "policy/allowlist.h"
 #include "klog.h" // IWYU pragma: keep

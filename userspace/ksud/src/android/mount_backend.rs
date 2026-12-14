@@ -20,8 +20,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::android::{
-    module::metamodule,
-    mount_capture, mount_guard, mount_ui, nomount, startup_epoch, utils,
+    module::metamodule, mount_capture, mount_guard, mount_ui, nomount, startup_epoch, utils,
 };
 use crate::{assets, defs};
 

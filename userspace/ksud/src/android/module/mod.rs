@@ -1167,11 +1167,12 @@ fn list_module(path: &str) -> Vec<HashMap<String, String>> {
             }
         }
 
-        let zygisk_required = path
-            .join("zygisk")
-            .is_dir()
-            .then(|| std::fs::read_dir(path.join("zygisk")).is_ok_and(|mut it| it.next().is_some()))
-            .unwrap_or(false);
+        let zygisk_dir = path.join("zygisk");
+        let zygisk_required = if zygisk_dir.is_dir() {
+            std::fs::read_dir(&zygisk_dir).is_ok_and(|mut it| it.next().is_some())
+        } else {
+            false
+        };
         module_prop_map.insert("zygiskRequired".to_owned(), zygisk_required.to_string());
 
         modules.push(module_prop_map);

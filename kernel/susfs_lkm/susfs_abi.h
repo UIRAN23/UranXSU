@@ -12,7 +12,9 @@
 #include <linux/types.h>
 #include <linux/utsname.h>	/* __NEW_UTS_LEN (struct st_susfs_uname) */
 
+#if !defined(__KSU_UAPI_SUPERCALL_H) && !defined(KSU_INSTALL_MAGIC1)
 #define KSU_INSTALL_MAGIC1 0xDEADBEEF
+#endif
 #define SUSFS_MAGIC        0xFAFAFAFA
 
 /* command IDs (shared with ksu_susfs / ksud; identical to upstream susfs_def.h, including the

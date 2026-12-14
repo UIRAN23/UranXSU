@@ -154,6 +154,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @SuppressLint(
     "LocalContextConfigurationRead",
+    "LocalContextGetResourceValueCall",
     "LocalContextResourcesRead",
     "ObsoleteSdkInt",
 )

@@ -1,3 +1,4 @@
+#include <linux/init.h>
 #include <linux/types.h>
 
 #include "feature/avc_spoof.h"
@@ -31,13 +32,13 @@ static const struct ksu_feature_handler avc_spoof_handler = {
     .set_handler = avc_spoof_handler_set,
 };
 
-void ksu_avc_spoof_init(void)
+void __init ksu_avc_spoof_init(void)
 {
     if (ksu_register_feature_handler(&avc_spoof_handler))
         pr_err("avc_spoof: failed to register feature handler\n");
 }
 
-void ksu_avc_spoof_exit(void)
+void __exit ksu_avc_spoof_exit(void)
 {
     ksu_unregister_feature_handler(KSU_FEATURE_AVC_SPOOF);
     ksu_selinux_exit_avc_spoof();

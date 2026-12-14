@@ -157,7 +157,9 @@ class HomeViewModel(
                             MountProvider.NOMOUNT -> "NoMount VFS"
                             else -> "NoMount (Next boot)"
                         }
+
                         mountInfo?.metamoduleId != null -> mountInfo.metamoduleId
+
                         else -> "Metamodule / None"
                     }
                     val nomountSummary = when {

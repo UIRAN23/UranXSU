@@ -200,8 +200,7 @@ data class FolkZygiskStatus(
     val pendingRestart: Boolean = false,
     val modules: List<FolkZygiskModule> = emptyList(),
 ) {
-    fun providesImplementation(): Boolean =
-        (enabled && (engineAvailable || injectionState in INJECTING_STATES)) || externalProviders.isNotEmpty()
+    fun providesImplementation(): Boolean = (enabled && (engineAvailable || injectionState in INJECTING_STATES)) || externalProviders.isNotEmpty()
 
     companion object {
         private val INJECTING_STATES = setOf("injected", "partial", "starting")
@@ -283,8 +282,7 @@ enum class FolkZygiskAction(
     Install(R.string.folkzygisk_install_engine, R.string.folkzygisk_install_engine_summary),
 }
 
-private fun JSONObject.optStringOrNull(key: String): String? =
-    if (!has(key) || isNull(key)) null else optString(key, "").takeIf { it.isNotEmpty() }
+private fun JSONObject.optStringOrNull(key: String): String? = if (!has(key) || isNull(key)) null else optString(key, "").takeIf { it.isNotEmpty() }
 
 private fun JSONObject.optIntList(key: String): List<Int> {
     val array = optJSONArray(key) ?: return emptyList()

@@ -25,7 +25,29 @@ struct policydb *backup_policydb;
 struct sidtab *backup_sidtab;
 #endif
 
-#if defined(CONFIG_KSU_AVC_SPOOF) && (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) || defined(KSU_COMPAT_HAS_POLICY_MUTEX))
+#if ((!defined(KSU_COMPAT_USE_SELINUX_STATE)) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0))
+extern int avc_ss_reset(u32 seqno);
+#else
+extern int avc_ss_reset(struct selinux_avc *avc, u32 seqno);
+#endif
+// reset avc cache table, otherwise the new rules will not take effect if already denied
+static void reset_avc_cache(u32 seqno)
+{
+#if ((!defined(KSU_COMPAT_USE_SELINUX_STATE)) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0))
+    avc_ss_reset(seqno);
+    selnl_notify_policyload(seqno);
+    selinux_status_update_policyload(seqno);
+#else
+    struct selinux_avc *avc = selinux_state.avc;
+    avc_ss_reset(avc, seqno);
+    selnl_notify_policyload(seqno);
+    selinux_status_update_policyload(&selinux_state, seqno);
+#endif
+    selinux_xfrm_notify_policyload();
+}
+
+#if defined(CONFIG_KSU_AVC_SPOOF) &&                                                                                   \
+    (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) || defined(KSU_COMPAT_HAS_POLICY_MUTEX))
 #define KSU_HAS_POLICY_AVC_SPOOF 1
 
 struct ksu_avc_auditdeny_saved {
@@ -225,7 +247,8 @@ static int avc_spoof_build_target_cover(struct policydb *db, u32 **out_cover, u3
         if (covered)
             continue;
 
-        ebitmap_for_each_positive_bit(attr_map, enode, bit) {
+        ebitmap_for_each_positive_bit(attr_map, enode, bit)
+        {
             if (bit < ntypes && bit != idx && db->type_val_to_struct[bit] && db->type_val_to_struct[bit]->attribute) {
                 pick = bit + 1;
                 break;
@@ -507,37 +530,21 @@ void ksu_selinux_exit_avc_spoof(void)
     }
 }
 #elif defined(CONFIG_KSU_AVC_SPOOF)
-bool ksu_selinux_get_avc_spoof(void) { return false; }
+bool ksu_selinux_get_avc_spoof(void)
+{
+    return false;
+}
 int ksu_selinux_set_avc_spoof(bool enabled)
 {
     (void)enabled;
     return -EOPNOTSUPP;
 }
-void ksu_selinux_exit_avc_spoof(void) {}
+void ksu_selinux_exit_avc_spoof(void)
+{
+}
 #endif
 
 #define ALL NULL
-
-#if ((!defined(KSU_COMPAT_USE_SELINUX_STATE)) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0))
-extern int avc_ss_reset(u32 seqno);
-#else
-extern int avc_ss_reset(struct selinux_avc *avc, u32 seqno);
-#endif
-// reset avc cache table, otherwise the new rules will not take effect if already denied
-static void reset_avc_cache(u32 seqno)
-{
-#if ((!defined(KSU_COMPAT_USE_SELINUX_STATE)) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0))
-    avc_ss_reset(seqno);
-    selnl_notify_policyload(seqno);
-    selinux_status_update_policyload(seqno);
-#else
-    struct selinux_avc *avc = selinux_state.avc;
-    avc_ss_reset(avc, seqno);
-    selnl_notify_policyload(seqno);
-    selinux_status_update_policyload(&selinux_state, seqno);
-#endif
-    selinux_xfrm_notify_policyload();
-}
 
 #if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0) && !defined(KSU_COMPAT_HAS_POLICY_MUTEX)
 

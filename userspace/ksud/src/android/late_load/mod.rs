@@ -9,7 +9,7 @@ use rustix::cstr;
 use crate::{
     android::{
         dynamic_manager, init_event,
-        module::{ScriptWait, handle_updated_modules, metamodule, prune_modules},
+        module::{ScriptWait, handle_updated_modules, prune_modules},
         restorecon, utils,
     },
     assets, defs,

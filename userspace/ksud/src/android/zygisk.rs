@@ -262,7 +262,8 @@ allow system_server system_server process execmem
 
 #[cfg(target_os = "android")]
 fn apply_sepolicy_rules() -> Result<()> {
-    crate::android::sepolicy::live_patch(SEPOLICY_RULES).context("Apply FolkZygisk SELinux policy rules")
+    crate::android::sepolicy::live_patch(SEPOLICY_RULES)
+        .context("Apply FolkZygisk SELinux policy rules")
 }
 
 #[cfg(target_os = "android")]

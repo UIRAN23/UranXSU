@@ -35,14 +35,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 private val ANIMATED_EXTENSIONS = setOf("gif", "webp")
 
-fun isAnimatedMediaFile(file: File): Boolean =
-    file.extension.lowercase() in ANIMATED_EXTENSIONS
+fun isAnimatedMediaFile(file: File): Boolean = file.extension.lowercase() in ANIMATED_EXTENSIONS
 
 /**
  * Renders animated GIF/WebP files with the platform decoder and optional blur/dim/color filters.

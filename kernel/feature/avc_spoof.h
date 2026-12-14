@@ -5,8 +5,12 @@
 void ksu_avc_spoof_init(void);
 void ksu_avc_spoof_exit(void);
 #else
-static inline void ksu_avc_spoof_init(void) {}
-static inline void ksu_avc_spoof_exit(void) {}
+static inline void ksu_avc_spoof_init(void)
+{
+}
+static inline void ksu_avc_spoof_exit(void)
+{
+}
 #endif
 
 #endif /* __KSU_H_AVC_SPOOF */

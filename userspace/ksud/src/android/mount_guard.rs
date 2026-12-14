@@ -217,7 +217,10 @@ pub fn clear_if_ours(path: &Path) -> Result<()> {
     clear_if_ours_at(path, &epoch)
 }
 
-pub fn clear_if_ours_at(path: &Path, epoch: &crate::android::startup_epoch::StartupEpoch) -> Result<()> {
+pub fn clear_if_ours_at(
+    path: &Path,
+    epoch: &crate::android::startup_epoch::StartupEpoch,
+) -> Result<()> {
     let ours = read(path).is_none_or(|record| {
         record.boot_id == epoch.boot_id
             && (record.generation == 0 || record.generation == epoch.generation)

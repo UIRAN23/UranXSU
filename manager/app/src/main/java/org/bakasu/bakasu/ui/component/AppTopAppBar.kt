@@ -22,6 +22,7 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import org.bakasu.bakasu.ui.component.coui.LocalManagerCouiToolbar
 import org.bakasu.bakasu.ui.component.liquid.lens
 import org.bakasu.bakasu.ui.component.liquid.vibrancy
 import org.bakasu.bakasu.ui.theme.CardConfig
@@ -135,7 +137,7 @@ internal fun AppTopAppBar(
     val color = if (glass) Color.Transparent else containerColor
     val bar: @Composable () -> Unit = {
         CompositionLocalProvider(
-            org.bakasu.bakasu.ui.component.coui.LocalManagerCouiToolbar provides true,
+            LocalManagerCouiToolbar provides true,
         ) {
             LargeFlexibleTopAppBar(
                 title = title,

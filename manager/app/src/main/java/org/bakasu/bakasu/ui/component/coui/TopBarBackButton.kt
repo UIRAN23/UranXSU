@@ -16,7 +16,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +51,12 @@ fun ManagerTopBarButton(
     content: @Composable () -> Unit,
 ) {
     val cardConfig = koinInject<CardConfig>()
+    val currentContent by rememberUpdatedState(content)
+    val icon = remember {
+        movableContentOf {
+            Box(Modifier.size(ManagerTopBarIconSize), contentAlignment = Alignment.Center) { currentContent() }
+        }
+    }
     if (Build.VERSION.SDK_INT >= 34 && LocalManagerCouiToolbar.current) {
         val renderer = remember {
             runCatching { CouiFloatingRenderer.standalone() }.getOrElse { error ->
@@ -72,9 +81,6 @@ fun ManagerTopBarButton(
             val opticalModifier = modifier.then(
                 if (onLongClick == null) Modifier else Modifier.longPressObserver(enabled, onLongClick),
             )
-            val icon: @Composable () -> Unit = {
-                Box(Modifier.size(ManagerTopBarIconSize), contentAlignment = Alignment.Center) { content() }
-            }
             TopAppBarButton(
                 modifier = opticalModifier,
                 onClick = onClick,
@@ -95,33 +101,32 @@ fun ManagerTopBarButton(
         onLongClick = onLongClick,
         containerAlpha = if (cardConfig.isCustomBackgroundEnabled) cardConfig.cardAlpha else 1f,
     ) {
-        Box(Modifier.size(ManagerTopBarIconSize), contentAlignment = Alignment.Center) { content() }
+        icon()
     }
 }
 
-private fun Modifier.longPressObserver(enabled: Boolean, onLongClick: () -> Unit): Modifier =
-    if (!enabled) {
-        this
-    } else {
-        pointerInput(enabled, onLongClick) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                    while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
-                        if (!change.pressed) return@withTimeoutOrNull true
-                        if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                            return@withTimeoutOrNull true
-                        }
+private fun Modifier.longPressObserver(enabled: Boolean, onLongClick: () -> Unit): Modifier = if (!enabled) {
+    this
+} else {
+    pointerInput(enabled, onLongClick) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+                    if (!change.pressed) return@withTimeoutOrNull true
+                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                        return@withTimeoutOrNull true
                     }
-                    @Suppress("UNREACHABLE_CODE")
-                    true
                 }
-                if (released == null) onLongClick()
+                @Suppress("UNREACHABLE_CODE")
+                true
             }
+            if (released == null) onLongClick()
         }
     }
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

@@ -617,9 +617,7 @@ enum Mount {
         json: bool,
     },
     /// Set mount mode: nomount | metamodule
-    SetMode {
-        mode: String,
-    },
+    SetMode { mode: String },
     /// Arm or disarm hang capture for mount troubleshooting (on|off|dump)
     Capture {
         action: String,
@@ -652,13 +650,9 @@ enum Nomount {
     /// Clear all redirection rules while preserving excluded UIDs
     Clear,
     /// Hot-load one module's rules into kernel without rebooting
-    HotLoad {
-        id: String,
-    },
+    HotLoad { id: String },
     /// Hot-unload one module's rules from kernel without rebooting
-    HotUnload {
-        id: String,
-    },
+    HotUnload { id: String },
     /// Manage excluded UIDs that see stock filesystem
     Uid {
         #[command(subcommand)]

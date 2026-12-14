@@ -16,6 +16,8 @@ import org.bakasu.bakasu.data.AppSettingsRepository
 import org.bakasu.bakasu.data.application.ApplicationControlRepository
 import org.bakasu.bakasu.data.application.DynamicManagerRepository
 import org.bakasu.bakasu.data.count.CountRepository
+import org.bakasu.bakasu.data.customization.CustomizationRepository
+import org.bakasu.bakasu.data.customization.ThemePackageRepository
 import org.bakasu.bakasu.data.download.DownloadRepository
 import org.bakasu.bakasu.data.file.ModuleFileRepository
 import org.bakasu.bakasu.data.flash.FlashRepository
@@ -31,6 +33,7 @@ import org.bakasu.bakasu.data.module.ModuleReleaseRepository
 import org.bakasu.bakasu.data.module.ModuleRepository
 import org.bakasu.bakasu.data.module.RepositorySourceStore
 import org.bakasu.bakasu.data.module.registry.KernelSuRegistryRepository
+import org.bakasu.bakasu.data.mount.MountModeRepository
 import org.bakasu.bakasu.data.network.NetworkRequestRepository
 import org.bakasu.bakasu.data.network.NetworkStatusRepository
 import org.bakasu.bakasu.data.network.WebResourceRepository
@@ -58,6 +61,7 @@ import org.bakasu.bakasu.data.theme.MonetCompatColorSource
 import org.bakasu.bakasu.data.theme.ThemeRepository
 import org.bakasu.bakasu.data.update.ManagerUpdateRepository
 import org.bakasu.bakasu.data.webui.WebUiRepository
+import org.bakasu.bakasu.data.zygisk.FolkZygiskRepository
 import org.bakasu.bakasu.domain.text.TextTransliterator
 import org.bakasu.bakasu.domain.usecase.AddModuleRepositoryUseCase
 import org.bakasu.bakasu.domain.usecase.AddUmountPathUseCase
@@ -151,14 +155,17 @@ import org.bakasu.bakasu.domain.usecase.SaveProfileTemplateUseCase
 import org.bakasu.bakasu.domain.usecase.SelectDynamicManagerUseCase
 import org.bakasu.bakasu.domain.usecase.SetAppProfileUseCase
 import org.bakasu.bakasu.domain.usecase.SetAppSepolicyUseCase
+import org.bakasu.bakasu.domain.usecase.SetAvcSpoofEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetBooleanPreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.SetDefaultUmountModulesUseCase
 import org.bakasu.bakasu.domain.usecase.SetKernelUmountEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetManualDynamicManagerUseCase
 import org.bakasu.bakasu.domain.usecase.SetModuleEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetModuleRemovedUseCase
+import org.bakasu.bakasu.domain.usecase.SetMountHideEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetSelinuxHideEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetShellSuAdbOnlyEnabledUseCase
+import org.bakasu.bakasu.domain.usecase.SetSpoofVersionUseCase
 import org.bakasu.bakasu.domain.usecase.SetStringPreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.SetStringSetPreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.SetSuEnabledUseCase
@@ -287,10 +294,10 @@ val repositoryModule = module {
     singleOf(::SulogRepository)
     singleOf(::BugreportRepository)
     singleOf(::UmountRepository)
-    singleOf(::org.bakasu.bakasu.data.mount.MountModeRepository)
-    singleOf(::org.bakasu.bakasu.data.zygisk.FolkZygiskRepository)
-    singleOf(::org.bakasu.bakasu.data.customization.CustomizationRepository)
-    singleOf(::org.bakasu.bakasu.data.customization.ThemePackageRepository)
+    singleOf(::MountModeRepository)
+    singleOf(::FolkZygiskRepository)
+    singleOf(::CustomizationRepository)
+    singleOf(::ThemePackageRepository)
     singleOf(::ModuleCatalogRepository)
     single { ModuleReleaseRepository(get(), get(applicationScopeQualifier)) }
     singleOf(::ModuleIconRepository)
@@ -354,9 +361,9 @@ val useCaseModule = module {
     factoryOf(::ConfigureSuLogUseCase)
     factoryOf(::SetSelinuxHideEnabledUseCase)
     factoryOf(::SetDefaultUmountModulesUseCase)
-    factoryOf(::org.bakasu.bakasu.domain.usecase.SetMountHideEnabledUseCase)
-    factoryOf(::org.bakasu.bakasu.domain.usecase.SetAvcSpoofEnabledUseCase)
-    factoryOf(::org.bakasu.bakasu.domain.usecase.SetSpoofVersionUseCase)
+    factoryOf(::SetMountHideEnabledUseCase)
+    factoryOf(::SetAvcSpoofEnabledUseCase)
+    factoryOf(::SetSpoofVersionUseCase)
     factoryOf(::IsLateLoadModeUseCase)
     factoryOf(::GetAppProfileUseCase)
     factoryOf(::SetAppProfileUseCase)

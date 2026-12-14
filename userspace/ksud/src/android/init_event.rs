@@ -54,8 +54,6 @@ pub fn on_post_fs_data() -> Result<()> {
         }
     }
 
-    let module_dir = defs::MODULE_DIR;
-
     assets::ensure_binaries(true).with_context(|| "Failed to extract bin assets")?;
 
     crate::android::hot_install::clean_trash();

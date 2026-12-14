@@ -197,8 +197,11 @@ fun NomountScreen() {
                 item {
                     val driverLabel = when (status?.driverState) {
                         NomountDriverState.READY -> stringResource(R.string.nomount_state_ready)
+
                         NomountDriverState.OUTDATED -> stringResource(R.string.nomount_state_outdated)
+
                         NomountDriverState.ABSENT -> stringResource(R.string.nomount_state_absent)
+
                         null -> if (state.readError) {
                             stringResource(R.string.nomount_read_error)
                         } else {

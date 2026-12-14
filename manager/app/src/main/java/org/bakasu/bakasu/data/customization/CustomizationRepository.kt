@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import android.webkit.MimeTypeMap
 import androidx.compose.runtime.Immutable
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +14,6 @@ import kotlinx.coroutines.withContext
 import org.bakasu.bakasu.data.AppSettingsRepository
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
 
 object HomeLayoutStyle {
     const val CIRCLE = "circle"
@@ -55,8 +55,7 @@ data class CustomModuleInfo(
     val author: String = "",
     val description: String = "",
 ) {
-    fun hasAny(): Boolean =
-        name.isNotBlank() || version.isNotBlank() || author.isNotBlank() || description.isNotBlank()
+    fun hasAny(): Boolean = name.isNotBlank() || version.isNotBlank() || author.isNotBlank() || description.isNotBlank()
 
     fun toJson(): String = JSONObject().apply {
         put("name", name)

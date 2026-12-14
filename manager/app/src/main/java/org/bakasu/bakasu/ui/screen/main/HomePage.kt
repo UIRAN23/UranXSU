@@ -200,16 +200,57 @@ fun HomePage(
                     ),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-            // 状态卡片
-            if (uiState.isCoreDataLoaded) {
-                if (uiState.systemStatus.isManager && !uiState.systemStatus.isFullFeatured) {
-                    if ((
-                            uiState.systemStatus.kernelUAPIVersion
-                                ?: 1
-                            ) > uiState.systemStatus.managerUAPIVersion
-                    ) {
+                // 状态卡片
+                if (uiState.isCoreDataLoaded) {
+                    if (uiState.systemStatus.isManager && !uiState.systemStatus.isFullFeatured) {
+                        if ((
+                                uiState.systemStatus.kernelUAPIVersion
+                                    ?: 1
+                                ) > uiState.systemStatus.managerUAPIVersion
+                        ) {
+                            WarningCard(
+                                message = stringResource(R.string.require_manager_version),
+                                icon = {
+                                    Icon(
+                                        imageVector = Icons.TwoTone.Error,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                                onClick = {
+                                    if (uiState.systemStatus.isLateLoadMode) return@WarningCard
+                                    navigator.push(Route.Install(preselectedKernelUri = null))
+                                },
+                            )
+                        } else {
+                            WarningCard(
+                                message = if (uiState.systemStatus.lkmMode == true) {
+                                    stringResource(R.string.require_kernel_version)
+                                } else {
+                                    stringResource(R.string.require_kernel_version_gki)
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = Icons.TwoTone.Error,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                                onClick = {
+                                    if (uiState.systemStatus.isLateLoadMode) return@WarningCard
+                                    navigator.push(Route.Install(preselectedKernelUri = null))
+                                },
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+
+                    // 警告信息
+                    if (BuildConfig.DEBUG) {
                         WarningCard(
-                            message = stringResource(R.string.require_manager_version),
+                            message = stringResource(R.string.debug_version_notice),
                             icon = {
                                 Icon(
                                     imageVector = Icons.TwoTone.Error,
@@ -217,19 +258,17 @@ fun HomePage(
                                     tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(18.dp),
                                 )
-                            },
-                            onClick = {
-                                if (uiState.systemStatus.isLateLoadMode) return@WarningCard
-                                navigator.push(Route.Install(preselectedKernelUri = null))
                             },
                         )
-                    } else {
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+
+                    if (!uiState.systemStatus.isOfficialSignature) {
                         WarningCard(
-                            message = if (uiState.systemStatus.lkmMode == true) {
-                                stringResource(R.string.require_kernel_version)
-                            } else {
-                                stringResource(R.string.require_kernel_version_gki)
-                            },
+                            message = stringResource(
+                                R.string.unofficial_version_notice,
+                                stringResource(R.string.app_name),
+                            ),
                             icon = {
                                 Icon(
                                     imageVector = Icons.TwoTone.Error,
@@ -238,184 +277,147 @@ fun HomePage(
                                     modifier = Modifier.size(18.dp),
                                 )
                             },
-                            onClick = {
-                                if (uiState.systemStatus.isLateLoadMode) return@WarningCard
-                                navigator.push(Route.Install(preselectedKernelUri = null))
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+
+                    if (BuildConfig.IS_PR_BUILD || uiState.systemStatus.isPrBuild) {
+                        WarningCard(
+                            message = stringResource(
+                                id = R.string.home_pr_build_warning,
+                            ),
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.TwoTone.Error,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(18.dp),
+                                )
                             },
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+
+                    if (uiState.systemStatus.kernelPatchImplementation == KernelPatchImplementation.OFFICIAL) {
+                        WarningCard(
+                            message = stringResource(
+                                R.string.conflict_with_apatch,
+                            ),
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.TwoTone.Error,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+
+                    if (uiState.systemStatus.ksuVersion != null && !uiState.systemStatus.isRootAvailable) {
+                        WarningCard(
+                            message = stringResource(id = R.string.grant_root_failed),
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.TwoTone.Error,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+
+                    StatusCard(
+                        uiState = uiState,
+                        customization = customization,
+                        onClickInstall = {
+                            if (uiState.systemStatus.isLateLoadMode) return@StatusCard
+                            navigator.push(Route.Install(preselectedKernelUri = null))
+                        },
+                        onClickJailbreak = {
+                            loadingDialog.showLoading()
+                            context.startService(Intent(context, MagicaService::class.java))
+                            // Manager will be force-stopped and restarted by late-load on success.
+                            // If that doesn't happen within timeout, jailbreak likely failed.
+                            scope.launch(Dispatchers.IO) {
+                                delay(30_000.milliseconds)
+                                withContext(Dispatchers.Main) {
+                                    loadingDialog.hide()
+                                    Toast.makeText(
+                                        context,
+                                        R.string.jailbreak_timeout,
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            }
+                        },
+                    )
+                    if (
+                        uiState.systemStatus.ksuVersion != null &&
+                        (
+                            customization.homeLayoutStyle == HomeLayoutStyle.GRID ||
+                                customization.homeLayoutStyle == HomeLayoutStyle.STATS
+                            )
+                    ) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        HomeQuickStatsRow(
+                            systemInfo = uiState.systemInfo,
+                            navigator = navigator,
                         )
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
                 }
-
-                // 警告信息
-                if (BuildConfig.DEBUG) {
-                    WarningCard(
-                        message = stringResource(R.string.debug_version_notice),
-                        icon = {
-                            Icon(
-                                imageVector = Icons.TwoTone.Error,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-
-                if (!uiState.systemStatus.isOfficialSignature) {
-                    WarningCard(
-                        message = stringResource(
-                            R.string.unofficial_version_notice,
-                            stringResource(R.string.app_name),
-                        ),
-                        icon = {
-                            Icon(
-                                imageVector = Icons.TwoTone.Error,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-
-                if (BuildConfig.IS_PR_BUILD || uiState.systemStatus.isPrBuild) {
-                    WarningCard(
-                        message = stringResource(
-                            id = R.string.home_pr_build_warning,
-                        ),
-                        icon = {
-                            Icon(
-                                imageVector = Icons.TwoTone.Error,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-
-                if (uiState.systemStatus.kernelPatchImplementation == KernelPatchImplementation.OFFICIAL) {
-                    WarningCard(
-                        message = stringResource(
-                            R.string.conflict_with_apatch,
-                        ),
-                        icon = {
-                            Icon(
-                                imageVector = Icons.TwoTone.Error,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-
-                if (uiState.systemStatus.ksuVersion != null && !uiState.systemStatus.isRootAvailable) {
-                    WarningCard(
-                        message = stringResource(id = R.string.grant_root_failed),
-                        icon = {
-                            Icon(
-                                imageVector = Icons.TwoTone.Error,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-
-                StatusCard(
-                    uiState = uiState,
-                    customization = customization,
-                    onClickInstall = {
-                        if (uiState.systemStatus.isLateLoadMode) return@StatusCard
-                        navigator.push(Route.Install(preselectedKernelUri = null))
-                    },
-                    onClickJailbreak = {
-                        loadingDialog.showLoading()
-                        context.startService(Intent(context, MagicaService::class.java))
-                        // Manager will be force-stopped and restarted by late-load on success.
-                        // If that doesn't happen within timeout, jailbreak likely failed.
-                        scope.launch(Dispatchers.IO) {
-                            delay(30_000.milliseconds)
-                            withContext(Dispatchers.Main) {
-                                loadingDialog.hide()
-                                Toast.makeText(
-                                    context,
-                                    R.string.jailbreak_timeout,
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                            }
-                        }
-                    },
-                )
-                if (
-                    uiState.systemStatus.ksuVersion != null &&
-                    (
-                        customization.homeLayoutStyle == HomeLayoutStyle.GRID ||
-                            customization.homeLayoutStyle == HomeLayoutStyle.STATS
+                Spacer(modifier = Modifier.height(10.dp))
+                if (customization.showHomeUpdateBanner) {
+                    ManagerUpdateCard(uiState.stableManagerUpdate)
+                    ManagerUpdateCard(uiState.betaManagerUpdate)
+                    if (uiState.isBetaManagerUpdateCheckFailed) {
+                        WarningCard(
+                            message = stringResource(R.string.beta_update_check_failed),
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.TwoTone.Error,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
                         )
-                ) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    HomeQuickStatsRow(
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+                }
+
+                if (uiState.isExtendedDataLoaded) {
+                    InfoCard(
+                        systemStatus = uiState.systemStatus,
                         systemInfo = uiState.systemInfo,
+                        isSimpleMode = uiState.isSimpleMode &&
+                            customization.homeLayoutStyle != HomeLayoutStyle.STATS,
+                        showHomeCardIcons = uiState.showHomeCardIcons,
+                        customization = customization,
                         navigator = navigator,
                     )
                 }
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            if (customization.showHomeUpdateBanner) {
-                ManagerUpdateCard(uiState.stableManagerUpdate)
-                ManagerUpdateCard(uiState.betaManagerUpdate)
-                if (uiState.isBetaManagerUpdateCheckFailed) {
-                    WarningCard(
-                        message = stringResource(R.string.beta_update_check_failed),
-                        icon = {
-                            Icon(
-                                imageVector = Icons.TwoTone.Error,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-            }
 
-            if (uiState.isExtendedDataLoaded) {
-                InfoCard(
-                    systemStatus = uiState.systemStatus,
-                    systemInfo = uiState.systemInfo,
-                    isSimpleMode = uiState.isSimpleMode &&
-                        customization.homeLayoutStyle != HomeLayoutStyle.STATS,
-                    showHomeCardIcons = uiState.showHomeCardIcons,
-                    customization = customization,
-                    navigator = navigator,
-                )
-            }
+                // 链接卡片
+                if (!uiState.isSimpleMode && customization.homeLayoutStyle != HomeLayoutStyle.FOCUS) {
+                    when (customization.supportLinksStyle) {
+                        SupportLinksStyle.HIDDEN -> Unit
 
-            // 链接卡片
-            if (!uiState.isSimpleMode && customization.homeLayoutStyle != HomeLayoutStyle.FOCUS) {
-                when (customization.supportLinksStyle) {
-                    SupportLinksStyle.HIDDEN -> Unit
-                    SupportLinksStyle.CUSTOM -> {
-                        CustomSupportCard(customization, uiState.showHomeCardIcons)
-                        LearnMoreCard(uiState.showHomeCardIcons)
-                    }
-                    else -> {
-                        DonateCard(uiState.showHomeCardIcons)
-                        LearnMoreCard(uiState.showHomeCardIcons)
+                        SupportLinksStyle.CUSTOM -> {
+                            CustomSupportCard(customization, uiState.showHomeCardIcons)
+                            LearnMoreCard(uiState.showHomeCardIcons)
+                        }
+
+                        else -> {
+                            DonateCard(uiState.showHomeCardIcons)
+                            LearnMoreCard(uiState.showHomeCardIcons)
+                        }
                     }
                 }
-            }
 
-            Spacer(Modifier.height(bottomPadding))
+                Spacer(Modifier.height(bottomPadding))
             }
             HomeStickerOverlay(customization = customization)
         }

@@ -89,6 +89,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
+import com.itos.coui.menu.ProvideCouiMenuBackdrop
+import com.itos.coui.theme.LocalCouiDarkTheme
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 import com.materialkolor.dynamiccolor.ColorSpec
@@ -99,8 +101,6 @@ import java.io.FileOutputStream
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
-import com.itos.coui.menu.ProvideCouiMenuBackdrop
-import com.itos.coui.theme.LocalCouiDarkTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

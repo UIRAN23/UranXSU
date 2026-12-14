@@ -1316,7 +1316,11 @@ pub fn ensure_driver() -> Result<DriverProbe> {
 /// but a report has to show *which* paths went into the kernel, because that is
 /// what decides whether an injection can break a vendor kernel's boot.
 #[cfg(target_os = "android")]
-fn log_injection(plan: &crate::android::nomount_plan::Plan, record: &RuntimeRecord, warnings: &[String]) {
+fn log_injection(
+    plan: &crate::android::nomount_plan::Plan,
+    record: &RuntimeRecord,
+    warnings: &[String],
+) {
     let mut body = String::new();
     let _ = writeln!(
         body,
@@ -1470,7 +1474,8 @@ impl Status {
             error: None,
         };
         status.owns_injection = matches!(
-            crate::android::mount_backend::read_mount_mode().unwrap_or(crate::android::mount_backend::MountMode::Nomount),
+            crate::android::mount_backend::read_mount_mode()
+                .unwrap_or(crate::android::mount_backend::MountMode::Nomount),
             crate::android::mount_backend::MountMode::Nomount
         ) && status.deferred_to.is_none()
             && status.probe.ready();

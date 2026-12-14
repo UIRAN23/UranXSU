@@ -6,14 +6,6 @@ import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.net.toUri
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.bakasu.bakasu.data.AppSettingsRepository
-import org.bakasu.bakasu.data.theme.ThemeRepository
-import org.bakasu.bakasu.ui.theme.BackgroundManager
-import org.bakasu.bakasu.ui.theme.CardConfig
-import org.bakasu.bakasu.ui.theme.ThemeConfig
-import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -27,6 +19,14 @@ import javax.crypto.Cipher
 import javax.crypto.CipherInputStream
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.bakasu.bakasu.data.AppSettingsRepository
+import org.bakasu.bakasu.data.theme.ThemeRepository
+import org.bakasu.bakasu.ui.theme.BackgroundManager
+import org.bakasu.bakasu.ui.theme.CardConfig
+import org.bakasu.bakasu.ui.theme.ThemeConfig
+import org.json.JSONObject
 
 data class LocalThemeMetadata(
     val name: String = "UranXSU Theme",
@@ -47,101 +47,102 @@ class ThemePackageRepository(
     private val backgroundManager: BackgroundManager,
     private val customizationRepository: CustomizationRepository,
 ) {
-    suspend fun exportThemeToDownloads(metadata: LocalThemeMetadata): Result<Uri> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val safeName = metadata.name.replace(Regex("[^a-zA-Z0-9._\\- ]"), "_").ifBlank { "uranxsu_theme" }
-                val displayName = "$safeName.uxtheme"
-                val resolver = application.contentResolver
-                val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-                val values = ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, displayName)
-                    put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/UranXSU/Themes")
-                    put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
-                    put(MediaStore.Downloads.IS_PENDING, 1)
-                }
-                val uri = resolver.insert(collection, values) ?: error("Cannot create theme export")
-                try {
-                    exportToUri(uri, metadata).getOrThrow()
-                } catch (e: Exception) {
-                    resolver.delete(uri, null, null)
-                    throw e
-                }
-                resolver.update(
-                    uri,
-                    ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
-                    null,
-                    null,
-                )
-                uri
+    suspend fun exportThemeToDownloads(metadata: LocalThemeMetadata): Result<Uri> = withContext(Dispatchers.IO) {
+        runCatching {
+            val safeName = metadata.name.replace(Regex("[^a-zA-Z0-9._\\- ]"), "_").ifBlank { "uranxsu_theme" }
+            val displayName = "$safeName.uxtheme"
+            val resolver = application.contentResolver
+            val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, displayName)
+                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/UranXSU/Themes")
+                put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
+                put(MediaStore.Downloads.IS_PENDING, 1)
             }
+            val uri = resolver.insert(collection, values) ?: error("Cannot create theme export")
+            try {
+                exportToUri(uri, metadata).getOrThrow()
+            } catch (e: Exception) {
+                resolver.delete(uri, null, null)
+                throw e
+            }
+            resolver.update(
+                uri,
+                ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
+                null,
+                null,
+            )
+            uri
         }
+    }
 
-    suspend fun exportToUri(target: Uri, metadata: LocalThemeMetadata): Result<Unit> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val cust = customizationRepository.state.value
-                val json = JSONObject().apply {
-                    put("format", "uranxsu_theme_v1")
-                    put("name", metadata.name)
-                    put("author", metadata.author)
-                    put("description", metadata.description)
-                    put("themeMode", when (themeConfig.forceDarkMode) {
+    suspend fun exportToUri(target: Uri, metadata: LocalThemeMetadata): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val cust = customizationRepository.state.value
+            val json = JSONObject().apply {
+                put("format", "uranxsu_theme_v1")
+                put("name", metadata.name)
+                put("author", metadata.author)
+                put("description", metadata.description)
+                put(
+                    "themeMode",
+                    when (themeConfig.forceDarkMode) {
                         true -> 2
                         false -> 1
                         null -> 0
-                    })
-                    put("seedColor", themeConfig.seedColor)
-                    put("useDynamicColor", themeConfig.useDynamicColor)
-                    put("useBackgroundSeedColor", themeConfig.isUseBackgroundSeedColor)
-                    put("cardAlpha", cardConfig.cardAlpha.toDouble())
-                    put("backgroundDim", themeConfig.backgroundDim.toDouble())
-                    put("enableBlur", settings.getBoolean("enable_blur", false))
-                    put("enableBlurExp", settings.getBoolean("enable_blur_exp", false))
-                    put("highContrastMode", themeConfig.isHighContrastMode)
-                    put("homeLayoutStyle", cust.homeLayoutStyle)
-                    put("workCardTitle", cust.workCardTitle)
-                    put("workCardBadge", cust.workCardBadge)
-                    put("workCardBannerOpacity", cust.workCardBannerOpacity.toDouble())
-                    put("workCardGradientEnabled", cust.workCardGradientEnabled)
-                    put("homeTitleText", cust.homeTitleText)
-                    put("homeStickerSizeDp", cust.homeStickerSizeDp.toDouble())
-                    put("homeStickerOffsetX", cust.homeStickerOffsetX.toDouble())
-                    put("homeStickerOffsetY", cust.homeStickerOffsetY.toDouble())
-                    put("homeStickerAlpha", cust.homeStickerAlpha.toDouble())
-                    put("moduleBannersEnabled", cust.moduleBannersEnabled)
-                    put("moduleBannerOpacity", cust.moduleBannerOpacity.toDouble())
-                    put("moduleButtonStyle", cust.moduleButtonStyle)
-                    put("moduleDescriptionMaxLines", cust.moduleDescriptionMaxLines)
-                    put("backgroundBlurRadius", cust.backgroundBlurRadius.toDouble())
-                    put("backgroundSaturation", cust.backgroundSaturation.toDouble())
-                    put("backgroundVignette", cust.backgroundVignette.toDouble())
-                    put("backgroundGrayscale", cust.backgroundGrayscale)
-                    put("showNavBarLabels", cust.showNavBarLabels)
-                }
+                    },
+                )
+                put("seedColor", themeConfig.seedColor)
+                put("useDynamicColor", themeConfig.useDynamicColor)
+                put("useBackgroundSeedColor", themeConfig.isUseBackgroundSeedColor)
+                put("cardAlpha", cardConfig.cardAlpha.toDouble())
+                put("backgroundDim", themeConfig.backgroundDim.toDouble())
+                put("enableBlur", settings.getBoolean("enable_blur", false))
+                put("enableBlurExp", settings.getBoolean("enable_blur_exp", false))
+                put("highContrastMode", themeConfig.isHighContrastMode)
+                put("homeLayoutStyle", cust.homeLayoutStyle)
+                put("workCardTitle", cust.workCardTitle)
+                put("workCardBadge", cust.workCardBadge)
+                put("workCardBannerOpacity", cust.workCardBannerOpacity.toDouble())
+                put("workCardGradientEnabled", cust.workCardGradientEnabled)
+                put("homeTitleText", cust.homeTitleText)
+                put("homeStickerSizeDp", cust.homeStickerSizeDp.toDouble())
+                put("homeStickerOffsetX", cust.homeStickerOffsetX.toDouble())
+                put("homeStickerOffsetY", cust.homeStickerOffsetY.toDouble())
+                put("homeStickerAlpha", cust.homeStickerAlpha.toDouble())
+                put("moduleBannersEnabled", cust.moduleBannersEnabled)
+                put("moduleBannerOpacity", cust.moduleBannerOpacity.toDouble())
+                put("moduleButtonStyle", cust.moduleButtonStyle)
+                put("moduleDescriptionMaxLines", cust.moduleDescriptionMaxLines)
+                put("backgroundBlurRadius", cust.backgroundBlurRadius.toDouble())
+                put("backgroundSaturation", cust.backgroundSaturation.toDouble())
+                put("backgroundVignette", cust.backgroundVignette.toDouble())
+                put("backgroundGrayscale", cust.backgroundGrayscale)
+                put("showNavBarLabels", cust.showNavBarLabels)
+            }
 
-                val entries = linkedMapOf<String, File>()
-                val customBg = settings.getString("custom_background", null)?.toUri()?.path?.let(::File)
-                if (customBg != null && customBg.isFile && customBg.length() > 0L) {
-                    entries["background.${customBg.extension.ifBlank { "jpg" }}"] = customBg
-                }
-                entries.putAll(customizationRepository.collectAllCustomFiles())
+            val entries = linkedMapOf<String, File>()
+            val customBg = settings.getString("custom_background", null)?.toUri()?.path?.let(::File)
+            if (customBg != null && customBg.isFile && customBg.length() > 0L) {
+                entries["background.${customBg.extension.ifBlank { "jpg" }}"] = customBg
+            }
+            entries.putAll(customizationRepository.collectAllCustomFiles())
 
-                val output = application.contentResolver.openOutputStream(target) ?: error("Cannot open output stream")
-                output.use { out ->
-                    ZipOutputStream(BufferedOutputStream(out)).use { zip ->
-                        zip.putNextEntry(ZipEntry("theme.json"))
-                        zip.write(json.toString(2).toByteArray(Charsets.UTF_8))
+            val output = application.contentResolver.openOutputStream(target) ?: error("Cannot open output stream")
+            output.use { out ->
+                ZipOutputStream(BufferedOutputStream(out)).use { zip ->
+                    zip.putNextEntry(ZipEntry("theme.json"))
+                    zip.write(json.toString(2).toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
+                    entries.forEach { (name, file) ->
+                        zip.putNextEntry(ZipEntry(name))
+                        file.inputStream().use { it.copyTo(zip) }
                         zip.closeEntry()
-                        entries.forEach { (name, file) ->
-                            zip.putNextEntry(ZipEntry(name))
-                            file.inputStream().use { it.copyTo(zip) }
-                            zip.closeEntry()
-                        }
                     }
                 }
             }
         }
+    }
 
     suspend fun importFromUri(uri: Uri): Result<LocalThemeMetadata> = withContext(Dispatchers.IO) {
         val staging = File(application.cacheDir, "uxtheme-${UUID.randomUUID()}")

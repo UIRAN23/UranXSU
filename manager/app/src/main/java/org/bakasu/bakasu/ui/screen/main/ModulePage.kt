@@ -1826,15 +1826,18 @@ private fun ModuleItemPreview() {
         moduleUpdate = null,
     )
     ModuleItem(
-        koinViewModel<ModuleViewModel>(),
-        module,
-        emptyMap(),
-        "",
-        {},
-        { true },
-        {},
-        {},
-        { _, _ -> },
-        false,
+        viewModel = koinViewModel<ModuleViewModel>(),
+        module = module,
+        moduleSizes = emptyMap(),
+        updateUrl = "",
+        customization = CustomizationState(),
+        bannerFile = null,
+        onUninstallClicked = {},
+        onCheckChanged = { true },
+        onUpdate = {},
+        onClick = {},
+        onModuleAddShortcut = { _, _ -> },
+        onLongClickCustomize = {},
+        showMoreModuleInfo = false,
     )
 }

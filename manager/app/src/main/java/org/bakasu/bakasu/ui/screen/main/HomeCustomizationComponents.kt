@@ -36,6 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.itos.coui.theme.CouiTheme
+import java.io.File
+import kotlin.math.roundToInt
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.data.customization.CustomizationState
 import org.bakasu.bakasu.data.customization.SupportLinksStyle
@@ -48,8 +50,6 @@ import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.navigation.Navigator
 import org.bakasu.bakasu.ui.navigation.Route
 import org.bakasu.bakasu.ui.screen.LabelText
-import java.io.File
-import kotlin.math.roundToInt
 
 /**
  * Editable ColorOS-styled working status banner card with optional photo/GIF background and badge.

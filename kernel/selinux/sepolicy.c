@@ -1294,9 +1294,8 @@ void ksu_prune_redundant_auditdeny(struct policydb *db)
             if (db->te_avtab.nel > 0)
                 db->te_avtab.nel--;
 
-            shrink_size = sizeof(n->key.source_type) + sizeof(n->key.target_type) +
-                          sizeof(n->key.target_class) + sizeof(n->key.specified) +
-                          sizeof(n->datum.u.data);
+            shrink_size = sizeof(n->key.source_type) + sizeof(n->key.target_type) + sizeof(n->key.target_class) +
+                          sizeof(n->key.specified) + sizeof(n->datum.u.data);
             if (db->len >= shrink_size)
                 db->len -= shrink_size;
 

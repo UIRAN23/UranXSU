@@ -161,7 +161,7 @@ fun FolkZygiskScreen() {
                             }.joinToString(" • ")
                             SettingsBaseWidget(
                                 icon = Icons.Filled.Code,
-                                title = "${bits}-bit: $abiState",
+                                title = "$bits-bit: $abiState",
                                 description = extra.ifBlank { null },
                             )
                         }

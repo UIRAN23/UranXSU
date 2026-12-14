@@ -39,7 +39,8 @@ pub enum Previous {
 #[cfg(target_os = "android")]
 #[must_use]
 pub fn previous(boot_id: &str) -> Previous {
-    let generation = crate::android::startup_epoch::current_or_create().map_or(0, |epoch| epoch.generation);
+    let generation =
+        crate::android::startup_epoch::current_or_create().map_or(0, |epoch| epoch.generation);
     previous_at(Path::new(defs::MOUNT_UI_PENDING), boot_id, generation)
 }
 

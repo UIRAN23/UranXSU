@@ -178,6 +178,7 @@ fun SettingsPage(bottomPadding: Dp) {
                     is SettingsUiEvent.Error -> if (event.message.isNotBlank()) {
                         snackBarHost.showReplacingSnackbar(event.message)
                     }
+
                     is SettingsUiEvent.Message -> {
                         val msg = if (event.formatArg != null) {
                             context.getString(event.stringResource, event.formatArg)
@@ -186,6 +187,7 @@ fun SettingsPage(bottomPadding: Dp) {
                         }
                         snackBarHost.showReplacingSnackbar(msg)
                     }
+
                     SettingsUiEvent.RestartActivity -> Unit
                 }
             }
@@ -255,29 +257,35 @@ fun SettingsPage(bottomPadding: Dp) {
                             append(" (${uiState.mountStatus?.metamoduleId})")
                         }
                     }
-                    val nomountSummary = when (val nomount = uiState.mountStatus?.nomount) {
+                    val nomountSummary = when (val nomount = uiState.nomountStatus) {
                         null -> stringResource(R.string.nomount_summary_default)
+
                         else -> when {
                             nomount.injected -> stringResource(
                                 R.string.nomount_summary_active,
                                 nomount.rulesApplied,
                                 nomount.rulesExpected,
                             )
+
                             nomount.driverState == NomountDriverState.READY -> stringResource(
                                 R.string.nomount_summary_ready,
                                 nomount.rulesApplied,
                             )
+
                             else -> stringResource(R.string.nomount_summary_inactive)
                         }
                     }
                     val zygiskSummary = when (val zygisk = uiState.folkZygiskStatus) {
                         null -> stringResource(R.string.folk_zygisk_summary_default)
+
                         else -> when {
                             zygisk.externalProviders.isNotEmpty() -> stringResource(
                                 R.string.folk_zygisk_summary_external,
                                 zygisk.externalProviders.joinToString(),
                             )
+
                             zygisk.enabled -> stringResource(R.string.folk_zygisk_enabled)
+
                             else -> stringResource(R.string.folk_zygisk_disabled)
                         }
                     }

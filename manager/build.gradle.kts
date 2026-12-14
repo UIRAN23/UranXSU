@@ -36,7 +36,7 @@ spotless {
     }
 }
 
-extra["androidMinSdkVersion"] = 26
+extra["androidMinSdkVersion"] = 31
 extra["androidTargetSdkVersion"] = 37
 extra["androidCompileSdkVersion"] = 37
 extra["androidCompileSdkMinorVersion"] = 2

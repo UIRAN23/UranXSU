@@ -2,4 +2,5 @@
 .cargo/config.toml
 *.bak
 *.sh
+!src/android/mount_capture.sh
 /scripts

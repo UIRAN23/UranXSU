@@ -74,7 +74,11 @@ pub fn get_metamodule_path() -> Option<PathBuf> {
 pub fn is_builtin_nomount_path(path: &Path) -> bool {
     let nomount_meta = Path::new(defs::NOMOUNT_META_DIR);
     path == nomount_meta
-        || path.canonicalize().ok().zip(nomount_meta.canonicalize().ok()).is_some_and(|(a, b)| a == b)
+        || path
+            .canonicalize()
+            .ok()
+            .zip(nomount_meta.canonicalize().ok())
+            .is_some_and(|(a, b)| a == b)
 }
 
 /// Find any external user-installed metamodule in `/data/adb/modules/*`.

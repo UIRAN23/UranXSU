@@ -108,6 +108,7 @@ data class SettingsUiState(
     val isAvcSpoofEnabled: Boolean = false,
     val mountMode: org.bakasu.bakasu.domain.model.MountMode = org.bakasu.bakasu.domain.model.MountMode.NOMOUNT,
     val mountStatus: org.bakasu.bakasu.domain.model.MountModeStatus? = null,
+    val nomountStatus: org.bakasu.bakasu.domain.model.NomountStatus? = null,
     val mountModeBusy: Boolean = false,
     val folkZygiskStatus: org.bakasu.bakasu.domain.model.FolkZygiskStatus? = null,
     val folkZygiskBusy: Boolean = false,
@@ -215,6 +216,7 @@ class SettingsViewModel(
             val features = getKernelFeatureSettings()
             val platform = getPlatformFeatureStatus()
             val mountSt = mountModeRepository.getMountStatus().getOrNull()
+            val nomountSt = mountModeRepository.getNomountStatus().getOrNull()
             val zygiskSt = folkZygiskRepository.getStatus().getOrNull()
             // A forced feature value overrides the persisted configuration.
             val suCompatMode = if (platform.suStatus == "forced") {
@@ -262,6 +264,7 @@ class SettingsViewModel(
                     isAvcSpoofEnabled = features.avcSpoofEnabled,
                     mountMode = mountSt?.configuredMode ?: it.mountMode,
                     mountStatus = mountSt ?: it.mountStatus,
+                    nomountStatus = nomountSt ?: it.nomountStatus,
                     folkZygiskStatus = zygiskSt ?: it.folkZygiskStatus,
                     defaultUmountModules = features.defaultUmountModules,
                 )
@@ -585,11 +588,13 @@ class SettingsViewModel(
                 mutableState.update { it.copy(mountModeBusy = true) }
                 val res = mountModeRepository.setMountMode(action.mode)
                 val status = mountModeRepository.getMountStatus().getOrNull()
+                val nomountSt = mountModeRepository.getNomountStatus().getOrNull()
                 mutableState.update {
                     it.copy(
                         mountModeBusy = false,
                         mountMode = status?.configuredMode ?: action.mode,
                         mountStatus = status ?: it.mountStatus,
+                        nomountStatus = nomountSt ?: it.nomountStatus,
                     )
                 }
                 res.onSuccess {

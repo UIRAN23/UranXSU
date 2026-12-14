@@ -11,7 +11,7 @@
 use std::fs;
 use std::io::Write;
 use std::os::fd::AsRawFd;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 use log::{info, warn};
@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::android::{
-    module::{self, metamodule},
+    module::metamodule,
     mount_capture, mount_guard, mount_ui, nomount, startup_epoch, utils,
 };
 use crate::{assets, defs};
@@ -414,7 +414,10 @@ pub fn mount_selected_provider() -> Result<()> {
                     .first()
                     .map(|_| "nomount_plan_warning".to_string()),
             });
-            info!("nomount: applied {} rules ({} skipped)", res.applied, res.skipped);
+            info!(
+                "nomount: applied {} rules ({} skipped)",
+                res.applied, res.skipped
+            );
             Ok(())
         }
         Err(error) => {
@@ -493,20 +496,40 @@ pub fn print_status(json: bool) -> Result<()> {
         )?;
     } else {
         writeln!(out, "schema_version=2")?;
-        writeln!(out, "configured_mode={}", mode.map_or("", MountMode::as_str))?;
-        writeln!(out, "next_provider={}", next_provider.map_or("", Provider::as_str))?;
-        writeln!(out, "metamodule_id={}", metamodule_id.as_deref().unwrap_or(""))?;
+        writeln!(
+            out,
+            "configured_mode={}",
+            mode.map_or("", MountMode::as_str)
+        )?;
+        writeln!(
+            out,
+            "next_provider={}",
+            next_provider.map_or("", Provider::as_str)
+        )?;
+        writeln!(
+            out,
+            "metamodule_id={}",
+            metamodule_id.as_deref().unwrap_or("")
+        )?;
         writeln!(out, "metamodule_enabled={metamodule_enabled}")?;
         writeln!(out, "nomount_meta_emulated={emulated_meta}")?;
         writeln!(out, "nomount_assets_available={nomount_assets_available}")?;
-        writeln!(out, "boot_provider={}", boot_provider.as_deref().unwrap_or(""))?;
+        writeln!(
+            out,
+            "boot_provider={}",
+            boot_provider.as_deref().unwrap_or("")
+        )?;
         writeln!(out, "boot_result={boot_result}")?;
         writeln!(
             out,
             "target_count={}",
             target_count.map_or_else(String::new, |c| c.to_string())
         )?;
-        writeln!(out, "boot_warning={}", boot_warning.as_deref().unwrap_or(""))?;
+        writeln!(
+            out,
+            "boot_warning={}",
+            boot_warning.as_deref().unwrap_or("")
+        )?;
         writeln!(out, "error={}", error.as_deref().unwrap_or(""))?;
     }
     out.flush()?;

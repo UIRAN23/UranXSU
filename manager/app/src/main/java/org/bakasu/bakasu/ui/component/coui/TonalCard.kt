@@ -10,7 +10,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -63,6 +66,8 @@ fun TonalCard(
     )
     val elevation = getCardElevation()
     val blurModifier = if (useExpBlur) Modifier.clip(shape).renderBackgroundBlur(containerColor) else Modifier
+    val currentContent by rememberUpdatedState(content)
+    val slot = remember { movableContentOf { currentContent() } }
 
     CompositionLocalProvider(
         LocalBackgroundBlurProvided provides (alreadyBlurred || useExpBlur),
@@ -82,7 +87,7 @@ fun TonalCard(
                 colors = colors,
                 elevation = elevation,
                 shape = shape,
-            ) { content() }
+            ) { slot() }
 
             onClick != null -> Card(
                 onClick = onClick,
@@ -92,14 +97,14 @@ fun TonalCard(
                 elevation = elevation,
                 shape = shape,
                 interactionSource = interactionSource,
-            ) { content() }
+            ) { slot() }
 
             else -> Card(
                 modifier = modifier.then(blurModifier),
                 colors = colors,
                 elevation = elevation,
                 shape = shape,
-            ) { content() }
+            ) { slot() }
         }
     }
 }

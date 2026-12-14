@@ -5,8 +5,12 @@
 void ksu_mount_hide_init(void);
 void ksu_mount_hide_exit(void);
 #else
-static inline void ksu_mount_hide_init(void) {}
-static inline void ksu_mount_hide_exit(void) {}
+static inline void ksu_mount_hide_init(void)
+{
+}
+static inline void ksu_mount_hide_exit(void)
+{
+}
 #endif
 
 #endif /* __KSU_H_MOUNT_HIDE */

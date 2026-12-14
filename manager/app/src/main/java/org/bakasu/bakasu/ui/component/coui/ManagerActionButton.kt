@@ -80,6 +80,7 @@ internal fun ManagerActionButton(
     val surface = if (enabled) colors.surface else colors.disabledSurface
     val foreground = when {
         !enabled -> colors.disabledContent
+
         style == CouiButtonStyle.Primary && surface.alpha == 1f &&
             contrastRatio(surface.toArgb(), colors.content.toArgb()) < 4.5 -> {
             val onAccent = CouiTheme.colorScheme.onAccent
@@ -89,6 +90,7 @@ internal fun ManagerActionButton(
                 else -> Color.White
             }
         }
+
         else -> colors.content
     }
     Row(
@@ -113,8 +115,16 @@ internal fun ManagerActionButton(
                         CouiButtonStyle.Transparent -> if (dark) (if (enabled) .15f else .045f) else (if (enabled) .5f else .15f)
                     }
                     val inner = when (style) {
-                        CouiButtonStyle.Primary -> if (enabled) .1f else if (dark) .06f else .04f
+                        CouiButtonStyle.Primary -> if (enabled) {
+                            .1f
+                        } else if (dark) {
+                            .06f
+                        } else {
+                            .04f
+                        }
+
                         CouiButtonStyle.Secondary -> if (dark) .01f else .05f
+
                         CouiButtonStyle.Transparent -> .01f
                     }
                     paint.shader = contour.shader(

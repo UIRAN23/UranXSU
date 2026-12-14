@@ -56,8 +56,10 @@ class NomountViewModel(
         val status = mutableState.value.status ?: return false
         val mount = mutableState.value.mountStatus ?: return false
         return status.deferredTo == null &&
-            (mount.configuredMode != MountMode.NOMOUNT ||
-                (mount.bootProvider != null && mount.bootProvider != MountProvider.NOMOUNT))
+            (
+                mount.configuredMode != MountMode.NOMOUNT ||
+                    (mount.bootProvider != null && mount.bootProvider != MountProvider.NOMOUNT)
+                )
     }
 
     fun refresh() {

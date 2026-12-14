@@ -81,10 +81,12 @@ fun NomountExclusionsScreen() {
     val filteredApps = remember(state.apps, state.showSystemApps, searchQuery) {
         state.apps.filter { app ->
             (state.showSystemApps || !app.isSystem) &&
-                (searchQuery.isBlank() ||
-                    app.label.contains(searchQuery, ignoreCase = true) ||
-                    app.packageName.contains(searchQuery, ignoreCase = true) ||
-                    app.uid.toString() == searchQuery.trim())
+                (
+                    searchQuery.isBlank() ||
+                        app.label.contains(searchQuery, ignoreCase = true) ||
+                        app.packageName.contains(searchQuery, ignoreCase = true) ||
+                        app.uid.toString() == searchQuery.trim()
+                    )
         }
     }
 

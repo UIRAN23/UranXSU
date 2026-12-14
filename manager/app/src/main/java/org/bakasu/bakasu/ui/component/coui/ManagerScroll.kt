@@ -10,5 +10,4 @@ import com.itos.coui.scroll.rememberCouiOverscrollEffect
 internal fun rememberManagerOverscrollEffect() = rememberCouiOverscrollEffect()
 
 @Composable
-internal fun Modifier.managerVerticalScroll(state: ScrollState, padding: Modifier = Modifier) =
-    couiVerticalScroll(state).then(padding)
+internal fun Modifier.managerVerticalScroll(state: ScrollState, padding: Modifier = Modifier) = couiVerticalScroll(state).then(padding)

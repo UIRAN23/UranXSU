@@ -101,7 +101,7 @@ mod android {
     }
 
     fn parse_kmi_from_modules() -> Result<String> {
-        use std::io::BufRead;
+        use std::{io::BufRead, process::Command};
         // find a *.ko in /vendor/lib/modules
         let modfile = std::fs::read_dir("/vendor/lib/modules")?
             .filter_map(Result::ok)
@@ -394,7 +394,7 @@ pub fn get_current_kmi() -> Result<String> {
     if let Ok(kmi) = parse_kmi_str(&uname.release().to_string_lossy()) {
         return Ok(kmi);
     }
-    use std::io::BufRead;
+    use std::{io::BufRead, process::Command};
     let modfile = std::fs::read_dir("/vendor/lib/modules")?
         .filter_map(Result::ok)
         .find(|entry| entry.path().extension().is_some_and(|ext| ext == "ko"))

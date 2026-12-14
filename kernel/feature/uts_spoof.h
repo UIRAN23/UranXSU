@@ -10,14 +10,14 @@ int ksu_set_spoof_version(const char *release, const char *version);
 #else
 static inline void ksu_spoof_version(const char *spoof_release, const char *spoof_version)
 {
-	(void)spoof_release;
-	(void)spoof_version;
+    (void)spoof_release;
+    (void)spoof_version;
 }
 static inline int ksu_set_spoof_version(const char *release, const char *version)
 {
-	(void)release;
-	(void)version;
-	return -EOPNOTSUPP;
+    (void)release;
+    (void)version;
+    return -EOPNOTSUPP;
 }
 #endif
 

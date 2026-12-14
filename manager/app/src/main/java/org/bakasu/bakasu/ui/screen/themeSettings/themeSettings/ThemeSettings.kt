@@ -993,7 +993,7 @@ private fun LocalThemePackagesSection(
                 icon = Icons.TwoTone.Save,
                 title = stringResource(R.string.theme_export_title),
                 description = stringResource(R.string.theme_export_summary),
-                onClick = onExportClick,
+                onClick = { _ -> onExportClick() },
             )
         }
         item {
@@ -1001,7 +1001,7 @@ private fun LocalThemePackagesSection(
                 icon = Icons.TwoTone.FileOpen,
                 title = stringResource(R.string.theme_import_title),
                 description = stringResource(R.string.theme_import_summary),
-                onClick = onImportClick,
+                onClick = { _ -> onImportClick() },
             )
         }
     }

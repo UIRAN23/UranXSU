@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.collectLatest
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.ui.component.ModuleActionOutput
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.strings.appString
 import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar

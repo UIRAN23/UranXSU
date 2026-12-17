@@ -597,7 +597,7 @@ fun ThemeSettingsScreen(
                     moduleViewModel = moduleViewModel,
                     settingsUiState = settingsState,
                     settingsViewModel = settingsViewModel,
-                    customStringsModifiedCount = customStringsState.totalModifiedCount,
+                    customStringsModifiedCount = customStringsState.totalOverrideCount,
                     onOpenHomeCustomization = { navigator.push(Route.HomeCustomization) },
                     onOpenCustomStrings = { navigator.push(Route.CustomStrings) },
                 )

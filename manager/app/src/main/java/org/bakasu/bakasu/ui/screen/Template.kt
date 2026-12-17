@@ -7,34 +7,28 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Add
 import androidx.compose.material.icons.twotone.ImportExport
 import androidx.compose.material.icons.twotone.Sync
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -52,35 +46,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import com.itos.coui.menu.CouiMenuItem
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.ProfileTemplate
-import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.NetworkRefreshContent
-import org.bakasu.bakasu.ui.component.TopBarIconPill
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerFloatingActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerLargeTopAppBar
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarButton
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarScrollBehavior
+import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
+import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Navigator
 import org.bakasu.bakasu.ui.navigation.Route
-import org.bakasu.bakasu.ui.theme.CardConfig
-import org.bakasu.bakasu.ui.theme.ThemeConfig
-import org.bakasu.bakasu.ui.theme.blurEffect
-import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.TemplateUiAction
 import org.bakasu.bakasu.ui.viewmodel.TemplateUiEvent
 import org.bakasu.bakasu.ui.viewmodel.TemplateViewModel
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -96,17 +92,18 @@ fun AppProfileTemplateScreen() {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var isUserRefreshing by remember { mutableStateOf(false) }
-    val scrollBehavior =
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = rememberManagerTopBarScrollBehavior()
+    val listState = rememberLazyListState()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val clipboardManager = context.getSystemService<ClipboardManager>()
     val appProfileTemplateImportEmpty =
-        stringResource(R.string.app_profile_template_import_empty)
+        appStringResource(R.string.app_profile_template_import_empty)
     val appProfileTemplateImportSuccess =
-        stringResource(R.string.app_profile_template_import_success)
+        appStringResource(R.string.app_profile_template_import_success)
     val appProfileTemplateExportEmpty =
-        stringResource(R.string.app_profile_template_export_empty)
+        appStringResource(R.string.app_profile_template_export_empty)
 
     LaunchedEffect(viewModel, clipboardManager) {
         viewModel.events.collect { event ->
@@ -140,7 +137,6 @@ fun AppProfileTemplateScreen() {
     }
 
     LaunchedEffect(Unit) {
-        scrollBehavior.state.heightOffset = scrollBehavior.state.heightOffsetLimit
         navigator.observeResult<Boolean>("template_edit").collect { success ->
             if (success) {
                 navigator.clearResult("template_edit")
@@ -153,7 +149,7 @@ fun AppProfileTemplateScreen() {
         viewModel.dispatch(TemplateUiAction.Refresh())
     }
 
-    Scaffold(
+    ExpressiveScaffold(
         topBar = {
             TopBar(
                 onBack = dropUnlessResumed { navigator.pop() },
@@ -180,7 +176,7 @@ fun AppProfileTemplateScreen() {
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            ManagerFloatingActionButton(
                 modifier = Modifier.padding(WindowInsets.navigationBars.asPaddingValues()),
                 onClick = {
                     navigator.navigateForResult(
@@ -192,25 +188,27 @@ fun AppProfileTemplateScreen() {
                         "template_edit",
                     )
                 },
+                expanded = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0,
                 icon = { Icon(Icons.TwoTone.Add, null) },
-                text = { Text(stringResource(id = R.string.app_profile_template_create)) },
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                label = appStringResource(id = R.string.app_profile_template_create),
             )
         },
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        topBarScrollBehavior = scrollBehavior,
     ) { innerPadding ->
+        val topPadding = innerPadding.calculateTopPadding()
         if (uiState.templateList.isEmpty()) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection)
-                    .blurSource(),
+                    .padding(innerPadding.withoutTopPadding())
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                overscrollEffect = rememberManagerOverscrollEffect(),
+                contentPadding = PaddingValues(
+                    top = topPadding,
+                    bottom = navBarBottom + 16.dp,
+                ),
             ) {
-                item {
-                    Spacer(modifier = Modifier.height(innerPadding.calculateTopPadding()))
-                }
                 item {
                     NetworkRefreshContent(
                         modifier = Modifier.fillParentMaxSize(),
@@ -220,18 +218,16 @@ fun AppProfileTemplateScreen() {
                         },
                     )
                 }
-                item {
-                    Spacer(modifier = Modifier.height(innerPadding.calculateBottomPadding()))
-                }
             }
         } else {
             PullToRefreshBox(
                 state = pullRefreshState,
                 modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding.withoutTopPadding())
                     .nestedScroll(
                         scrollBehavior.nestedScrollConnection,
-                    )
-                    .blurSource(),
+                    ),
                 isRefreshing = isUserRefreshing,
                 onRefresh = {
                     scope.launch {
@@ -249,31 +245,26 @@ fun AppProfileTemplateScreen() {
                         isRefreshing = isUserRefreshing,
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .padding(top = innerPadding.calculateTopPadding()),
+                            .padding(top = topPadding),
                     )
                 },
             ) {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
-                    contentPadding = remember {
-                        PaddingValues(bottom = 16.dp + 56.dp + 16.dp /* Scaffold Fab Spacing + Fab container height */)
-                    },
+                    overscrollEffect = rememberManagerOverscrollEffect(),
+                    contentPadding = PaddingValues(
+                        top = topPadding,
+                        bottom = navBarBottom + 16.dp + 56.dp + 16.dp,
+                    ),
                 ) {
-                    item {
-                        Spacer(modifier = Modifier.height(innerPadding.calculateTopPadding()))
-                    }
-
                     lazySegmentColumn(
                         items = uiState.templateList,
                         key = { _, app -> app.id },
                     ) { _, app ->
                         TemplateItem(app)
-                    }
-
-                    item {
-                        Spacer(modifier = Modifier.height(innerPadding.calculateBottomPadding()))
                     }
                 }
             }
@@ -318,12 +309,12 @@ private fun TemplateItem(
                 )
                 if (template.local) {
                     LabelText(
-                        label = stringResource(R.string.local),
+                        label = appStringResource(R.string.local),
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     )
                 } else {
                     LabelText(
-                        label = stringResource(R.string.remote),
+                        label = appStringResource(R.string.remote),
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     )
                 }
@@ -342,69 +333,48 @@ private fun TemplateItemPreview() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TopBar(
     onBack: () -> Unit,
     onSync: () -> Unit = {},
     onImport: () -> Unit = {},
     onExport: () -> Unit = {},
-    scrollBehavior: TopAppBarScrollBehavior,
+    scrollBehavior: ManagerTopBarScrollBehavior,
 ) {
-    AppTopAppBar(
-        title = {
-            Text(stringResource(R.string.settings_profile_template))
-        },
+    var showDropdown by remember { mutableStateOf(false) }
+    val importLabel = appStringResource(id = R.string.app_profile_import_from_clipboard)
+    val exportLabel = appStringResource(id = R.string.app_profile_export_to_clipboard)
+
+    ManagerLargeTopAppBar(
+        title = appStringResource(R.string.settings_profile_template),
         navigationIcon = {
             AppBackButton(
                 onClick = onBack,
             )
         },
         actions = {
-            TopBarIconPill(onClick = onSync) {
+            ManagerTopBarButton(onClick = onSync) {
                 Icon(
                     Icons.TwoTone.Sync,
-                    contentDescription = stringResource(id = R.string.app_profile_template_sync),
+                    contentDescription = appStringResource(id = R.string.app_profile_template_sync),
                 )
             }
 
-            var showDropdown by remember { mutableStateOf(false) }
-            TopBarIconPill(onClick = {
-                showDropdown = true
-            }) {
+            ManagerTopBarMenu(
+                expanded = showDropdown,
+                onExpandedChange = { showDropdown = it },
+                items = listOf(
+                    CouiMenuItem(value = "import", text = importLabel),
+                    CouiMenuItem(value = "export", text = exportLabel),
+                ),
+                onItemClick = { action ->
+                    if (action == "import") onImport() else onExport()
+                },
+            ) {
                 Icon(
                     imageVector = Icons.TwoTone.ImportExport,
-                    contentDescription = stringResource(id = R.string.app_profile_import_export),
+                    contentDescription = appStringResource(id = R.string.app_profile_import_export),
                 )
-
-                DropdownMenuPopup(expanded = showDropdown, onDismissRequest = {
-                    showDropdown = false
-                }) {
-                    DropdownMenuGroup(
-                        shapes = MenuDefaults.groupShapes(),
-                    ) {
-                        DropdownMenuItem(
-                            shape = MenuDefaults.itemShape(0, 2).shape,
-                            text = {
-                                Text(stringResource(id = R.string.app_profile_import_from_clipboard))
-                            },
-                            onClick = {
-                                onImport()
-                                showDropdown = false
-                            },
-                        )
-                        DropdownMenuItem(
-                            shape = MenuDefaults.itemShape(1, 2).shape,
-                            text = {
-                                Text(stringResource(id = R.string.app_profile_export_to_clipboard))
-                            },
-                            onClick = {
-                                onExport()
-                                showDropdown = false
-                            },
-                        )
-                    }
-                }
             }
         },
         scrollBehavior = scrollBehavior,

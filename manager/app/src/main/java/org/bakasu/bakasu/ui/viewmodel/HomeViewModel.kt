@@ -91,8 +91,6 @@ class HomeViewModel(
             systemInfo = homeState.systemInfo.copy(
                 moduleCount = moduleCount,
                 superuserCount = superuserCount,
-                zygiskImplement = ksuCliRepository.getZygiskImplement(),
-                metaModuleImplement = ksuCliRepository.getMetaModuleImplement(),
             ),
         )
     }.flowOn(Dispatchers.IO).stateIn(
@@ -146,12 +144,16 @@ class HomeViewModel(
                     val mountJob = async { mountModeRepository.getMountStatus().getOrNull() }
                     val nomountJob = async { mountModeRepository.getNomountStatus().getOrNull() }
                     val zygiskJob = async { folkZygiskRepository.getStatus().getOrNull() }
+                    val metaImplJob = async { ksuCliRepository.getMetaModuleImplement() }
+                    val zygiskImplJob = async { ksuCliRepository.getZygiskImplement() }
                     val basicInfo = basic.await()
                     val managerInfo = managers.await()
                     val susfsInfo = susfs.await()
                     val mountInfo = mountJob.await()
                     val nomountInfo = nomountJob.await()
                     val zygiskInfo = zygiskJob.await()
+                    val metaImpl = metaImplJob.await()
+                    val resolvedZygiskImpl = zygiskImplJob.await()
                     val mountText = when {
                         mountInfo?.configuredMode == MountMode.NOMOUNT -> when (mountInfo.bootProvider) {
                             MountProvider.NOMOUNT -> "NoMount VFS"
@@ -187,12 +189,13 @@ class HomeViewModel(
                                 seccompStatus = basicInfo.seccompStatus,
                                 mountModeText = mountText,
                                 nomountStatusText = nomountSummary,
+                                metaModuleImplement = metaImpl,
                                 zygiskImplement = if (zygiskInfo?.providesImplementation() == true &&
                                     zygiskInfo.externalProviders.isEmpty()
                                 ) {
                                     "FolkZygisk"
                                 } else {
-                                    current.systemInfo.zygiskImplement
+                                    resolvedZygiskImpl
                                 },
                             ),
                             isInitialDataLoaded = true,

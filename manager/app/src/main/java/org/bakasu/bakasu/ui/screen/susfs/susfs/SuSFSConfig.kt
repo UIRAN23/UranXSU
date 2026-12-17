@@ -8,20 +8,23 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -34,17 +37,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
-import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.HorizontalPagerWithInteraction
-import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
 import org.bakasu.bakasu.ui.component.appTopAppBarContainerColor
+import org.bakasu.bakasu.ui.component.coui.CouiSnackBarHost
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerTopAppBar
+import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.screen.susfs.subpages.OpenRedirectTab
@@ -55,10 +58,9 @@ import org.bakasu.bakasu.ui.screen.susfs.subpages.SusKstatTab
 import org.bakasu.bakasu.ui.screen.susfs.subpages.SusMapTab
 import org.bakasu.bakasu.ui.screen.susfs.subpages.SusPathTab
 import org.bakasu.bakasu.ui.screen.susfs.subpages.SusPathUidFilterTab
-import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.SuSFSUiAction
 import org.bakasu.bakasu.ui.viewmodel.SuSFSUiEvent
@@ -81,8 +83,8 @@ fun SuSFSConfigScreen() {
     val coroutineScope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
     var configEnabled by remember { mutableStateOf<Boolean?>(null) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val operationFailedMsg = stringResource(R.string.susfs_operation_failed)
+    val nestedScrollConnection = remember { object : NestedScrollConnection {} }
+    val operationFailedMsg = appStringResource(R.string.susfs_operation_failed)
     val pullRefreshState = rememberPullToRefreshState()
     val refreshCoordinator = remember(coroutineScope, configHelper) {
         SuSFSRefreshCoordinator(coroutineScope, configHelper)
@@ -131,7 +133,7 @@ fun SuSFSConfigScreen() {
     val subpages = listOf(
         SuSFSConfigSubpage(
             requirePersist = false,
-            title = stringResource(R.string.susfs_tab_status),
+            title = appStringResource(R.string.susfs_tab_status),
         ) { innerPadding, nestedScrollConnection ->
             StatusTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -145,7 +147,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_tab_standard),
+            title = appStringResource(R.string.susfs_tab_standard),
         ) { innerPadding, nestedScrollConnection ->
             StandardFeaturesTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -155,7 +157,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_tab_sus_path),
+            title = appStringResource(R.string.susfs_tab_sus_path),
         ) { innerPadding, nestedScrollConnection ->
             SusPathTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -165,7 +167,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_tab_sus_kstat),
+            title = appStringResource(R.string.susfs_tab_sus_kstat),
         ) { innerPadding, nestedScrollConnection ->
             SusKstatTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -175,7 +177,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_tab_open_redirect),
+            title = appStringResource(R.string.susfs_tab_open_redirect),
         ) { innerPadding, nestedScrollConnection ->
             OpenRedirectTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -185,7 +187,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_tab_sus_map),
+            title = appStringResource(R.string.susfs_tab_sus_map),
         ) { innerPadding, nestedScrollConnection ->
             SusMapTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -195,7 +197,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_priority_uid_filter_title),
+            title = appStringResource(R.string.susfs_priority_uid_filter_title),
         ) { innerPadding, nestedScrollConnection ->
             PriorityUidFilterTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -205,7 +207,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_sus_path_uid_filter_title),
+            title = appStringResource(R.string.susfs_sus_path_uid_filter_title),
         ) { innerPadding, nestedScrollConnection ->
             SusPathUidFilterTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -238,26 +240,26 @@ fun SuSFSConfigScreen() {
         }
     }
 
-    Scaffold(
+    ExpressiveScaffold(
         topBar = {
-            AppTopAppBar(
-                title = {
-                    Text(stringResource(R.string.susfs_config_title))
-                },
-                scrollBehavior = scrollBehavior,
-                navigationIcon = {
-                    AppBackButton(
-                        onClick = {
-                            navigator.pop()
-                        },
-                    )
-                },
-                belowBar = {
+            Column {
+                ManagerTopAppBar(
+                    title = appStringResource(R.string.susfs_config_title),
+                    navigationIcon = {
+                        AppBackButton(
+                            onClick = {
+                                navigator.pop()
+                            },
+                        )
+                    },
+                )
+                Surface(color = appTopAppBarContainerColor()) {
                     PrimaryScrollableTabRow(
                         selectedTabIndex = selectedTabIndex,
                         containerColor = appTopAppBarContainerColor(),
                         edgePadding = 0.dp,
                         minTabWidth = 0.dp,
+                        divider = {},
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         subpages.forEachIndexed { index, subpage ->
@@ -283,8 +285,8 @@ fun SuSFSConfigScreen() {
                             }
                         }
                     }
-                },
-            )
+                }
+            }
             BackHandler(
                 enabled = pagerState.currentPage != defaultPage,
             ) {
@@ -293,10 +295,8 @@ fun SuSFSConfigScreen() {
                 }
             }
         },
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
-        snackbarHost = { SwipeableSnackbarHost(hostState = snackBarHost) },
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        snackbarHost = { CouiSnackBarHost(hostState = snackBarHost) },
     ) { innerPadding ->
         PullToRefreshBox(
             state = pullRefreshState,
@@ -304,7 +304,7 @@ fun SuSFSConfigScreen() {
             onRefresh = ::requestRefresh,
             modifier = Modifier
                 .fillMaxSize()
-                .blurSource(),
+                .padding(innerPadding.withoutTopPadding()),
             indicator = {
                 PullToRefreshDefaults.LoadingIndicator(
                     modifier = Modifier
@@ -324,7 +324,7 @@ fun SuSFSConfigScreen() {
                     modifier = Modifier.fillMaxSize(),
                     userScrollEnabled = configEnabled == true,
                 ) { page ->
-                    subpages[page].content(innerPadding, scrollBehavior.nestedScrollConnection)
+                    subpages[page].content(innerPadding, nestedScrollConnection)
                 }
             }
         }

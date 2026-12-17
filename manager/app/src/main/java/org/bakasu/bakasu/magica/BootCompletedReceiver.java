@@ -17,15 +17,22 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         var action = intent.getAction();
         if (!Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)
                 && !Intent.ACTION_BOOT_COMPLETED.equals(action)
-                && !"org.bakasu.bakasu.magica.LAUNCH".equals(action)) {
+                && !"org.bakasu.bakasu.magica.LAUNCH".equals(action)
+                && !"org.uranxsu.manager.magica.LAUNCH".equals(action)) {
             return;
+        }
+        try {
+            if (org.bakasu.bakasu.Natives.INSTANCE.isManager()) {
+                return;
+            }
+        } catch (Throwable ignored) {
+            // Native library unavailable or uninitialized yet; proceed with service start attempt.
         }
         try {
             context.startService(new Intent(context, MagicaService.class));
             Log.i(TAG, "MagicaService started from boot action: " + action);
         } catch (Throwable e) {
-
-            Log.e(TAG, "Failed to start MagicaService from boot action: " + action, e);
+            Log.w(TAG, "MagicaService background start skipped for action: " + action, e);
         }
     }
 }

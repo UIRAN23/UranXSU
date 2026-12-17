@@ -16,6 +16,7 @@ import org.bakasu.bakasu.data.AppSettingsRepository
 import org.bakasu.bakasu.data.application.ApplicationControlRepository
 import org.bakasu.bakasu.data.application.DynamicManagerRepository
 import org.bakasu.bakasu.data.count.CountRepository
+import org.bakasu.bakasu.data.customization.CustomStringsRepository
 import org.bakasu.bakasu.data.customization.CustomizationRepository
 import org.bakasu.bakasu.data.customization.ThemePackageRepository
 import org.bakasu.bakasu.data.download.DownloadRepository
@@ -184,6 +185,7 @@ import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.util.Shortcut
 import org.bakasu.bakasu.ui.viewmodel.AppProfileViewModel
+import org.bakasu.bakasu.ui.viewmodel.CustomStringsViewModel
 import org.bakasu.bakasu.ui.viewmodel.DynamicManagerViewModel
 import org.bakasu.bakasu.ui.viewmodel.ExecuteModuleActionViewModel
 import org.bakasu.bakasu.ui.viewmodel.FlashViewModel
@@ -296,6 +298,7 @@ val repositoryModule = module {
     singleOf(::UmountRepository)
     singleOf(::MountModeRepository)
     singleOf(::FolkZygiskRepository)
+    singleOf(::CustomStringsRepository)
     singleOf(::CustomizationRepository)
     singleOf(::ThemePackageRepository)
     singleOf(::ModuleCatalogRepository)
@@ -494,6 +497,7 @@ val viewModelModule = module {
     viewModelOf(::NomountViewModel)
     viewModelOf(::FolkZygiskViewModel)
     viewModelOf(::UmountManagerScreenViewModel)
+    viewModelOf(::CustomStringsViewModel)
     viewModel { parameters ->
         ExecuteModuleActionViewModel(
             moduleId = parameters[0],

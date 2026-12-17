@@ -25,6 +25,7 @@ import org.bakasu.bakasu.ui.component.InstallConfirmationDialog
 import org.bakasu.bakasu.ui.component.ZipFileDetector
 import org.bakasu.bakasu.ui.component.ZipFileInfo
 import org.bakasu.bakasu.ui.component.ZipType
+import org.bakasu.bakasu.ui.util.appString
 import org.bakasu.bakasu.ui.webui.WebUIActivity
 import org.koin.compose.koinInject
 
@@ -130,7 +131,7 @@ private fun resolveIntent(context: Context, intent: Intent, intentToken: String,
     if (hasKernel && hasModule) {
         Toast.makeText(
             context,
-            context.getString(R.string.both_kernel_and_module_files),
+            context.appString(R.string.both_kernel_and_module_files),
             Toast.LENGTH_SHORT,
         ).show()
         return null
@@ -141,7 +142,7 @@ private fun resolveIntent(context: Context, intent: Intent, intentToken: String,
         if (zipFileInfos.count { it.type == ZipType.KERNEL } != 1) {
             Toast.makeText(
                 context,
-                context.getString(R.string.more_than_one_kernel_file),
+                context.appString(R.string.more_than_one_kernel_file),
                 Toast.LENGTH_SHORT,
             ).show()
             return null

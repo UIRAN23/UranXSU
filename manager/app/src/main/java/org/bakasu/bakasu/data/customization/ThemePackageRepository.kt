@@ -46,6 +46,7 @@ class ThemePackageRepository(
     private val cardConfig: CardConfig,
     private val backgroundManager: BackgroundManager,
     private val customizationRepository: CustomizationRepository,
+    private val customStringsRepository: CustomStringsRepository,
 ) {
     suspend fun exportThemeToDownloads(metadata: LocalThemeMetadata): Result<Uri> = withContext(Dispatchers.IO) {
         runCatching {
@@ -119,6 +120,10 @@ class ThemePackageRepository(
                 put("backgroundVignette", cust.backgroundVignette.toDouble())
                 put("backgroundGrayscale", cust.backgroundGrayscale)
                 put("showNavBarLabels", cust.showNavBarLabels)
+                val customStrings = customStringsRepository.overrides.value
+                if (customStrings.isNotEmpty()) {
+                    put("customStrings", JSONObject(customStrings))
+                }
             }
 
             val entries = linkedMapOf<String, File>()
@@ -272,6 +277,9 @@ class ThemePackageRepository(
             customizationRepository.setShowNavBarLabels(json.optBoolean("showNavBarLabels", true))
         }
         customizationRepository.replaceCustomFilesFromImport(files)
+        json.optJSONObject("customStrings")?.let { customStringsObj ->
+            customStringsRepository.importJson(customStringsObj.toString(), replaceExisting = true)
+        }
     }
 
     private fun readZipEntries(input: InputStream, dir: File): Pair<JSONObject, Map<String, File>> {

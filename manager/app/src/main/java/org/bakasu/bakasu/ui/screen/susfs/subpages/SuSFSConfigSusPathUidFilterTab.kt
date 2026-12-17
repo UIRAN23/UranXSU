@@ -8,7 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
@@ -17,6 +16,7 @@ import org.bakasu.bakasu.ui.screen.susfs.RegisterSuSFSRefresh
 import org.bakasu.bakasu.ui.screen.susfs.SuSFSRefreshRegistrar
 import org.bakasu.bakasu.ui.screen.susfs.component.SuSFSDescriptionCard
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.SuSFSUiAction
 import org.bakasu.bakasu.ui.viewmodel.SuSFSViewModel
@@ -33,7 +33,7 @@ fun SusPathUidFilterTab(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snackbar = LocalSnackbarHost.current
-    val failedMessage = stringResource(R.string.susfs_operation_failed)
+    val failedMessage = appStringResource(R.string.susfs_operation_failed)
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var configLoaded by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
@@ -72,8 +72,8 @@ fun SusPathUidFilterTab(
         },
     ) {
         SuSFSDescriptionCard(
-            title = stringResource(R.string.susfs_sus_path_uid_filter_title),
-            description = stringResource(R.string.susfs_sus_path_uid_filter_description),
+            title = appStringResource(R.string.susfs_sus_path_uid_filter_title),
+            description = appStringResource(R.string.susfs_sus_path_uid_filter_description),
         )
     }
 }

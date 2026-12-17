@@ -57,7 +57,6 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,6 +75,7 @@ import org.bakasu.bakasu.ui.component.liquid.vibrancy
 import org.bakasu.bakasu.ui.screen.BottomBarDestination
 import org.bakasu.bakasu.ui.theme.blurEffect
 import org.bakasu.bakasu.ui.util.LocalBlurState
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.koin.compose.koinInject
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
@@ -308,7 +308,7 @@ private fun FloatingNavigationBarItem(
         }
         if (showLabel) {
             Text(
-                text = stringResource(destination.label),
+                text = appStringResource(destination.label),
                 color = tint,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,

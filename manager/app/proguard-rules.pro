@@ -45,3 +45,14 @@
 -keep interface com.yalantis.ucrop** { *; }
 
 -keep interface org.bakasu.rootService.** { *; }
+-keep enum org.bakasu.bakasu.Natives$KernelPatchImplementation { *; }
+-keepclassmembers class org.bakasu.bakasu.Natives$KernelPatchImplementation {
+    public static org.bakasu.bakasu.Natives$KernelPatchImplementation[] values();
+    public static org.bakasu.bakasu.Natives$KernelPatchImplementation valueOf(java.lang.String);
+}
+-keep class org.bakasu.bakasu.R$string {
+    public static int *;
+}
+-keep class org.bakasu.bakasu.R$plurals {
+    public static int *;
+}

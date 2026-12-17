@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -26,8 +27,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.MenuBook
 import androidx.compose.material.icons.twotone.Android
@@ -49,21 +50,9 @@ import androidx.compose.material.icons.twotone.Tag
 import androidx.compose.material.icons.twotone.Tune
 import androidx.compose.material.icons.twotone.VolunteerActivism
 import androidx.compose.material.icons.twotone.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,16 +60,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.theme.CouiTheme
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
@@ -100,23 +96,31 @@ import org.bakasu.bakasu.domain.model.ManagerUpdateChannel
 import org.bakasu.bakasu.domain.model.ManagerUpdateInfo
 import org.bakasu.bakasu.domain.usecase.EnqueueManagerUpdateUseCase
 import org.bakasu.bakasu.magica.MagicaService
-import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.KsuIsValid
-import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
-import org.bakasu.bakasu.ui.component.TopBarIconPill
 import org.bakasu.bakasu.ui.component.WarningCard
+import org.bakasu.bakasu.ui.component.coui.CouiCardFrame
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedColumn
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedListItem
+import org.bakasu.bakasu.ui.component.coui.CouiSnackBarHost
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerLargeTopAppBar
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarButton
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarScrollBehavior
+import org.bakasu.bakasu.ui.component.coui.managerVerticalScroll
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import org.bakasu.bakasu.ui.component.media.LocalFileMediaImage
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.rememberLoadingDialog
-import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
-import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Navigator
 import org.bakasu.bakasu.ui.navigation.Route
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
-import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.LocalPermissionRequestInterface
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
+import org.bakasu.bakasu.ui.util.appString
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.util.downloader.downloadManagerUpdate
 import org.bakasu.bakasu.ui.viewmodel.HomeUiAction
 import org.bakasu.bakasu.ui.viewmodel.HomeUiEvent
@@ -130,19 +134,18 @@ import org.koin.compose.viewmodel.koinViewModel
  * @date 2025/9/29.
  */
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomePage(
     bottomPadding: Dp,
 ) {
     val context = LocalContext.current
     val viewModel = koinViewModel<HomeViewModel>()
-    val customizationRepository = koinInject<CustomizationRepository>()
+    val customizationRepo = koinInject<CustomizationRepository>()
+    val customization by customizationRepo.state.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val customization by customizationRepository.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
-        viewModel.dispatch(HomeUiAction.AwaitInitialData)
+        viewModel.dispatch(HomeUiAction.Refresh(showIndicator = false))
     }
 
     LaunchedEffect(viewModel) {
@@ -157,64 +160,48 @@ fun HomePage(
 
     ReportDrawnWhen { uiState.isInitialDataLoaded }
 
-    val topAppBarState = rememberTopAppBarState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
+    val scrollBehavior = rememberManagerTopBarScrollBehavior()
     val scrollState = rememberScrollState()
     val navigator = LocalNavigator.current
     val loadingDialog = rememberLoadingDialog()
     val scope = rememberCoroutineScope()
 
-    Scaffold(
+    ExpressiveScaffold(
         topBar = {
-            TopBar(
+            HomeTopBar(
                 uiState = uiState,
                 customization = customization,
                 onReboot = { viewModel.dispatch(HomeUiAction.Reboot(it)) },
                 scrollBehavior = scrollBehavior,
             )
         },
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         snackbarHost = {
-            SwipeableSnackbarHost(
+            CouiSnackBarHost(
                 modifier = Modifier.padding(bottom = bottomPadding),
                 hostState = LocalSnackbarHost.current,
             )
         },
+        topBarScrollBehavior = scrollBehavior,
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .blurSource()
+                    .managerVerticalScroll(scrollState)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
-                    .verticalScroll(scrollState)
-                    // the scaffold's own padding carries the horizontal safe-drawing insets, so the
-                    // gutter is measured from the display's safe area rather than its edge
                     .padding(innerPadding)
-                    .padding(
-                        top = 2.dp,
-                        start = ScreenEdgePadding,
-                        end = ScreenEdgePadding,
-                    ),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
+                    .padding(horizontal = ScreenEdgePadding),
             ) {
-                // 状态卡片
                 if (uiState.isCoreDataLoaded) {
                     if (uiState.systemStatus.isManager && !uiState.systemStatus.isFullFeatured) {
-                        if ((
-                                uiState.systemStatus.kernelUAPIVersion
-                                    ?: 1
-                                ) > uiState.systemStatus.managerUAPIVersion
-                        ) {
+                        if (uiState.systemStatus.kernelUAPIVersion > uiState.systemStatus.managerUAPIVersion) {
                             WarningCard(
-                                message = stringResource(R.string.require_manager_version),
+                                message = appStringResource(R.string.require_manager_version),
                                 icon = {
                                     Icon(
                                         imageVector = Icons.TwoTone.Error,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onErrorContainer,
                                         modifier = Modifier.size(18.dp),
                                     )
                                 },
@@ -226,15 +213,14 @@ fun HomePage(
                         } else {
                             WarningCard(
                                 message = if (uiState.systemStatus.lkmMode == true) {
-                                    stringResource(R.string.require_kernel_version)
+                                    appStringResource(R.string.require_kernel_version)
                                 } else {
-                                    stringResource(R.string.require_kernel_version_gki)
+                                    appStringResource(R.string.require_kernel_version_gki)
                                 },
                                 icon = {
                                     Icon(
                                         imageVector = Icons.TwoTone.Error,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onErrorContainer,
                                         modifier = Modifier.size(18.dp),
                                     )
                                 },
@@ -247,15 +233,13 @@ fun HomePage(
                         Spacer(modifier = Modifier.height(10.dp))
                     }
 
-                    // 警告信息
                     if (BuildConfig.DEBUG) {
                         WarningCard(
-                            message = stringResource(R.string.debug_version_notice),
+                            message = appStringResource(R.string.debug_version_notice),
                             icon = {
                                 Icon(
                                     imageVector = Icons.TwoTone.Error,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(18.dp),
                                 )
                             },
@@ -265,15 +249,14 @@ fun HomePage(
 
                     if (!uiState.systemStatus.isOfficialSignature) {
                         WarningCard(
-                            message = stringResource(
+                            message = appStringResource(
                                 R.string.unofficial_version_notice,
-                                stringResource(R.string.app_name),
+                                appStringResource(R.string.app_name),
                             ),
                             icon = {
                                 Icon(
                                     imageVector = Icons.TwoTone.Error,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(18.dp),
                                 )
                             },
@@ -283,14 +266,11 @@ fun HomePage(
 
                     if (BuildConfig.IS_PR_BUILD || uiState.systemStatus.isPrBuild) {
                         WarningCard(
-                            message = stringResource(
-                                id = R.string.home_pr_build_warning,
-                            ),
+                            message = appStringResource(R.string.home_pr_build_warning),
                             icon = {
                                 Icon(
                                     imageVector = Icons.TwoTone.Error,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(18.dp),
                                 )
                             },
@@ -300,14 +280,11 @@ fun HomePage(
 
                     if (uiState.systemStatus.kernelPatchImplementation == KernelPatchImplementation.OFFICIAL) {
                         WarningCard(
-                            message = stringResource(
-                                R.string.conflict_with_apatch,
-                            ),
+                            message = appStringResource(R.string.conflict_with_apatch),
                             icon = {
                                 Icon(
                                     imageVector = Icons.TwoTone.Error,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(18.dp),
                                 )
                             },
@@ -317,12 +294,11 @@ fun HomePage(
 
                     if (uiState.systemStatus.ksuVersion != null && !uiState.systemStatus.isRootAvailable) {
                         WarningCard(
-                            message = stringResource(id = R.string.grant_root_failed),
+                            message = appStringResource(R.string.grant_root_failed),
                             icon = {
                                 Icon(
                                     imageVector = Icons.TwoTone.Error,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(18.dp),
                                 )
                             },
@@ -340,33 +316,40 @@ fun HomePage(
                         onClickJailbreak = {
                             loadingDialog.showLoading()
                             context.startService(Intent(context, MagicaService::class.java))
-                            // Manager will be force-stopped and restarted by late-load on success.
-                            // If that doesn't happen within timeout, jailbreak likely failed.
                             scope.launch(Dispatchers.IO) {
                                 delay(30_000.milliseconds)
                                 withContext(Dispatchers.Main) {
                                     loadingDialog.hide()
                                     Toast.makeText(
                                         context,
-                                        R.string.jailbreak_timeout,
+                                        context.appString(R.string.jailbreak_timeout),
                                         Toast.LENGTH_LONG,
                                     ).show()
                                 }
                             }
                         },
                     )
-                    if (
-                        uiState.systemStatus.ksuVersion != null &&
-                        (
-                            customization.homeLayoutStyle == HomeLayoutStyle.GRID ||
-                                customization.homeLayoutStyle == HomeLayoutStyle.STATS
-                            )
-                    ) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        HomeQuickStatsRow(
-                            systemInfo = uiState.systemInfo,
-                            navigator = navigator,
-                        )
+                    if (uiState.systemStatus.ksuVersion != null) {
+                        when (customization.homeLayoutStyle) {
+                            HomeLayoutStyle.DASHBOARD -> {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                HomeDashboardSection(
+                                    systemStatus = uiState.systemStatus,
+                                    systemInfo = uiState.systemInfo,
+                                    navigator = navigator,
+                                )
+                            }
+
+                            HomeLayoutStyle.GRID, HomeLayoutStyle.STATS -> {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                HomeQuickStatsRow(
+                                    systemInfo = uiState.systemInfo,
+                                    navigator = navigator,
+                                )
+                            }
+
+                            else -> Unit
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -375,7 +358,7 @@ fun HomePage(
                     ManagerUpdateCard(uiState.betaManagerUpdate)
                     if (uiState.isBetaManagerUpdateCheckFailed) {
                         WarningCard(
-                            message = stringResource(R.string.beta_update_check_failed),
+                            message = appStringResource(R.string.beta_update_check_failed),
                             icon = {
                                 Icon(
                                     imageVector = Icons.TwoTone.Error,
@@ -400,7 +383,6 @@ fun HomePage(
                     )
                 }
 
-                // 链接卡片
                 if (!uiState.isSimpleMode && customization.homeLayoutStyle != HomeLayoutStyle.FOCUS) {
                     when (customization.supportLinksStyle) {
                         SupportLinksStyle.HIDDEN -> Unit
@@ -417,7 +399,7 @@ fun HomePage(
                     }
                 }
 
-                Spacer(Modifier.height(bottomPadding))
+                Spacer(Modifier.height(bottomPadding + 16.dp))
             }
             HomeStickerOverlay(customization = customization)
         }
@@ -450,7 +432,7 @@ private fun ManagerUpdateCardContent(updateInfo: ManagerUpdateInfo) {
     val context = LocalContext.current
     val permissionRequestInterface = LocalPermissionRequestInterface.current
     val enqueueManagerUpdate = koinInject<EnqueueManagerUpdateUseCase>()
-    val channelTitle = stringResource(
+    val channelTitle = appStringResource(
         if (updateInfo.channel == ManagerUpdateChannel.STABLE) {
             R.string.manager_update_stable
         } else {
@@ -458,12 +440,12 @@ private fun ManagerUpdateCardContent(updateInfo: ManagerUpdateInfo) {
         },
     )
     val message = if (updateInfo.channel == ManagerUpdateChannel.STABLE) {
-        stringResource(R.string.new_version_available, updateInfo.versionCode)
+        appStringResource(R.string.new_version_available, updateInfo.versionCode)
     } else {
-        stringResource(R.string.beta_version_available, updateInfo.versionCode)
+        appStringResource(R.string.beta_version_available, updateInfo.versionCode)
     }
-    val updateText = stringResource(R.string.module_update)
-    val details = stringResource(
+    val updateText = appStringResource(R.string.module_update)
+    val details = appStringResource(
         R.string.manager_update_details,
         updateInfo.versionName,
         updateInfo.versionCode,
@@ -508,115 +490,108 @@ private fun ManagerUpdateCardContent(updateInfo: ManagerUpdateInfo) {
     Spacer(modifier = Modifier.height(10.dp))
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun RebootDropdownItems(
-    items: Map<Int, String>,
-    onReboot: (String) -> Unit,
-) {
-    items.onEachIndexed { index, (id, reason) ->
-        DropdownMenuItem(
-            shape = MenuDefaults.itemShape(index, items.size).shape,
-            text = { Text(stringResource(id)) },
-            onClick = { onReboot(reason) },
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun TopBar(
+private fun HomeTopBar(
     uiState: HomeUiState,
     customization: CustomizationState,
     onReboot: (String) -> Unit,
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    scrollBehavior: ManagerTopBarScrollBehavior? = null,
 ) {
     val navigator = LocalNavigator.current
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val titleImageFile = customization.homeTitleImagePath?.let(::File)?.takeIf { it.isFile }
+    val resolvedTitle = customization.homeTitleText.ifBlank { appStringResource(R.string.app_name) }
+    var showRebootDropdown by remember { mutableStateOf(false) }
 
-    AppTopAppBar(
-        title = {
-            if (titleImageFile != null) {
+    val actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+        ManagerTopBarButton(
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                navigator.push(Route.HomeCustomization)
+            },
+        ) {
+            Icon(
+                imageVector = Icons.TwoTone.Palette,
+                contentDescription = appStringResource(R.string.home_customization_title),
+            )
+        }
+
+        if (uiState.systemInfo.susfsVersionSupported) {
+            ManagerTopBarButton(
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                    navigator.push(Route.SuSFSConfig)
+                },
+            ) {
+                Icon(
+                    imageVector = Icons.TwoTone.Tune,
+                    contentDescription = appStringResource(R.string.susfs_config_setting_title),
+                )
+            }
+        }
+
+        KsuIsValid {
+            val baseMethods = mapOf(
+                R.string.reboot to "",
+                R.string.reboot_soft to "soft_reboot",
+                R.string.reboot_recovery to "recovery",
+                R.string.reboot_bootloader to "bootloader",
+                R.string.reboot_download to "download",
+                R.string.reboot_edl to "edl",
+            )
+            val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager?
+
+            @Suppress("DEPRECATION")
+            val methods = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && pm?.isRebootingUserspaceSupported == true) {
+                baseMethods + (R.string.reboot_userspace to "userspace")
+            } else {
+                baseMethods
+            }
+            val menuItems = methods.map { (resId, reason) ->
+                CouiMenuItem(
+                    value = reason,
+                    text = appStringResource(resId),
+                )
+            }
+            ManagerTopBarMenu(
+                expanded = showRebootDropdown,
+                onExpandedChange = { showRebootDropdown = it },
+                items = menuItems,
+                onItemClick = { reason ->
+                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                    showRebootDropdown = false
+                    onReboot(reason)
+                },
+            ) {
+                Icon(
+                    imageVector = Icons.TwoTone.PowerSettingsNew,
+                    contentDescription = appStringResource(R.string.reboot),
+                )
+            }
+        }
+    }
+
+    if (titleImageFile != null) {
+        ManagerLargeTopAppBar(
+            title = {
                 LocalFileMediaImage(
                     file = titleImageFile,
                     modifier = Modifier.height(34.dp),
                     contentScale = ContentScale.Fit,
                     revision = customization.mediaRevision,
                 )
-            } else {
-                Text(
-                    text = customization.homeTitleText.ifBlank {
-                        stringResource(R.string.app_name)
-                    },
-                )
-            }
-        },
-        actions = {
-            TopBarIconPill(onClick = {
-                navigator.push(Route.HomeCustomization)
-            }) {
-                Icon(
-                    imageVector = Icons.TwoTone.Palette,
-                    contentDescription = stringResource(R.string.home_customization_title),
-                )
-            }
-            if (uiState.isCoreDataLoaded) {
-                // SuSFS 配置按钮
-                if (uiState.systemInfo.susfsVersionSupported) {
-                    TopBarIconPill(onClick = {
-                        navigator.push(Route.SuSFSConfig)
-                    }) {
-                        Icon(
-                            imageVector = Icons.TwoTone.Tune,
-                            contentDescription = stringResource(R.string.susfs_config_setting_title),
-                        )
-                    }
-                }
-
-                // 重启按钮
-                var showDropdown by remember { mutableStateOf(false) }
-                KsuIsValid(uiState.systemStatus) {
-                    if (uiState.systemStatus.isRootAvailable) {
-                        TopBarIconPill(onClick = {
-                            showDropdown = true
-                        }) {
-                            Icon(
-                                imageVector = Icons.TwoTone.PowerSettingsNew,
-                                contentDescription = stringResource(id = R.string.reboot),
-                            )
-
-                            DropdownMenuPopup(expanded = showDropdown, onDismissRequest = {
-                                showDropdown = false
-                            }) {
-                                DropdownMenuGroup(
-                                    shapes = MenuDefaults.groupShapes(),
-                                ) {
-                                    val pm =
-                                        LocalContext.current.getSystemService(Context.POWER_SERVICE) as PowerManager?
-                                    var methods = mapOf(
-                                        R.string.reboot to "",
-                                        R.string.reboot_soft to "soft_reboot",
-                                        R.string.reboot_recovery to "recovery",
-                                        R.string.reboot_bootloader to "bootloader",
-                                        R.string.reboot_download to "download",
-                                        R.string.reboot_edl to "edl",
-                                    )
-
-                                    @Suppress("DEPRECATION")
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && pm?.isRebootingUserspaceSupported == true) {
-                                        methods = methods + (R.string.reboot_userspace to "userspace")
-                                    }
-
-                                    RebootDropdownItems(methods, onReboot)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        scrollBehavior = scrollBehavior,
-    )
+            },
+            actions = actions,
+            scrollBehavior = scrollBehavior,
+        )
+    } else {
+        ManagerLargeTopAppBar(
+            title = resolvedTitle,
+            actions = actions,
+            scrollBehavior = scrollBehavior,
+        )
+    }
 }
 
 @Composable
@@ -627,110 +602,150 @@ private fun StatusCard(
     onClickJailbreak: () -> Unit = {},
 ) {
     val systemStatus = uiState.systemStatus
-
     when {
         systemStatus.ksuVersion != null -> {
             WorkingStatusHeroCard(
                 systemStatus = systemStatus,
                 customization = customization,
-                onClick = {
-                    if (systemStatus.isRootAvailable || systemStatus.kernelVersion.isGKI()) {
-                        onClickInstall()
-                    }
-                },
-            )
-        }
-
-        systemStatus.kernelVersion.isGKI() -> {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Warning,
-                iconSize = 18.dp,
-                isError = true,
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                title = stringResource(R.string.home_not_installed),
-                description = stringResource(R.string.home_click_to_install),
-                onClick = {
-                    if (systemStatus.isRootAvailable || systemStatus.kernelVersion.isGKI()) {
-                        onClickInstall()
-                    }
-                },
-                trailingContent = if (systemStatus.isSELinuxPermissive) {
-                    {
-                        Button(
-                            onClick = onClickJailbreak,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.error,
-                                contentColor = MaterialTheme.colorScheme.onError,
-                            ),
-
-                        ) {
-                            Text(stringResource(R.string.home_jailbreak))
-                        }
-                    }
+                onClick = if (systemStatus.isRootAvailable || systemStatus.kernelVersion.isGKI()) {
+                    onClickInstall
                 } else {
                     null
                 },
             )
         }
 
+        systemStatus.kernelVersion.isGKI() -> {
+            val containerColor = MaterialTheme.colorScheme.secondaryContainer
+            CouiCardFrame(
+                modifier = Modifier.fillMaxWidth(),
+                containerColor = containerColor,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                onClick = if (systemStatus.isRootAvailable || systemStatus.kernelVersion.isGKI()) {
+                    onClickInstall
+                } else {
+                    null
+                },
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.TwoTone.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = appStringResource(R.string.home_not_installed),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                        Text(
+                            text = appStringResource(R.string.home_click_to_install),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (systemStatus.isSELinuxPermissive) {
+                        Spacer(Modifier.width(10.dp))
+                        val accent = CouiTheme.colorScheme.controlAccent
+                        ManagerActionButton(
+                            onClick = onClickJailbreak,
+                            style = CouiButtonStyle.Primary,
+                            colors = CouiButtonDefaults.primaryColors(
+                                surface = accent,
+                                content = CouiTheme.colorScheme.onAccent,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        ) {
+                            Text(appStringResource(R.string.home_jailbreak))
+                        }
+                    }
+                }
+            }
+        }
+
         else -> {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Block,
-                iconSize = 18.dp,
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                isError = true,
-                title = stringResource(R.string.home_unsupported),
-                description = stringResource(R.string.home_unsupported_reason),
-            )
+            CouiCardFrame(
+                modifier = Modifier.fillMaxWidth(),
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.TwoTone.Block,
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = appStringResource(R.string.home_unsupported),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                        Text(
+                            text = appStringResource(R.string.home_unsupported_reason),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-fun LearnMoreCard(
-    showIcon: Boolean,
-) {
+fun LearnMoreCard(showIcon: Boolean = true) {
     val uriHandler = LocalUriHandler.current
     val url = stringResource(R.string.home_learn_kernelsu_url)
 
-    SegmentedColumn(
+    CouiSegmentedColumn(
         modifier = Modifier.fillMaxWidth(),
-        title = stringResource(R.string.learn_more),
-        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+        title = appStringResource(R.string.learn_more),
     ) {
         item {
-            SettingsBaseWidget(
-                icon = Icons.AutoMirrored.TwoTone.MenuBook.takeIf { showIcon },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_learn_kernelsu),
-                description = stringResource(R.string.home_click_to_learn_kernelsu),
-                onClick = {
-                    uriHandler.openUri(url)
+            CouiSegmentedListItem(
+                leadingContent = if (showIcon) {
+                    { Icon(Icons.AutoMirrored.TwoTone.MenuBook, contentDescription = null) }
+                } else {
+                    null
                 },
+                headlineContent = { Text(appStringResource(R.string.home_learn_kernelsu)) },
+                supportingContent = { Text(appStringResource(R.string.home_click_to_learn_kernelsu)) },
+                onClick = { uriHandler.openUri(url) },
             )
         }
     }
 }
 
 @Composable
-fun DonateCard(
-    showIcon: Boolean,
-) {
+fun DonateCard(showIcon: Boolean = true) {
     val uriHandler = LocalUriHandler.current
-    SegmentedColumn(
+
+    CouiSegmentedColumn(
         modifier = Modifier.fillMaxWidth(),
-        title = stringResource(R.string.home_support_title),
-        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+        title = appStringResource(R.string.home_support_title),
     ) {
         item {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.VolunteerActivism.takeIf { showIcon },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_support_title),
-                description = stringResource(R.string.home_support_content),
-                onClick = {
-                    uriHandler.openUri("https://patreon.com/weishu")
+            CouiSegmentedListItem(
+                leadingContent = if (showIcon) {
+                    { Icon(Icons.TwoTone.VolunteerActivism, contentDescription = null) }
+                } else {
+                    null
                 },
+                headlineContent = { Text(appStringResource(R.string.home_support_title)) },
+                supportingContent = { Text(appStringResource(R.string.home_support_content)) },
+                onClick = { uriHandler.openUri("https://patreon.com/weishu") },
             )
         }
     }
@@ -746,111 +761,132 @@ private fun InfoCard(
     navigator: Navigator,
 ) {
     val managersList = systemInfo.managersList
+    val appName = appStringResource(R.string.app_name)
+    val dynamicMgrLabel = appStringResource(R.string.dynamic_managerature)
+    val unknownSigLabel = appStringResource(R.string.unknown_signature)
+    val noActiveMgrLabel = appStringResource(R.string.no_active_manager)
 
-    SegmentedColumn(
-        title = stringResource(R.string.home_version_info),
+    CouiSegmentedColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+        title = appStringResource(R.string.home_version_info),
     ) {
-        item {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Smartphone.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_device_model),
-                description = systemInfo.deviceModel,
-            )
-        }
-
-        item(
-            visible = customization.showHomeKernelInfo,
-        ) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.DeveloperBoard.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_kernel),
-                description = systemInfo.kernelRelease,
-            )
-        }
-
-        item(
-            visible = !isSimpleMode,
-        ) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Android.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_android_version),
-                description = systemInfo.androidVersion,
-            )
-        }
-
-        item(
-            visible = systemStatus.isManager && customization.showHomeKernelInfo,
-        ) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Memory.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_kernel_version),
-                description = systemStatus.ksuFullVersion.orEmpty(),
+        item(visible = !isSimpleMode) {
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Smartphone, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_device_model)) },
+                supportingContent = { Text(systemInfo.deviceModel) },
             )
         }
 
         item {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Tag.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_manager_version),
-                description = "${systemInfo.managerVersion.first} (${systemInfo.managerVersion.second}/${systemInfo.managerVersion.third})",
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.DeveloperBoard, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_kernel)) },
+                supportingContent = { Text(systemInfo.kernelRelease) },
+            )
+        }
+
+        item {
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Android, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_android_version)) },
+                supportingContent = { Text(systemInfo.androidVersion) },
+            )
+        }
+
+        item(visible = systemStatus.isManager && customization.showHomeKernelInfo) {
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Memory, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_kernel_version)) },
+                supportingContent = { Text(systemStatus.ksuFullVersion.orEmpty()) },
+            )
+        }
+
+        item {
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Tag, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_manager_version)) },
+                supportingContent = {
+                    Text(
+                        "${systemInfo.managerVersion.first} (${systemInfo.managerVersion.second}/${systemInfo.managerVersion.third})",
+                    )
+                },
             )
         }
 
         item(
             visible = !isSimpleMode &&
                 customization.showHomeSusfsInfo &&
+                systemInfo.susfsVersionSupported &&
                 systemInfo.susfsEnabled &&
                 systemInfo.susfsVersion.isNotEmpty(),
         ) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Settings.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_susfs_version),
-                description = systemInfo.susfsVersion,
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Settings, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_susfs_version)) },
+                supportingContent = { Text(systemInfo.susfsVersion) },
                 onClick = { navigator.push(Route.SuSFSConfig) },
             )
         }
     }
 
-    SegmentedColumn(
-        title = stringResource(R.string.home_status_info),
+    CouiSegmentedColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+        title = appStringResource(R.string.home_status_info),
     ) {
-        item(
-            visible = customization.showHomeSelinuxInfo,
-        ) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Security.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_selinux_status),
-                description = systemInfo.selinuxStatus,
+        item(visible = customization.showHomeSelinuxInfo) {
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Security, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_selinux_status)) },
+                supportingContent = { Text(systemInfo.selinuxStatus) },
             )
         }
 
-        item(
-            visible = customization.showHomeSeccompInfo,
-        ) {
+        item(visible = customization.showHomeSeccompInfo) {
             val seccompDisplay = when (systemInfo.seccompStatus) {
-                -1 -> stringResource(R.string.seccomp_status_not_supported)
-                0 -> stringResource(R.string.seccomp_status_disabled)
-                1 -> stringResource(R.string.seccomp_status_strict)
-                2 -> stringResource(R.string.seccomp_status_filter)
-                else -> stringResource(R.string.seccomp_status_unknown)
+                -1 -> appStringResource(R.string.seccomp_status_not_supported)
+                0 -> appStringResource(R.string.seccomp_status_disabled)
+                1 -> appStringResource(R.string.seccomp_status_strict)
+                2 -> appStringResource(R.string.seccomp_status_filter)
+                else -> appStringResource(R.string.seccomp_status_unknown)
             }
 
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.FilterList.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_seccomp_status),
-                description = seccompDisplay,
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.FilterList, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_seccomp_status)) },
+                supportingContent = { Text(seccompDisplay) },
             )
         }
 
@@ -859,27 +895,21 @@ private fun InfoCard(
                 customization.showHomeManagersInfo &&
                 managersList != null,
         ) {
-            val signatureMap =
-                managersList?.managers.orEmpty().groupBy { it.signatureIndex }
+            val signatureMap = managersList?.managers.orEmpty().groupBy { it.signatureIndex }
             val managersText = buildString {
                 signatureMap.toSortedMap().forEach { (signatureIndex, managers) ->
                     append(managers.joinToString(", ") { "UID: ${it.uid}" })
                     append(" ")
                     append(
                         when (signatureIndex) {
-                            0 -> "(${stringResource(R.string.app_name)})"
+                            0 -> "($appName)"
 
-                            255 -> "(${stringResource(R.string.dynamic_managerature)})"
+                            255 -> "($dynamicMgrLabel)"
 
                             else -> if (signatureIndex >= 1) {
-                                "(${
-                                    stringResource(
-                                        R.string.signature_index,
-                                        signatureIndex,
-                                    )
-                                })"
+                                "(${appStringResource(R.string.signature_index, signatureIndex)})"
                             } else {
-                                "(${stringResource(R.string.unknown_signature)})"
+                                "($unknownSigLabel)"
                             }
                         },
                     )
@@ -887,22 +917,26 @@ private fun InfoCard(
                 }
             }.trimEnd(' ', '|')
 
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Group.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.multi_manager_list),
-                description = managersText.ifEmpty { stringResource(R.string.no_active_manager) },
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Group, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.multi_manager_list)) },
+                supportingContent = { Text(managersText.ifEmpty { noActiveMgrLabel }) },
             )
         }
 
-        item(
-            visible = !isSimpleMode && systemStatus.isFullFeatured,
-        ) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Tune.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_hook_type),
-                description = systemStatus.hookType,
+        item(visible = !isSimpleMode && systemStatus.isFullFeatured) {
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Tune, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_hook_type)) },
+                supportingContent = { Text(systemStatus.hookType) },
             )
         }
 
@@ -912,17 +946,20 @@ private fun InfoCard(
                 systemStatus.isRootAvailable,
         ) {
             val mountDesc = buildString {
-                append(systemInfo.mountModeText.ifBlank { stringResource(R.string.mount_mode_nomount_title) })
+                append(systemInfo.mountModeText.ifBlank { appStringResource(R.string.mount_mode_nomount_title) })
                 if (systemInfo.nomountStatusText.isNotBlank()) {
                     append(" • ")
                     append(systemInfo.nomountStatusText)
                 }
             }
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Folder.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_mount_backend),
-                description = mountDesc,
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Folder, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_mount_backend)) },
+                supportingContent = { Text(mountDesc) },
                 onClick = { navigator.push(Route.Nomount) },
             )
         }
@@ -932,13 +969,20 @@ private fun InfoCard(
                 customization.showHomeZygiskInfo &&
                 systemStatus.isRootAvailable,
         ) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Extension.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_zygisk_implement),
-                description = systemInfo.zygiskImplement.takeIf {
-                    it.isNotEmpty() && it != "None"
-                } ?: stringResource(R.string.folk_zygisk_disabled),
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Extension, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_zygisk_implement)) },
+                supportingContent = {
+                    Text(
+                        systemInfo.zygiskImplement.takeIf {
+                            it.isNotEmpty() && it != "None"
+                        } ?: appStringResource(R.string.folk_zygisk_disabled),
+                    )
+                },
                 onClick = { navigator.push(Route.FolkZygisk) },
             )
         }
@@ -949,11 +993,14 @@ private fun InfoCard(
                 systemInfo.metaModuleImplement.isNotEmpty() &&
                 systemInfo.metaModuleImplement != "None",
         ) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Extension.takeIf { showHomeCardIcons },
-                iconPlaceholder = false,
-                title = stringResource(R.string.home_meta_module_implement),
-                description = systemInfo.metaModuleImplement,
+            CouiSegmentedListItem(
+                leadingContent = if (showHomeCardIcons) {
+                    { Icon(Icons.TwoTone.Extension, contentDescription = null) }
+                } else {
+                    null
+                },
+                headlineContent = { Text(appStringResource(R.string.home_meta_module_implement)) },
+                supportingContent = { Text(systemInfo.metaModuleImplement) },
             )
         }
     }

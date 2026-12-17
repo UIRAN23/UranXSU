@@ -42,6 +42,7 @@ import org.bakasu.bakasu.domain.model.DownloadStatus
 import org.bakasu.bakasu.domain.model.DownloadVerificationFailure
 import org.bakasu.bakasu.domain.model.ExpectedFile
 import org.bakasu.bakasu.ui.MainActivity
+import org.bakasu.bakasu.ui.util.appString
 import org.koin.android.ext.android.inject
 
 class DownloadService : Service() {
@@ -192,14 +193,16 @@ class DownloadService : Service() {
             return
         }
         val job = serviceScope.launch {
-            val target = resolveAvailableTarget(
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                fileName,
-            )
+            val cacheDownloads = File(cacheDir, "downloads").apply { mkdirs() }
+            val target = resolveAvailableTarget(cacheDownloads, fileName)
             try {
                 downloadUrlToTarget(id, url, target)
 
-                val uri = Uri.fromFile(target)
+                val uri = FileProvider.getUriForFile(
+                    this@DownloadService,
+                    "${BuildConfig.APPLICATION_ID}.fileprovider",
+                    target,
+                )
                 downloadRepository.markCompleted(id, uri.toString())
 
                 notificationManager.cancel(id)
@@ -291,10 +294,8 @@ class DownloadService : Service() {
         expectedVersionCode: Int,
     ) {
         val job = serviceScope.launch {
-            val target = resolveAvailableTarget(
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                fileName,
-            )
+            val cacheDownloads = File(cacheDir, "downloads").apply { mkdirs() }
+            val target = resolveAvailableTarget(cacheDownloads, fileName)
             try {
                 when (source) {
                     SOURCE_DIRECT_APK -> downloadUrlToTarget(id, url, target)
@@ -420,7 +421,7 @@ class DownloadService : Service() {
         fileName: String,
         progress: Int,
     ) = NotificationCompat.Builder(this, CHANNEL_ID)
-        .setContentTitle(getString(R.string.download_progress_title, fileName))
+        .setContentTitle(appString(R.string.download_progress_title, fileName))
         .setContentText("$progress%")
         .setSmallIcon(android.R.drawable.stat_sys_download)
         .setProgress(100, progress, progress == 0)
@@ -428,7 +429,7 @@ class DownloadService : Service() {
         .setSilent(true)
         .addAction(
             android.R.drawable.ic_menu_close_clear_cancel,
-            getString(R.string.download_cancel),
+            appString(R.string.download_cancel),
             createCancelPendingIntent(id),
         )
         .build()
@@ -439,18 +440,24 @@ class DownloadService : Service() {
         uri: Uri,
     ): android.app.Notification {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.download_complete_title))
-            .setContentText(getString(R.string.download_complete_content, fileName))
+            .setContentTitle(appString(R.string.download_complete_title))
+            .setContentText(appString(R.string.download_complete_content, fileName))
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setAutoCancel(true)
 
         // Add "Install" action button
-        val installIntent = Intent(this, MainActivity::class.java).apply {
+        val baseIntent = packageManager.getLaunchIntentForPackage(packageName)
+            ?: Intent(this, MainActivity::class.java)
+        val installIntent = baseIntent.apply {
             action = ACTION_INSTALL_MODULE
             putExtra(EXTRA_MODULE_URI, uri.toString())
             putExtra(EXTRA_DOWNLOAD_ID, id)
             putExtra(EXTRA_TOKEN, settingsRepository.intentToken)
-            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(
+                Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
         }
         val installPendingIntent = PendingIntent.getActivity(
             this,
@@ -460,7 +467,7 @@ class DownloadService : Service() {
         )
         builder.addAction(
             android.R.drawable.ic_menu_save,
-            getString(R.string.download_install),
+            appString(R.string.download_install),
             installPendingIntent,
         )
         builder.setContentIntent(installPendingIntent)
@@ -479,7 +486,7 @@ class DownloadService : Service() {
         )
         builder.addAction(
             android.R.drawable.ic_menu_close_clear_cancel,
-            getString(R.string.download_cancel),
+            appString(R.string.download_cancel),
             dismissPendingIntent,
         )
 
@@ -519,28 +526,28 @@ class DownloadService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.download_complete_title))
-            .setContentText(getString(R.string.download_complete_content, target.name))
+            .setContentTitle(appString(R.string.download_complete_title))
+            .setContentText(appString(R.string.download_complete_content, target.name))
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setAutoCancel(true)
             .setContentIntent(installPendingIntent)
             .addAction(
                 android.R.drawable.ic_menu_save,
-                getString(R.string.download_install),
+                appString(R.string.download_install),
                 installPendingIntent,
             )
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
-                getString(R.string.download_cancel),
+                appString(R.string.download_cancel),
                 dismissPendingIntent,
             )
             .build()
     }
 
     private fun buildFailureNotification(fileName: String, verificationFailure: DownloadVerificationFailure? = null) = NotificationCompat.Builder(this, CHANNEL_ID)
-        .setContentTitle(getString(R.string.download_failed_title))
+        .setContentTitle(appString(R.string.download_failed_title))
         .setContentText(
-            getString(verificationFailure?.resId ?: R.string.download_failed_content, fileName),
+            appString(verificationFailure?.resId ?: R.string.download_failed_content, fileName),
         )
         .setSmallIcon(android.R.drawable.stat_notify_error)
         .setAutoCancel(true)
@@ -562,7 +569,7 @@ class DownloadService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            getString(R.string.download_channel_name),
+            appString(R.string.download_channel_name),
             NotificationManager.IMPORTANCE_LOW,
         )
         notificationManager.createNotificationChannel(channel)

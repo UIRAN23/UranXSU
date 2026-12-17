@@ -25,6 +25,7 @@ import org.bakasu.bakasu.data.module.registry.DownloadVerificationException
 import org.bakasu.bakasu.data.module.registry.RegistryDownloadStore
 import org.bakasu.bakasu.data.module.registry.copyForInstall
 import org.bakasu.bakasu.domain.model.LkmSelection
+import org.bakasu.bakasu.ui.util.appString
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -203,8 +204,8 @@ class KsuCliRepository(context: Context) {
         val out = shell.newJob()
             .add("${getKsuDaemonPath()} debug get-sign ${shellQuote(packageResourcePath)}")
             .to(ArrayList<String>(), null).exec().out
-        out.firstOrNull()?.trim()
-            .orEmpty() == "size: 0x377, hash: d3469712b6214462764a1d8d3e5cbe1d6819a0b629791b9f4101867821f1df64"
+        val sign = out.firstOrNull()?.trim().orEmpty()
+        sign == "size: 0x52f, hash: 8e01996d2b7d261a82e776b1afaf300e98043ee1ed7b92a8ed5529993a1573ef"
     }
 
     suspend fun getFeatureStatus(feature: String): String = withContext(Dispatchers.IO) {
@@ -319,12 +320,16 @@ class KsuCliRepository(context: Context) {
                 input.use { copyForInstall(it, file, expected) }
             } catch (error: IOException) {
                 if (error is DownloadVerificationException) uri.path?.let { RegistryDownloadStore.delete(root, File(it)) }
-                onStderr(context.getString(if (error is DownloadVerificationException) R.string.repo_install_verify_failed else R.string.repo_error_module_archive))
+                onStderr(context.appString(if (error is DownloadVerificationException) R.string.repo_install_verify_failed else R.string.repo_error_module_archive))
                 onFinish(false, 1)
                 return false
             }
             val cmd = "module install ${file.absolutePath}"
-            val result = flashWithIO("${getKsuDaemonPath()} $cmd", onStdout, onStderr)
+            val result = flashWithIO(
+                "KSU_PACKAGE_NAME=${shellQuote(BuildConfig.APPLICATION_ID)} ${getKsuDaemonPath()} $cmd",
+                onStdout,
+                onStderr,
+            )
             Log.i("KernelSU", "install module $uri result: $result")
 
             onFinish(result.isSuccess && moduleNeedsReboot(file), result.code)
@@ -457,87 +462,89 @@ class KsuCliRepository(context: Context) {
         val resolver = context.contentResolver
 
         val bootFile = bootUri?.let { uri ->
-            with(resolver.openInputStream(uri)) {
-                val bootFile = File(context.cacheDir, "boot.img")
-                bootFile.outputStream().use { output ->
-                    this?.copyTo(output)
+            resolver.openInputStream(uri)?.use { input ->
+                File(context.cacheDir, "boot.img").also { target ->
+                    target.outputStream().use { output -> input.copyTo(output) }
                 }
-
-                bootFile
             }
-        }
-
-        var cmd = "boot-patch"
-
-        cmd += if (bootFile == null) {
-            // no boot.img, use -f to flash
-            " -f"
-        } else {
-            " -b ${bootFile.absolutePath}"
-        }
-
-        if (ota) {
-            cmd += " -u"
         }
 
         var lkmFile: File? = null
-        when (lkm) {
-            is LkmSelection.LkmUri -> {
-                lkmFile = with(resolver.openInputStream(lkm.uri.toUri())) {
-                    val file = File(context.cacheDir, "kernelsu-tmp-lkm.ko")
-                    file.outputStream().use { output ->
-                        this?.copyTo(output)
-                    }
+        try {
+            var cmd = "boot-patch"
 
-                    file
+            cmd += if (bootFile == null) {
+                // no boot.img, use -f to flash
+                " -f"
+            } else {
+                " -b ${shellQuote(bootFile.absolutePath)}"
+            }
+
+            if (ota) {
+                cmd += " -u"
+            }
+
+            when (lkm) {
+                is LkmSelection.LkmUri -> {
+                    val file = resolver.openInputStream(lkm.uri.toUri())?.use { input ->
+                        File(context.cacheDir, "kernelsu-tmp-lkm.ko").also { target ->
+                            target.outputStream().use { output -> input.copyTo(output) }
+                        }
+                    } ?: return false
+                    lkmFile = file
+                    cmd += " -m ${shellQuote(file.absolutePath)}"
                 }
-                cmd += " -m ${lkmFile.absolutePath}"
+
+                is LkmSelection.KmiString -> {
+                    cmd += " --kmi ${shellQuote(lkm.value)}"
+                }
+
+                LkmSelection.KmiNone -> {
+                    // do nothing
+                }
             }
 
-            is LkmSelection.KmiString -> {
-                cmd += " --kmi ${lkm.value}"
+            // output dir
+            if (bootFile != null) {
+                @Suppress("DEPRECATION")
+                val downloadsDir =
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                cmd += " -o ${shellQuote(downloadsDir.absolutePath)}"
             }
 
-            LkmSelection.KmiNone -> {
-                // do nothing
+            partition?.let { part ->
+                cmd += " --partition ${shellQuote(part)}"
             }
+
+            if (allowShell) {
+                cmd += " --allow-shell"
+            }
+            if (enableAdb) {
+                cmd += " --enable-adbd"
+            }
+            if (forceBackup) {
+                cmd += " --backup"
+            }
+
+            val result = flashWithIO(
+                "KSU_PACKAGE_NAME=${shellQuote(BuildConfig.APPLICATION_ID)} ${getKsuDaemonPath()} $cmd",
+                onStdout,
+                onStderr,
+            )
+            Log.i("KernelSU", "install boot result: ${result.isSuccess}")
+
+            // if boot uri is empty, it is direct install, when success, we should show reboot button
+            onFinish(bootUri == null && result.isSuccess, result.code)
+
+            if (bootUri == null && result.isSuccess) {
+                install()
+            }
+
+            return result.isSuccess
+        } finally {
+            bootFile?.delete()
+            lkmFile?.delete()
         }
-
-        // output dir
-        if (bootFile != null) {
-            val downloadsDir =
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-            cmd += " -o $downloadsDir"
-        }
-
-        partition?.let { part ->
-            cmd += " --partition $part"
-        }
-
-        if (allowShell) {
-            cmd += " --allow-shell"
-        }
-        if (enableAdb) {
-            cmd += " --enable-adbd"
-        }
-        if (forceBackup) {
-            cmd += " --backup"
-        }
-
-        val result = flashWithIO("${getKsuDaemonPath()} $cmd", onStdout, onStderr)
-        Log.i("KernelSU", "install boot result: ${result.isSuccess}")
-
-        bootFile?.delete()
-        lkmFile?.delete()
-
-        // if boot uri is empty, it is direct install, when success, we should show reboot button
-        onFinish(bootUri == null && result.isSuccess, result.code)
-
-        if (bootUri == null && result.isSuccess) {
-            install()
-        }
-
-        return result.isSuccess
     }
 
     fun reboot(reason: String = "") {
@@ -629,7 +636,7 @@ class KsuCliRepository(context: Context) {
     fun getSepolicy(pkg: String): String {
         val shell = getRootShell()
         val result =
-            shell.newJob().add("${getKsuDaemonPath()} profile get-sepolicy $pkg")
+            shell.newJob().add("${getKsuDaemonPath()} profile get-sepolicy ${shellQuote(pkg)}")
                 .to(ArrayList(), null)
                 .exec()
         Log.i(TAG, "code: ${result.code}, out: ${result.out}, err: ${result.err}")
@@ -638,7 +645,8 @@ class KsuCliRepository(context: Context) {
 
     fun setSepolicy(pkg: String, rules: String): Boolean {
         val shell = getRootShell()
-        val result = shell.newJob().add("${getKsuDaemonPath()} profile set-sepolicy $pkg '$rules'")
+        val result = shell.newJob()
+            .add("${getKsuDaemonPath()} profile set-sepolicy ${shellQuote(pkg)} ${shellQuote(rules)}")
             .to(ArrayList(), null).exec()
         Log.i(TAG, "set sepolicy result: ${result.code}")
         return result.isSuccess
@@ -653,21 +661,20 @@ class KsuCliRepository(context: Context) {
 
     fun getAppProfileTemplate(id: String): String {
         val shell = getRootShell()
-        return shell.newJob().add("${getKsuDaemonPath()} profile get-template '$id'")
+        return shell.newJob().add("${getKsuDaemonPath()} profile get-template ${shellQuote(id)}")
             .to(ArrayList(), null).exec().out.joinToString("\n")
     }
 
     fun setAppProfileTemplate(id: String, template: String): Boolean {
         val shell = getRootShell()
-        val escapedTemplate = template.replace("\"", "\\\"")
-        val cmd = """${getKsuDaemonPath()} profile set-template "$id" "$escapedTemplate""""
+        val cmd = "${getKsuDaemonPath()} profile set-template ${shellQuote(id)} ${shellQuote(template)}"
         return shell.newJob().add(cmd)
             .to(ArrayList(), null).exec().isSuccess
     }
 
     fun deleteAppProfileTemplate(id: String): Boolean {
         val shell = getRootShell()
-        return shell.newJob().add("${getKsuDaemonPath()} profile delete-template '$id'")
+        return shell.newJob().add("${getKsuDaemonPath()} profile delete-template ${shellQuote(id)}")
             .to(ArrayList(), null).exec().isSuccess
     }
 
@@ -679,7 +686,7 @@ class KsuCliRepository(context: Context) {
 
     fun forceStopApp(packageName: String) {
         val shell = getRootShell()
-        val result = shell.newJob().add("am force-stop $packageName").exec()
+        val result = shell.newJob().add("am force-stop ${shellQuote(packageName)}").exec()
         Log.i(TAG, "force stop $packageName result: $result")
     }
 
@@ -687,7 +694,7 @@ class KsuCliRepository(context: Context) {
         val shell = getRootShell()
         val result =
             shell.newJob()
-                .add("cmd package resolve-activity --brief $packageName | tail -n 1 | xargs cmd activity start-activity -n")
+                .add("cmd package resolve-activity --brief ${shellQuote(packageName)} | tail -n 1 | xargs cmd activity start-activity -n")
                 .exec()
         Log.i(TAG, "launch $packageName result: $result")
     }
@@ -780,7 +787,7 @@ class KsuCliRepository(context: Context) {
     fun addKernelUmountPath(path: String, flags: Int): Boolean {
         val shell = getRootShell()
         val flagsArg = if (flags >= 0) "--flags $flags" else ""
-        val cmd = "${getKsuDaemonPath()} kernel umount add $path $flagsArg"
+        val cmd = "${getKsuDaemonPath()} kernel umount add ${shellQuote(path)} $flagsArg".trim()
         val result = ShellUtils.fastCmdResult(shell, cmd)
         Log.i(TAG, "add umount path $path result: $result")
         return result
@@ -788,7 +795,7 @@ class KsuCliRepository(context: Context) {
 
     fun removeKernelUmountPath(path: String): Boolean {
         val shell = getRootShell()
-        val cmd = "${getKsuDaemonPath()} kernel umount del $path"
+        val cmd = "${getKsuDaemonPath()} kernel umount del ${shellQuote(path)}"
         val result = ShellUtils.fastCmdResult(shell, cmd)
         Log.i(TAG, "remove umount path $path result: $result")
         return result
@@ -808,7 +815,7 @@ class KsuCliRepository(context: Context) {
     fun addUmountConfigUmountPath(path: String, flags: Int): Boolean {
         val shell = getRootShell()
         val flagsArg = if (flags >= 0) "--flags $flags" else ""
-        val cmd = "${getKsuDaemonPath()} umount-config add $path $flagsArg"
+        val cmd = "${getKsuDaemonPath()} umount-config add ${shellQuote(path)} $flagsArg".trim()
         val result = ShellUtils.fastCmdResult(shell, cmd)
         Log.i(TAG, "add umount path $path result: $result")
         return result
@@ -816,7 +823,7 @@ class KsuCliRepository(context: Context) {
 
     fun removeUmountConfigUmountPath(path: String): Boolean {
         val shell = getRootShell()
-        val cmd = "${getKsuDaemonPath()} umount-config del $path"
+        val cmd = "${getKsuDaemonPath()} umount-config del ${shellQuote(path)}"
         val result = ShellUtils.fastCmdResult(shell, cmd)
         Log.i(TAG, "remove umount path $path result: $result")
         return result

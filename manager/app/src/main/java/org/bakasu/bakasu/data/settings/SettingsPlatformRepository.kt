@@ -338,7 +338,7 @@ class SettingsPlatformRepository(
 
     private fun setAdbRoot(enabled: Boolean) {
         if (ksuCliRepository.execKsud("feature set adb_root ${if (enabled) 1 else 0}", true)) {
-            ShellUtils.fastCmd("setprop ctl.restart adbd")
+            ShellUtils.fastCmdResult(ksuCliRepository.getRootShell(), "setprop ctl.restart adbd")
             ksuCliRepository.execKsud("feature save", true)
         }
     }

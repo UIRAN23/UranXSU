@@ -3,14 +3,19 @@ package org.bakasu.bakasu.ui.component.media
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.ImageDecoder
+import android.graphics.Matrix
+import android.graphics.Paint
 import android.graphics.RenderEffect
 import android.graphics.Shader
+import android.graphics.SurfaceTexture
 import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.Drawable
 import android.media.MediaPlayer
 import android.net.Uri
+import android.view.Surface
+import android.view.TextureView
+import android.view.View
 import android.widget.ImageView
-import android.widget.VideoView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -224,7 +229,8 @@ fun VignetteOverlay(
 }
 
 /**
- * Looping lifecycle-aware video background layer.
+ * Looping lifecycle-aware video background layer backed by TextureView so Compose Backdrop
+ * layers (COUI TopBar, Floating Capsule, Dialogs) can sample and blur the video frames live.
  */
 @Composable
 fun VideoBackgroundLayer(
@@ -232,56 +238,151 @@ fun VideoBackgroundLayer(
     dim: Float,
     muted: Boolean,
     revision: Int = 0,
+    blurRadiusDp: Float = 0f,
+    saturation: Float = 1f,
+    grayscale: Boolean = false,
+    scrimColor: Color = Color.Black,
     modifier: Modifier = Modifier,
 ) {
     val owner = LocalLifecycleOwner.current
     key(file.path, file.lastModified(), revision) {
-        val holder = remember { arrayOfNulls<VideoView>(1) }
-        val players = remember { arrayOfNulls<MediaPlayer>(1) }
+        val playerHolder = remember { arrayOfNulls<MediaPlayer>(1) }
+        val surfaceHolder = remember { arrayOfNulls<Surface>(1) }
+        val videoSize = remember { intArrayOf(0, 0) }
         val volume = if (muted) 0f else 1f
+
+        fun applyCenterCropMatrix(view: TextureView) {
+            val vw = videoSize[0]
+            val vh = videoSize[1]
+            val width = view.width
+            val height = view.height
+            if (vw <= 0 || vh <= 0 || width <= 0 || height <= 0) return
+            val scaleX: Float
+            val scaleY: Float
+            if (vw.toFloat() / vh > width.toFloat() / height) {
+                scaleX = (vw.toFloat() / vh) / (width.toFloat() / height)
+                scaleY = 1f
+            } else {
+                scaleX = 1f
+                scaleY = (width.toFloat() / height) / (vw.toFloat() / vh)
+            }
+            val matrix = Matrix().apply {
+                setScale(scaleX, scaleY, width / 2f, height / 2f)
+            }
+            view.setTransform(matrix)
+        }
+
         DisposableEffect(owner) {
             val observer = LifecycleEventObserver { _, event ->
+                val player = playerHolder[0] ?: return@LifecycleEventObserver
                 when (event) {
-                    Lifecycle.Event.ON_START -> holder[0]?.start()
-                    Lifecycle.Event.ON_STOP -> holder[0]?.pause()
+                    Lifecycle.Event.ON_START -> runCatching { if (!player.isPlaying) player.start() }
+                    Lifecycle.Event.ON_STOP -> runCatching { if (player.isPlaying) player.pause() }
                     else -> Unit
                 }
             }
             owner.lifecycle.addObserver(observer)
             onDispose {
                 owner.lifecycle.removeObserver(observer)
-                holder[0]?.stopPlayback()
-                holder[0] = null
-                players[0] = null
+                runCatching { playerHolder[0]?.stop() }
+                runCatching { playerHolder[0]?.release() }
+                playerHolder[0] = null
+                runCatching { surfaceHolder[0]?.release() }
+                surfaceHolder[0] = null
             }
         }
+
         Box(modifier.fillMaxSize()) {
             AndroidView(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .let { if (blurRadiusDp > 0f) it.blur(blurRadiusDp.dp) else it },
                 factory = { context ->
-                    VideoView(context).apply {
-                        holder[0] = this
-                        setOnPreparedListener { player ->
-                            players[0] = player
-                            player.isLooping = true
-                            player.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
-                            player.setVolume(volume, volume)
-                            if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) start()
+                    TextureView(context).apply {
+                        isOpaque = false
+                        surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                            override fun onSurfaceTextureAvailable(
+                                surfaceTexture: SurfaceTexture,
+                                width: Int,
+                                height: Int,
+                            ) {
+                                val surface = Surface(surfaceTexture)
+                                surfaceHolder[0] = surface
+                                val player = MediaPlayer()
+                                playerHolder[0] = player
+                                runCatching {
+                                    player.setDataSource(context, Uri.fromFile(file))
+                                    player.setSurface(surface)
+                                    player.isLooping = true
+                                    player.setVolume(volume, volume)
+                                    player.setOnVideoSizeChangedListener { _, w, h ->
+                                        videoSize[0] = w
+                                        videoSize[1] = h
+                                        post { applyCenterCropMatrix(this@apply) }
+                                    }
+                                    player.setOnPreparedListener { mp ->
+                                        mp.isLooping = true
+                                        mp.setVolume(volume, volume)
+                                        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                                            mp.start()
+                                        }
+                                    }
+                                    player.setOnErrorListener { _, _, _ -> true }
+                                    player.prepareAsync()
+                                }
+                            }
+
+                            override fun onSurfaceTextureSizeChanged(
+                                surface: SurfaceTexture,
+                                width: Int,
+                                height: Int,
+                            ) {
+                                applyCenterCropMatrix(this@apply)
+                            }
+
+                            override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                                runCatching { playerHolder[0]?.stop() }
+                                runCatching { playerHolder[0]?.release() }
+                                playerHolder[0] = null
+                                runCatching { surfaceHolder[0]?.release() }
+                                surfaceHolder[0] = null
+                                return true
+                            }
+
+                            override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
                         }
-                        setOnErrorListener { _, _, _ -> true }
-                        setVideoURI(Uri.fromFile(file))
                     }
                 },
-                update = { _ ->
-                    runCatching { players[0]?.setVolume(volume, volume) }
+                update = { view ->
+                    runCatching { playerHolder[0]?.setVolume(volume, volume) }
+                    if (grayscale || saturation != 1f) {
+                        val paint = Paint().apply {
+                            colorFilter = ColorMatrixColorFilter(
+                                ColorMatrix().apply {
+                                    setSaturation(if (grayscale) 0f else saturation)
+                                },
+                            )
+                        }
+                        view.setLayerType(View.LAYER_TYPE_HARDWARE, paint)
+                    } else {
+                        view.setLayerType(View.LAYER_TYPE_NONE, null)
+                    }
+                    applyCenterCropMatrix(view)
                 },
-                onRelease = { it.stopPlayback() },
+                onRelease = { view ->
+                    view.surfaceTextureListener = null
+                    runCatching { playerHolder[0]?.stop() }
+                    runCatching { playerHolder[0]?.release() }
+                    playerHolder[0] = null
+                    runCatching { surfaceHolder[0]?.release() }
+                    surfaceHolder[0] = null
+                },
             )
             if (dim > 0f) {
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = dim.coerceIn(0f, 1f))),
+                        .background(scrimColor.copy(alpha = dim.coerceIn(0f, 1f))),
                 )
             }
         }

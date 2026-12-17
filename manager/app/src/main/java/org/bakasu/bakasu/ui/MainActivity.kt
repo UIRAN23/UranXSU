@@ -13,18 +13,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.bakasu.bakasu.data.customization.CustomStringsRepository
 import org.bakasu.bakasu.domain.model.StartupState
 import org.bakasu.bakasu.domain.usecase.ApplyLanguageUseCase
 import org.bakasu.bakasu.domain.usecase.EnsureManagerInstalledUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveStartupStateUseCase
 import org.bakasu.bakasu.ui.activity.util.ThemeUtils
 import org.bakasu.bakasu.ui.theme.KernelSUTheme
+import org.bakasu.bakasu.ui.util.LocalCustomStrings
+import org.bakasu.bakasu.ui.util.appString
 import org.bakasu.bakasu.ui.viewmodel.HomeUiAction
 import org.bakasu.bakasu.ui.viewmodel.HomeViewModel
 import org.bakasu.bakasu.ui.viewmodel.ModuleUiAction
@@ -43,6 +47,7 @@ open class MainActivity : ComponentActivity() {
     private val ensureManagerInstalled: EnsureManagerInstalledUseCase by inject()
     private val themeUtils: ThemeUtils by inject()
     private val applyLanguage: ApplyLanguageUseCase by inject()
+    private val customStringsRepository: CustomStringsRepository by inject()
     private val startupState by lazy { observeStartupState() }
 
     private var isInitialized = false
@@ -90,8 +95,8 @@ open class MainActivity : ComponentActivity() {
 
                         is SettingsUiEvent.Message -> {
                             val message = event.formatArg?.let {
-                                getString(event.stringResource, it)
-                            } ?: getString(event.stringResource)
+                                appString(event.stringResource, it)
+                            } ?: appString(event.stringResource)
                             Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
                         }
 
@@ -109,10 +114,13 @@ open class MainActivity : ComponentActivity() {
             if (savedInstanceState == null) intent?.let { intentChannel.trySend(it) }
 
             setContent {
-                KernelSUTheme {
-                    when (val state = startupState.collectAsStateWithLifecycle().value) {
-                        is StartupState.Failed -> StartupFailureContent(state.message)
-                        else -> NavContainer(settingsViewModel, intentChannel)
+                val customStrings = customStringsRepository.overrides.collectAsStateWithLifecycle().value
+                CompositionLocalProvider(LocalCustomStrings provides customStrings) {
+                    KernelSUTheme {
+                        when (val state = startupState.collectAsStateWithLifecycle().value) {
+                            is StartupState.Failed -> StartupFailureContent(state.message)
+                            else -> NavContainer(settingsViewModel, intentChannel)
+                        }
                     }
                 }
             }

@@ -12,11 +12,18 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -25,22 +32,16 @@ import androidx.compose.material.icons.twotone.ExpandMore
 import androidx.compose.material.icons.twotone.FileOpen
 import androidx.compose.material.icons.twotone.FileUpload
 import androidx.compose.material.icons.twotone.Settings
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,25 +49,31 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.first
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.checkbox.Checkbox as CouiCheckbox
+import com.itos.coui.radiobutton.RadioButton as CouiRadioButton
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.LkmSelection
-import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.DialogHandle
 import org.bakasu.bakasu.ui.component.HorizontalPagerWithInteraction
+import org.bakasu.bakasu.ui.component.appTopAppBarContainerColor
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerTopAppBar
+import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
+import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.rememberCustomDialog
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
@@ -76,11 +83,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsChooseDialog
 import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
-import org.bakasu.bakasu.ui.rememberMaterial3BlurBackdrop
-import org.bakasu.bakasu.ui.theme.ThemeConfig
-import org.bakasu.bakasu.ui.theme.blurSource
-import org.bakasu.bakasu.ui.util.LocalBlurState
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.InstallUiEvent
 import org.bakasu.bakasu.ui.viewmodel.InstallViewModel
 import org.koin.compose.koinInject
@@ -94,13 +97,13 @@ fun InstallScreen(
     val viewModel = koinViewModel<InstallViewModel>()
     val installState by viewModel.state.collectAsStateWithLifecycle()
     val environment = installState.environment
-    val themeConfig: ThemeConfig = koinInject()
     val context = LocalContext.current
 
     val pagerState = rememberPagerState(pageCount = { 2 })
     val scope = rememberCoroutineScope()
     val navigator = LocalNavigator.current
     val isGKI = environment.isGki
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     LaunchedEffect(installState.loading, isGKI, preselectedKernelUri) {
         if (installState.loading) return@LaunchedEffect
@@ -111,7 +114,7 @@ fun InstallScreen(
         }
     }
 
-    val failedReboot = stringResource(R.string.failed_reboot)
+    val failedReboot = appStringResource(R.string.failed_reboot)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -124,95 +127,67 @@ fun InstallScreen(
         }
     }
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    LaunchedEffect(scrollBehavior) {
-        val collapsedOffset = snapshotFlow { scrollBehavior.state.heightOffsetLimit }.first { it < 0f }
-        scrollBehavior.state.heightOffset = collapsedOffset
-    }
-
-    Scaffold(
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
+    ExpressiveScaffold(
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         topBar = {
             TopBar(
                 onBack = { navigator.pop() },
-                scrollBehavior = scrollBehavior,
                 selectedTab = pagerState.currentPage,
                 onTabSelected = { scope.launch { pagerState.animateScrollToPage(it) } },
             )
         },
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
     ) { innerPadding ->
+        val topPadding = innerPadding.calculateTopPadding()
+        val bottomPadding = navBarBottom + 16.dp
         HorizontalPagerWithInteraction(
             state = pagerState,
             modifier = Modifier
                 .fillMaxSize()
-                .blurSource(),
+                .padding(innerPadding.withoutTopPadding()),
         ) { page ->
-            CompositionLocalProvider(
-                LocalBlurState provides rememberMaterial3BlurBackdrop(
-                    enableBlur = themeConfig.isEnableBlur,
-                    pagerState = pagerState,
-                    pagerPage = page,
-                ),
-            ) {
-                if (installState.loading) {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .nestedScroll(scrollBehavior.nestedScrollConnection)
-                            .blurSource(),
-                    ) {
-                        item {
-                            Spacer(modifier = Modifier.height(innerPadding.calculateTopPadding()))
-                        }
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(240.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                LoadingIndicator()
-                            }
-                        }
-                        item {
-                            Spacer(modifier = Modifier.height(innerPadding.calculateBottomPadding()))
+            if (installState.loading) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    overscrollEffect = rememberManagerOverscrollEffect(),
+                    contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding),
+                ) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(240.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            LoadingIndicator()
                         }
                     }
-                } else {
-                    when (page) {
-                        0 -> LKMInstallPage(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .nestedScroll(scrollBehavior.nestedScrollConnection)
-                                .blurSource(),
-                            topPadding = innerPadding.calculateTopPadding(),
-                            bottomPadding = innerPadding.calculateBottomPadding(),
-                            isGKI = environment.isGki,
-                            rootAvailable = environment.rootAvailable,
-                            isAbDevice = environment.isAbDevice,
-                            currentKmi = environment.currentKmi,
-                            supportedKmis = environment.supportedKmis,
-                            activeSlotSuffix = environment.activeSlotSuffix,
-                            inactiveSlotSuffix = environment.inactiveSlotSuffix,
-                            availablePartitions = environment.availablePartitions,
-                            defaultPartition = environment.defaultPartition,
-                        )
+                }
+            } else {
+                when (page) {
+                    0 -> LKMInstallPage(
+                        modifier = Modifier.fillMaxSize(),
+                        topPadding = topPadding,
+                        bottomPadding = bottomPadding,
+                        isGKI = environment.isGki,
+                        rootAvailable = environment.rootAvailable,
+                        isAbDevice = environment.isAbDevice,
+                        currentKmi = environment.currentKmi,
+                        supportedKmis = environment.supportedKmis,
+                        activeSlotSuffix = environment.activeSlotSuffix,
+                        inactiveSlotSuffix = environment.inactiveSlotSuffix,
+                        availablePartitions = environment.availablePartitions,
+                        defaultPartition = environment.defaultPartition,
+                    )
 
-                        1 -> Anykernel3InstallPage(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .nestedScroll(scrollBehavior.nestedScrollConnection)
-                                .blurSource(),
-                            topPadding = innerPadding.calculateTopPadding(),
-                            bottomPadding = innerPadding.calculateBottomPadding(),
-                            rootAvailable = environment.rootAvailable,
-                            isAbDevice = environment.isAbDevice,
-                            activeSlotSuffix = environment.activeSlotSuffix,
-                            preselectedKernelUri = preselectedKernelUri,
-                        )
-                    }
+                    1 -> Anykernel3InstallPage(
+                        modifier = Modifier.fillMaxSize(),
+                        topPadding = topPadding,
+                        bottomPadding = bottomPadding,
+                        rootAvailable = environment.rootAvailable,
+                        isAbDevice = environment.isAbDevice,
+                        activeSlotSuffix = environment.activeSlotSuffix,
+                        preselectedKernelUri = preselectedKernelUri,
+                    )
                 }
             }
         }
@@ -222,8 +197,8 @@ fun InstallScreen(
 @Composable
 private fun LKMInstallPage(
     modifier: Modifier = Modifier,
-    topPadding: androidx.compose.ui.unit.Dp,
-    bottomPadding: androidx.compose.ui.unit.Dp,
+    topPadding: Dp,
+    bottomPadding: Dp,
     isGKI: Boolean,
     rootAvailable: Boolean,
     isAbDevice: Boolean,
@@ -236,13 +211,13 @@ private fun LKMInstallPage(
 ) {
     val context = LocalContext.current
     val navigator = LocalNavigator.current
-    val selectFileTip = stringResource(
+    val selectFileTip = appStringResource(
         id = R.string.select_file_tip,
         defaultPartition,
     )
-    val installOnlySupportKoFile = stringResource(R.string.install_only_support_ko_file)
-    val dialogTitle = stringResource(id = android.R.string.dialog_alert_title)
-    val dialogContent = stringResource(id = R.string.install_inactive_slot_warning)
+    val installOnlySupportKoFile = appStringResource(R.string.install_only_support_ko_file)
+    val dialogTitle = appStringResource(id = android.R.string.dialog_alert_title)
+    val dialogContent = appStringResource(id = R.string.install_inactive_slot_warning)
 
     var lkmInstallMethod by remember { mutableStateOf<InstallMethod?>(null) }
     var lkmSelection by remember { mutableStateOf<LkmSelection>(LkmSelection.KmiNone) }
@@ -403,25 +378,23 @@ private fun LKMInstallPage(
 
     LazyColumn(
         modifier = modifier,
+        overscrollEffect = rememberManagerOverscrollEffect(),
+        contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding),
     ) {
-        item {
-            Spacer(modifier = Modifier.height(topPadding))
-        }
-
         item {
             SegmentedColumn {
                 lkmMethods.forEach { method ->
                     val selected = method.javaClass == lkmInstallMethod?.javaClass
                     item(key = method.javaClass) {
                         SettingsBaseWidget(
-                            title = stringResource(id = method.label),
+                            title = appStringResource(id = method.label),
                             description = method.summary,
                             selected = selected,
                             onClick = { onMethodClick(method) },
                             leadingContent = {
-                                RadioButton(
+                                CouiRadioButton(
                                     selected = selected,
-                                    onClick = null,
+                                    enabled = true,
                                 )
                             },
                         )
@@ -437,7 +410,7 @@ private fun LKMInstallPage(
                     topContent = {
                         SettingsBaseWidget(
                             icon = Icons.TwoTone.Settings,
-                            title = stringResource(R.string.advanced_options),
+                            title = appStringResource(R.string.advanced_options),
                             onClick = {
                                 advancedOptionsShown = !advancedOptionsShown
                             },
@@ -458,7 +431,7 @@ private fun LKMInstallPage(
                                 icon = Icons.TwoTone.AutoFixHigh,
                                 items = displayPartitions,
                                 selectedIndex = partitionSelectionIndex,
-                                title = "${stringResource(R.string.install_select_partition)} ($suffix)",
+                                title = "${appStringResource(R.string.install_select_partition)} ($suffix)",
                                 onSelectedIndexChange = {
                                     hasCustomSelected = true
                                     partitionSelectionIndex = it
@@ -471,8 +444,8 @@ private fun LKMInstallPage(
 
                             SettingsBaseWidget(
                                 icon = Icons.TwoTone.FileOpen,
-                                title = stringResource(id = R.string.install_upload_lkm_file),
-                                description = stringResource(id = R.string.install_upload_lkm_file_summary),
+                                title = appStringResource(id = R.string.install_upload_lkm_file),
+                                description = appStringResource(id = R.string.install_upload_lkm_file_summary),
                                 selected = hasLkmUri,
                                 onClick = {
                                     if (hasLkmUri) {
@@ -503,13 +476,13 @@ private fun LKMInstallPage(
                             SettingsBaseWidget(
                                 iconPlaceholder = false,
                                 selected = allowShell,
-                                title = stringResource(id = R.string.allow_shell),
-                                description = stringResource(id = R.string.allow_shell_summary),
+                                title = appStringResource(id = R.string.allow_shell),
+                                description = appStringResource(id = R.string.allow_shell_summary),
                                 onClick = { allowShell = !allowShell },
                                 leadingContent = {
-                                    Checkbox(
+                                    CouiCheckbox(
                                         checked = allowShell,
-                                        onCheckedChange = null,
+                                        enabled = true,
                                     )
                                 },
                             )
@@ -519,13 +492,13 @@ private fun LKMInstallPage(
                             SettingsBaseWidget(
                                 iconPlaceholder = false,
                                 selected = enableAdb,
-                                title = stringResource(id = R.string.enable_adb),
-                                description = stringResource(id = R.string.enable_adb_summary),
+                                title = appStringResource(id = R.string.enable_adb),
+                                description = appStringResource(id = R.string.enable_adb_summary),
                                 onClick = { enableAdb = !enableAdb },
                                 leadingContent = {
-                                    Checkbox(
+                                    CouiCheckbox(
                                         checked = enableAdb,
-                                        onCheckedChange = null,
+                                        enabled = true,
                                     )
                                 },
                             )
@@ -535,13 +508,13 @@ private fun LKMInstallPage(
                             SettingsBaseWidget(
                                 iconPlaceholder = false,
                                 selected = forceBackup,
-                                title = stringResource(id = R.string.install_force_backup),
-                                description = stringResource(id = R.string.install_force_backup_summary),
+                                title = appStringResource(id = R.string.install_force_backup),
+                                description = appStringResource(id = R.string.install_force_backup_summary),
                                 onClick = { forceBackup = !forceBackup },
                                 leadingContent = {
-                                    Checkbox(
+                                    CouiCheckbox(
                                         checked = forceBackup,
-                                        onCheckedChange = null,
+                                        enabled = true,
                                     )
                                 },
                             )
@@ -552,22 +525,20 @@ private fun LKMInstallPage(
         }
 
         item {
-            Button(
+            ManagerActionButton(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 enabled = lkmInstallMethod != null,
                 onClick = onClickNext,
+                style = CouiButtonStyle.Primary,
+                colors = CouiButtonDefaults.primaryColors(),
             ) {
                 Text(
-                    stringResource(id = R.string.install_next),
+                    appStringResource(id = R.string.install_next),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(bottomPadding))
         }
     }
 }
@@ -575,15 +546,15 @@ private fun LKMInstallPage(
 @Composable
 private fun Anykernel3InstallPage(
     modifier: Modifier = Modifier,
-    topPadding: androidx.compose.ui.unit.Dp,
-    bottomPadding: androidx.compose.ui.unit.Dp,
+    topPadding: Dp,
+    bottomPadding: Dp,
     rootAvailable: Boolean,
     isAbDevice: Boolean,
     activeSlotSuffix: String,
     preselectedKernelUri: String?,
 ) {
     val navigator = LocalNavigator.current
-    val summary = stringResource(R.string.horizon_kernel_summary)
+    val summary = appStringResource(R.string.horizon_kernel_summary)
     var ak3InstallMethod by remember { mutableStateOf<InstallMethod?>(null) }
     var skipKsud by remember { mutableStateOf(false) }
     var showSlotSelectionDialog by remember { mutableStateOf(false) }
@@ -637,8 +608,8 @@ private fun Anykernel3InstallPage(
 
     SettingsChooseDialog(
         show = showSlotSelectionDialog && isAbDevice,
-        title = stringResource(R.string.select_slot_title),
-        items = listOf(stringResource(R.string.slot_a), stringResource(R.string.slot_b)),
+        title = appStringResource(R.string.select_slot_title),
+        items = listOf(appStringResource(R.string.slot_a), appStringResource(R.string.slot_b)),
         selectedIndex = when (activeSlotSuffix.removePrefix("_")) {
             "b" -> 1
             else -> 0
@@ -660,11 +631,9 @@ private fun Anykernel3InstallPage(
 
     LazyColumn(
         modifier = modifier,
+        overscrollEffect = rememberManagerOverscrollEffect(),
+        contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding),
     ) {
-        item {
-            Spacer(modifier = Modifier.height(topPadding))
-        }
-
         if (rootAvailable) {
             val horizonSelected = ak3InstallMethod is InstallMethod.HorizonKernel
 
@@ -672,8 +641,8 @@ private fun Anykernel3InstallPage(
                 SegmentedColumn {
                     item {
                         SettingsBaseWidget(
-                            title = stringResource(R.string.GKI_install_methods),
-                            description = stringResource(R.string.ak3_select_zip),
+                            title = appStringResource(R.string.GKI_install_methods),
+                            description = appStringResource(R.string.ak3_select_zip),
                             icon = Icons.TwoTone.FileUpload,
                             selected = horizonSelected,
                             onClick = {
@@ -699,7 +668,7 @@ private fun Anykernel3InstallPage(
                         topContent = {
                             SettingsBaseWidget(
                                 icon = Icons.TwoTone.Settings,
-                                title = stringResource(R.string.advanced_options),
+                                title = appStringResource(R.string.advanced_options),
                                 onClick = {
                                     advancedOptionsShown = !advancedOptionsShown
                                 },
@@ -719,13 +688,13 @@ private fun Anykernel3InstallPage(
                                 SettingsBaseWidget(
                                     iconPlaceholder = false,
                                     selected = skipKsud,
-                                    title = stringResource(id = R.string.skip_ksud),
-                                    description = stringResource(id = R.string.skip_ksud_summary),
+                                    title = appStringResource(id = R.string.skip_ksud),
+                                    description = appStringResource(id = R.string.skip_ksud_summary),
                                     onClick = { skipKsud = !skipKsud },
                                     leadingContent = {
-                                        Checkbox(
+                                        CouiCheckbox(
                                             checked = skipKsud,
-                                            onCheckedChange = null,
+                                            enabled = true,
                                         )
                                     },
                                 )
@@ -737,7 +706,7 @@ private fun Anykernel3InstallPage(
         }
 
         item {
-            Button(
+            ManagerActionButton(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -745,16 +714,14 @@ private fun Anykernel3InstallPage(
                 onClick = {
                     onClickNext()
                 },
+                style = CouiButtonStyle.Primary,
+                colors = CouiButtonDefaults.primaryColors(),
             ) {
                 Text(
-                    stringResource(id = R.string.install_next),
+                    appStringResource(id = R.string.install_next),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(bottomPadding))
         }
     }
 }
@@ -767,7 +734,7 @@ fun rememberSelectKmiDialog(
 ): DialogHandle = rememberCustomDialog { dismiss ->
     SettingsChooseDialog(
         show = true,
-        title = stringResource(R.string.select_kmi),
+        title = appStringResource(R.string.select_kmi),
         items = supportedKmi,
         selectedIndex = -1,
         onDismiss = dismiss,
@@ -781,42 +748,40 @@ fun rememberSelectKmiDialog(
 @Composable
 private fun TopBar(
     onBack: () -> Unit = {},
-    scrollBehavior: TopAppBarScrollBehavior,
     selectedTab: Int,
     onTabSelected: (Int) -> Unit,
 ) {
-    AppTopAppBar(
-        containerColor = Color.Transparent,
-        title = {
-            Text(stringResource(R.string.install))
-        },
-        navigationIcon = {
-            AppBackButton(
-                onClick = onBack,
-            )
-        },
-        scrollBehavior = scrollBehavior,
-        belowBar = {
+    Column {
+        ManagerTopAppBar(
+            title = appStringResource(R.string.install),
+            navigationIcon = {
+                AppBackButton(
+                    onClick = onBack,
+                )
+            },
+        )
+        Surface(color = appTopAppBarContainerColor()) {
             PrimaryTabRow(
                 selectedTabIndex = selectedTab.coerceAtMost(1),
                 containerColor = Color.Transparent,
+                divider = {},
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { onTabSelected(0) },
                     unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = { Text(stringResource(R.string.Lkm_install_methods)) },
+                    text = { Text(appStringResource(R.string.Lkm_install_methods)) },
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { onTabSelected(1) },
                     unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = { Text(stringResource(R.string.GKI_install_methods)) },
+                    text = { Text(appStringResource(R.string.GKI_install_methods)) },
                 )
             }
-        },
-    )
+        }
+    }
 }
 
 private fun isKoFile(context: Context, uri: Uri): Boolean {

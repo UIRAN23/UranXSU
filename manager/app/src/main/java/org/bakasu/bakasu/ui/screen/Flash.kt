@@ -15,35 +15,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Error
-import androidx.compose.material.icons.twotone.Info
-import androidx.compose.material.icons.twotone.Save
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,14 +38,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.theme.CouiTheme
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -80,26 +67,21 @@ import org.bakasu.bakasu.domain.usecase.ExtractModuleNameUseCase
 import org.bakasu.bakasu.domain.usecase.IsLateLoadModeUseCase
 import org.bakasu.bakasu.domain.usecase.IsModuleUriAccessibleUseCase
 import org.bakasu.bakasu.ui.component.FlashOutputScreen
+import org.bakasu.bakasu.ui.component.coui.CouiCardFrame
 import org.bakasu.bakasu.ui.component.rememberCustomDialog
-import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
-import org.bakasu.bakasu.ui.theme.CardConfig
-import org.bakasu.bakasu.ui.theme.ThemeConfig
-import org.bakasu.bakasu.ui.theme.blurEffect
-import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
-import org.bakasu.bakasu.ui.util.LocalSnackbarHost
+import org.bakasu.bakasu.ui.util.appString
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.FlashState
 import org.bakasu.bakasu.ui.viewmodel.FlashUiAction
 import org.bakasu.bakasu.ui.viewmodel.FlashViewModel
 import org.bakasu.bakasu.ui.viewmodel.FlashingStatus
-import org.bakasu.bakasu.ui.viewmodel.ModuleInstallStatus
 import org.bakasu.bakasu.ui.viewmodel.ModuleUiAction
 import org.bakasu.bakasu.ui.viewmodel.ModuleViewModel
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FlashScreen(flashIt: FlashIt) {
     val extractModuleName = koinInject<ExtractModuleNameUseCase>()
@@ -139,11 +121,7 @@ fun FlashScreen(flashIt: FlashIt) {
     var hasUpdateExecuted by rememberSaveable { mutableStateOf(false) }
     var hasUpdateCompleted by rememberSaveable { mutableStateOf(false) }
 
-    val snackBarHost = LocalSnackbarHost.current
     val scope = rememberCoroutineScope()
-    val scrollState = rememberScrollState()
-    val scrollBehavior =
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val viewModel: ModuleViewModel = koinViewModel()
     val flashViewModel: FlashViewModel = koinViewModel()
     val moduleUiState by viewModel.state.collectAsStateWithLifecycle()
@@ -151,51 +129,40 @@ fun FlashScreen(flashIt: FlashIt) {
     val hasMetaModule = moduleUiState.metaModuleStatus == MetaModuleStatus.ACTIVE
     val isLateLoadMode = koinInject<IsLateLoadModeUseCase>()
 
-    val errorCodeString = stringResource(R.string.error_code)
-    val checkLogString = stringResource(R.string.check_log)
-    val logSavedString = stringResource(R.string.log_saved)
-    val installingModuleString = stringResource(R.string.installing_module)
+    val errorCodeString = appStringResource(R.string.error_code)
+    val checkLogString = appStringResource(R.string.check_log)
+    val installingModuleString = appStringResource(R.string.installing_module)
 
     val alertDialog = rememberCustomDialog { dismiss: () -> Unit ->
         val uriHandler = LocalUriHandler.current
-        AlertDialog(
+        val backdrop = rememberCouiWindowBackdrop()
+        CouiDialog(
+            visible = true,
             onDismissRequest = { dismiss() },
-            icon = {
-                Icon(Icons.TwoTone.Info, contentDescription = null)
-            },
-            title = {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Text(text = stringResource(R.string.warning_of_meta_module_title))
-                }
-            },
-            text = {
-                Text(text = stringResource(R.string.warning_of_meta_module_summary))
-            },
-            confirmButton = {
-                FilledTonalButton(onClick = { dismiss() }) {
-                    Text(text = stringResource(id = android.R.string.ok))
-                }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = {
+            title = appStringResource(R.string.warning_of_meta_module_title),
+            message = appStringResource(R.string.warning_of_meta_module_summary),
+            confirmAction = CouiDialogAction(
+                text = appStringResource(android.R.string.ok),
+                onClick = { dismiss() },
+                style = CouiButtonStyle.Primary,
+            ),
+            dismissAction = CouiDialogAction(
+                text = appStringResource(R.string.learn_more),
+                onClick = {
                     uriHandler.openUri("https://kernelsu.org/guide/metamodule.html")
-                }) {
-                    Text(text = stringResource(id = R.string.learn_more))
-                }
+                },
+            ),
+            backdrop = backdrop,
+            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+                CouiDialogDefaults.material(CouiTheme.isDark)
+            } else {
+                null
             },
         )
     }
 
     // 当前模块安装状态
     val currentStatus = flashUiState.moduleInstallStatus
-
-    LaunchedEffect(Unit) {
-        scrollBehavior.state.heightOffset = scrollBehavior.state.heightOffsetLimit
-    }
 
     // 重置状态
     LaunchedEffect(flashIt) {
@@ -481,33 +448,31 @@ fun JailbreakFlashWarningDialog(
         }
     }
 
-    AlertDialog(
+    val backdrop = rememberCouiWindowBackdrop()
+    CouiDialog(
+        visible = true,
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(android.R.string.dialog_alert_title)) },
-        text = {
-            Text(
-                stringResource(R.string.jailbreak_flash_warning),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                enabled = countdown == 0,
-            ) {
-                Text(
-                    if (countdown > 0) {
-                        stringResource(R.string.jailbreak_flash_warning_countdown, countdown)
-                    } else {
-                        stringResource(R.string.install_next)
-                    },
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
-            }
+        title = appStringResource(android.R.string.dialog_alert_title),
+        message = appStringResource(R.string.jailbreak_flash_warning),
+        confirmAction = CouiDialogAction(
+            text = if (countdown > 0) {
+                appStringResource(R.string.jailbreak_flash_warning_countdown, countdown)
+            } else {
+                appStringResource(R.string.install_next)
+            },
+            enabled = countdown == 0,
+            onClick = onConfirm,
+            style = CouiButtonStyle.Primary,
+        ),
+        dismissAction = CouiDialogAction(
+            text = appStringResource(android.R.string.cancel),
+            onClick = onDismiss,
+        ),
+        backdrop = backdrop,
+        material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+            CouiDialogDefaults.material(CouiTheme.isDark)
+        } else {
+            null
         },
     )
 }
@@ -522,8 +487,6 @@ fun ModuleInstallProgressBar(
     status: FlashingStatus,
     failedModules: List<String>,
 ) {
-    val themeConfig: ThemeConfig = koinInject()
-    val cardConfig: CardConfig = koinInject()
     val progressColor = when (status) {
         FlashingStatus.FLASHING -> MaterialTheme.colorScheme.primary
         FlashingStatus.SUCCESS -> MaterialTheme.colorScheme.tertiary
@@ -535,26 +498,10 @@ fun ModuleInstallProgressBar(
         label = "InstallProgress",
     )
 
-    Card(
+    CouiCardFrame(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
-            .then(
-                if (cardConfig.flashCardBackgroundEnabled) {
-                    Modifier.renderBackgroundBlur(MaterialTheme.colorScheme.surfaceBright)
-                } else {
-                    Modifier
-                },
-            ),
-        colors = CardDefaults.cardColors(
-            containerColor = if (themeConfig.isEnableBlurExp || !cardConfig.flashCardBackgroundEnabled) {
-                Color.Transparent
-            } else {
-                MaterialTheme.colorScheme.surfaceBright.copy(
-                    alpha = cardConfig.cardAlpha,
-                )
-            },
-        ),
+            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
     ) {
         Column(
             modifier = Modifier
@@ -568,7 +515,7 @@ fun ModuleInstallProgressBar(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = currentModuleName.ifEmpty { stringResource(R.string.module) },
+                    text = currentModuleName.ifEmpty { appStringResource(R.string.module) },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -613,7 +560,7 @@ fun ModuleInstallProgressBar(
                         Spacer(modifier = Modifier.width(4.dp))
 
                         Text(
-                            text = stringResource(R.string.module_failed_count, failedModules.size),
+                            text = appStringResource(R.string.module_failed_count, failedModules.size),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -645,74 +592,6 @@ fun ModuleInstallProgressBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun TopBar(
-    status: FlashingStatus,
-    moduleStatus: ModuleInstallStatus = ModuleInstallStatus(),
-    onBack: () -> Unit,
-    onSave: () -> Unit = {},
-    scrollBehavior: TopAppBarScrollBehavior,
-) {
-    val themeConfig: ThemeConfig = koinInject()
-    val cardConfig: CardConfig = koinInject()
-    val statusColor = when (status) {
-        FlashingStatus.FLASHING -> MaterialTheme.colorScheme.primary
-        FlashingStatus.SUCCESS -> MaterialTheme.colorScheme.tertiary
-        FlashingStatus.FAILED -> MaterialTheme.colorScheme.error
-    }
-
-    LargeFlexibleTopAppBar(
-        modifier = Modifier.blurEffect(),
-        title = {
-            Text(
-                text = stringResource(status.resId),
-                color = statusColor,
-            )
-        },
-        subtitle = {
-            if (moduleStatus.failedModules.isNotEmpty()) {
-                Text(
-                    text = stringResource(
-                        R.string.module_failed_count,
-                        moduleStatus.failedModules.size,
-                    ),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        navigationIcon = {
-            AppBackButton(
-                onClick = onBack,
-            )
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor =
-                if (themeConfig.isEnableBlur) {
-                    Color.Transparent
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer.copy(cardConfig.cardAlpha)
-                },
-            scrolledContainerColor =
-                if (themeConfig.isEnableBlur) {
-                    Color.Transparent
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer.copy(cardConfig.cardAlpha)
-                },
-        ),
-        actions = {
-            IconButton(onClick = onSave) {
-                Icon(
-                    imageVector = Icons.TwoTone.Save,
-                    contentDescription = stringResource(id = R.string.save_log),
-                )
-            }
-        },
-        windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
-        scrollBehavior = scrollBehavior,
-    )
-}
-
 suspend fun getModuleNameFromUri(
     context: android.content.Context,
     uri: String,
@@ -722,14 +601,14 @@ suspend fun getModuleNameFromUri(
     return withContext(Dispatchers.IO) {
         try {
             if (uri.isBlank()) {
-                return@withContext context.getString(R.string.unknown_module)
+                return@withContext context.appString(R.string.unknown_module)
             }
             if (!isModuleUriAccessible(uri)) {
-                return@withContext context.getString(R.string.unknown_module)
+                return@withContext context.appString(R.string.unknown_module)
             }
             extractModuleName(uri)
         } catch (_: Exception) {
-            context.getString(R.string.unknown_module)
+            context.appString(R.string.unknown_module)
         }
     }
 }

@@ -7,13 +7,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,21 +33,16 @@ import androidx.compose.material.icons.twotone.ExpandMore
 import androidx.compose.material.icons.twotone.Link
 import androidx.compose.material.icons.twotone.OpenInBrowser
 import androidx.compose.material.icons.twotone.PlayArrow
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -59,14 +60,14 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
@@ -88,14 +89,19 @@ import org.bakasu.bakasu.domain.model.documentPolicy
 import org.bakasu.bakasu.domain.usecase.GetLastScriptRunUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveAssetDownloadUseCase
 import org.bakasu.bakasu.ui.activity.PermissionRequestInterface
-import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.CatalogCard
 import org.bakasu.bakasu.ui.component.GithubMarkdown
 import org.bakasu.bakasu.ui.component.HorizontalPagerWithInteraction
-import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
-import org.bakasu.bakasu.ui.component.TopBarIconPill
 import org.bakasu.bakasu.ui.component.WarningCard
 import org.bakasu.bakasu.ui.component.appTopAppBarContainerColor
+import org.bakasu.bakasu.ui.component.coui.CouiSnackBarHost
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerLargeTopAppBar
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarButton
+import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
+import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
 import org.bakasu.bakasu.ui.component.moduleAssetDetails
 import org.bakasu.bakasu.ui.component.rememberRepositoryInstallDialog
 import org.bakasu.bakasu.ui.component.repositoryErrorText
@@ -106,10 +112,9 @@ import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Navigator
 import org.bakasu.bakasu.ui.navigation.Route
-import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.LocalPermissionRequestInterface
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.ModuleDetailUiAction
 import org.bakasu.bakasu.ui.viewmodel.ModuleDetailUiState
 import org.bakasu.bakasu.ui.viewmodel.ModuleDetailViewModel
@@ -137,43 +142,44 @@ fun OnlineModuleDetailScreen(
     val module = state.module
     if (module == null) {
         val navigator = LocalNavigator.current
-        val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
-            rememberTopAppBarState(
-                initialHeightOffset = -154f,
-                initialHeightOffsetLimit = -154f,
-            ),
-        )
-        Scaffold(
-            modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        val scrollBehavior = rememberManagerTopBarScrollBehavior()
+        val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        ExpressiveScaffold(
             topBar = {
-                AppTopAppBar(
-                    title = {
-                        Text(
-                            stringResource(R.string.module_repo),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
+                ManagerLargeTopAppBar(
+                    title = appStringResource(R.string.module_repo),
                     navigationIcon = { AppBackButton(onClick = { navigator.pop() }) },
-                    scrollBehavior = scroll,
+                    scrollBehavior = scrollBehavior,
                 )
             },
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            contentWindowInsets = adaptiveScaffoldWindowInsets(),
-            snackbarHost = { SwipeableSnackbarHost(hostState = LocalSnackbarHost.current) },
+            contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+            snackbarHost = { CouiSnackBarHost(hostState = LocalSnackbarHost.current) },
+            topBarScrollBehavior = scrollBehavior,
             content = { padding: PaddingValues ->
-                Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding.withoutTopPadding())
+                        .padding(top = padding.calculateTopPadding(), bottom = navBarBottom + 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     if (state.loading) {
                         LoadingIndicator()
                     } else {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
                             Text(
-                                stringResource(state.error?.resId ?: R.string.repo_error_network),
+                                appStringResource(state.error?.resId ?: R.string.repo_error_network),
                             )
                             if (state.error != ModuleCatalogFailure.NotFound) {
-                                FilledTonalButton(onClick = { viewModel.dispatch(ModuleDetailUiAction.Retry) }) {
-                                    Text(stringResource(R.string.network_retry))
+                                ManagerActionButton(
+                                    onClick = { viewModel.dispatch(ModuleDetailUiAction.Retry) },
+                                    style = CouiButtonStyle.Secondary,
+                                    colors = CouiButtonDefaults.secondaryColors(),
+                                ) {
+                                    Text(appStringResource(R.string.network_retry))
                                 }
                             }
                         }
@@ -191,45 +197,40 @@ fun OnlineModuleDetailScreen(
 private fun OnlineModuleDetailContent(module: CatalogModule, viewModel: ModuleDetailViewModel) {
     val coroutineScope = rememberCoroutineScope()
 
-    val tabTitles = listOf(stringResource(R.string.readme), stringResource(R.string.release), stringResource(R.string.info))
+    val tabTitles = listOf(
+        appStringResource(R.string.readme),
+        appStringResource(R.string.release),
+        appStringResource(R.string.info),
+    )
     val uriHandler = LocalUriHandler.current
     val pagerState = rememberPagerState(pageCount = { tabTitles.size })
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
-        rememberTopAppBarState(
-            initialHeightOffset = -154f,
-            initialHeightOffsetLimit = -154f,
-        ),
-    )
+    val nestedScrollConnection = remember { object : NestedScrollConnection {} }
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     BackHandler(pagerState.currentPage != 0) {
         coroutineScope.launch { pagerState.animateScrollToPage(0) }
     }
     val navigator = LocalNavigator.current
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    ExpressiveScaffold(
         topBar = {
-            AppTopAppBar(
-                title = {
-                    Text(
-                        text = module.moduleName,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = { AppBackButton(onClick = { navigator.pop() }) },
-                actions = {
-                    TopBarIconPill(onClick = { uriHandler.openUri(module.pageUrl) }) {
-                        Icon(
-                            imageVector = Icons.TwoTone.OpenInBrowser,
-                            contentDescription = stringResource(R.string.open_module_home_page),
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-                belowBar = {
+            Column {
+                org.bakasu.bakasu.ui.component.coui.ManagerTopAppBar(
+                    title = module.moduleName,
+                    navigationIcon = { AppBackButton(onClick = { navigator.pop() }) },
+                    actions = {
+                        ManagerTopBarButton(onClick = { uriHandler.openUri(module.pageUrl) }) {
+                            Icon(
+                                imageVector = Icons.TwoTone.OpenInBrowser,
+                                contentDescription = appStringResource(R.string.open_module_home_page),
+                            )
+                        }
+                    },
+                )
+                Surface(color = appTopAppBarContainerColor()) {
                     PrimaryTabRow(
                         selectedTabIndex = pagerState.currentPage,
-                        containerColor = appTopAppBarContainerColor(),
+                        containerColor = Color.Transparent,
+                        divider = {},
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         tabTitles.forEachIndexed { index, title ->
@@ -241,29 +242,35 @@ private fun OnlineModuleDetailContent(module: CatalogModule, viewModel: ModuleDe
                             )
                         }
                     }
-                },
-            )
+                }
+            }
         },
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
-        snackbarHost = { SwipeableSnackbarHost(hostState = LocalSnackbarHost.current) },
-        content = { innerPadding: PaddingValues ->
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        snackbarHost = { CouiSnackBarHost(hostState = LocalSnackbarHost.current) },
+        content = { scaffoldPadding: PaddingValues ->
+            val innerPadding = PaddingValues(
+                start = scaffoldPadding.calculateStartPadding(LocalLayoutDirection.current),
+                top = scaffoldPadding.calculateTopPadding(),
+                end = scaffoldPadding.calculateEndPadding(LocalLayoutDirection.current),
+                bottom = navBarBottom,
+            )
             HorizontalPagerWithInteraction(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize().blurSource(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(scaffoldPadding.withoutTopPadding()),
             ) { page ->
                 when (page) {
-                    0 -> ReadmeTab(module, scrollBehavior.nestedScrollConnection, innerPadding, viewModel)
+                    0 -> ReadmeTab(module, nestedScrollConnection, innerPadding, viewModel)
 
                     1 -> ReleasesTab(
                         module,
-                        scrollBehavior.nestedScrollConnection,
+                        nestedScrollConnection,
                         innerPadding,
                         viewModel,
                     )
 
-                    2 -> InfoTab(module, scrollBehavior.nestedScrollConnection, innerPadding, viewModel)
+                    2 -> InfoTab(module, nestedScrollConnection, innerPadding, viewModel)
                 }
             }
         },
@@ -281,10 +288,10 @@ fun InfoTab(
     val state = viewModel?.state?.collectAsStateWithLifecycle()?.value
     val metadata = module.registryMetadata
     val layoutDirection = LocalLayoutDirection.current
-    val authorTitle = stringResource(R.string.author)
-    val sourceTitle = stringResource(R.string.source_code)
-    val infoTitle = stringResource(R.string.info)
-    val repositoryTitle = stringResource(R.string.module_repo)
+    val authorTitle = appStringResource(R.string.author)
+    val sourceTitle = appStringResource(R.string.source_code)
+    val infoTitle = appStringResource(R.string.info)
+    val repositoryTitle = appStringResource(R.string.module_repo)
     val info = buildList {
         metadata?.let {
             it.stars?.let { stars ->
@@ -300,6 +307,7 @@ fun InfoTab(
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(nestedScrollConnection),
+        overscrollEffect = rememberManagerOverscrollEffect(),
         contentPadding = PaddingValues(
             top = innerPadding.calculateTopPadding() + 16.dp,
             start = innerPadding.calculateStartPadding(layoutDirection),
@@ -312,7 +320,7 @@ fun InfoTab(
             lazySegmentColumn(listOf(module.moduleId), key = { _, id -> "script-history:$id" }) { _, id ->
                 val history = koinInject<GetLastScriptRunUseCase>()
                 val lastRun = remember(id, history) { history.observe(id) }.collectAsStateWithLifecycle(initialValue = null).value
-                SettingsBaseWidget(title = stringResource(R.string.module_repo_script_badge), description = scriptLastRunText(lastRun), iconPlaceholder = false)
+                SettingsBaseWidget(title = appStringResource(R.string.module_repo_script_badge), description = scriptLastRunText(lastRun), iconPlaceholder = false)
             }
             item(key = "script-history-spacing") { Spacer(Modifier.height(8.dp)) }
         }
@@ -326,7 +334,7 @@ fun InfoTab(
             lazySegmentColumn(listOf(module.sourceUrl), title = sourceTitle, key = { _, _ -> "source" }) { _, url ->
                 ModuleInfoLink(
                     metadata?.sourceFullName?.takeIf(String::isNotBlank) ?: url,
-                    metadata?.sourceCommit?.takeIf(String::isNotBlank)?.let { stringResource(R.string.repo_source_commit, it.take(12)) },
+                    metadata?.sourceCommit?.takeIf(String::isNotBlank)?.let { appStringResource(R.string.repo_source_commit, it.take(12)) },
                     url,
                 )
             }
@@ -334,7 +342,7 @@ fun InfoTab(
         }
         if (info.isNotEmpty()) {
             lazySegmentColumn(info, title = infoTitle, key = { _, row -> "info:${row.title}" }) { _, row ->
-                ModuleInfoLink(stringResource(row.title), row.description, row.url, row.allowHttp)
+                ModuleInfoLink(appStringResource(row.title), row.description, row.url, row.allowHttp)
             }
             item(key = "info-spacing") { Spacer(Modifier.height(8.dp)) }
         }
@@ -359,14 +367,16 @@ private fun ModuleInfoLink(title: String, description: String?, url: String?, al
         iconPlaceholder = false,
     ) {
         if (link != null) {
-            FilledTonalButton(
+            ManagerActionButton(
                 modifier = Modifier.defaultMinSize(minWidth = 52.dp, minHeight = 32.dp),
                 onClick = { uriHandler.openUri(link) },
-                contentPadding = ButtonDefaults.TextButtonContentPadding,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+                style = CouiButtonStyle.Secondary,
+                colors = CouiButtonDefaults.secondaryColors(),
             ) {
                 Icon(
                     Icons.TwoTone.Link,
-                    contentDescription = stringResource(R.string.repo_open_link, title),
+                    contentDescription = appStringResource(R.string.repo_open_link, title),
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -380,18 +390,23 @@ private fun DetailNotice(module: CatalogModule, state: ModuleDetailUiState?, vie
     val cached = module.registryMetadata?.fromCache == true || failure != null
     val stale = module.registryMetadata?.healthStale == true
     if (!cached && !stale && state?.error == null) return
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        if (cached) Text(stringResource(R.string.repo_using_cache), style = MaterialTheme.typography.bodySmall)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (cached) Text(appStringResource(R.string.repo_using_cache), style = MaterialTheme.typography.bodySmall)
         if (stale) {
-            WarningCard(message = stringResource(R.string.repo_health_stale))
+            WarningCard(message = appStringResource(R.string.repo_health_stale))
         }
         if (failure != null) {
             Text(repositoryErrorText(failure), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         } else if (state?.error != null) {
-            Text(stringResource(R.string.repo_detail_error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            Text(appStringResource(R.string.repo_detail_error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
-        TextButton(onClick = { viewModel?.dispatch(ModuleDetailUiAction.Retry) }, enabled = state?.loading != true) {
-            Text(stringResource(R.string.network_retry))
+        ManagerActionButton(
+            onClick = { viewModel?.dispatch(ModuleDetailUiAction.Retry) },
+            enabled = state?.loading != true,
+            style = CouiButtonStyle.Secondary,
+            colors = CouiButtonDefaults.secondaryColors(),
+        ) {
+            Text(appStringResource(R.string.network_retry))
         }
     }
 }
@@ -409,6 +424,7 @@ fun ReleasesTab(
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(nestedScrollConnection),
+        overscrollEffect = rememberManagerOverscrollEffect(),
         contentPadding = PaddingValues(
             top = innerPadding.calculateTopPadding() + 12.dp,
             start = innerPadding.calculateStartPadding(layoutDirection),
@@ -419,7 +435,7 @@ fun ReleasesTab(
         item(key = "status") { DetailNotice(module, state, viewModel) }
         if (module.detailLoaded && module.releases.isEmpty()) {
             item(key = "empty") {
-                Text(stringResource(R.string.repo_no_releases), modifier = Modifier.padding(16.dp))
+                Text(appStringResource(R.string.repo_no_releases), modifier = Modifier.padding(16.dp))
             }
         }
         module.releases.forEach { release ->
@@ -458,8 +474,8 @@ private fun LazyListScope.releaseGroup(module: CatalogModule, release: ModuleRel
             add(
                 "release" to {
                     ModuleInfoLink(
-                        stringResource(R.string.repo_release_page),
-                        release.tagCommit.takeIf(String::isNotBlank)?.let { stringResource(R.string.repo_source_commit, it.take(12)) },
+                        appStringResource(R.string.repo_release_page),
+                        release.tagCommit.takeIf(String::isNotBlank)?.let { appStringResource(R.string.repo_source_commit, it.take(12)) },
                         releaseUrl,
                     )
                 },
@@ -499,6 +515,7 @@ private fun ReadmeTab(
     ) {
         LazyColumn(
             Modifier.fillMaxSize().nestedScroll(nestedScrollConnection),
+            overscrollEffect = rememberManagerOverscrollEffect(),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding(),
                 bottom = innerPadding.calculateBottomPadding() + 16.dp,
@@ -509,19 +526,27 @@ private fun ReadmeTab(
                 documentLoading -> Unit
 
                 documentFailed -> item(key = "error") {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.repo_document_error))
-                        TextButton(onClick = {
-                            if (!module.detailLoaded) viewModel.dispatch(ModuleDetailUiAction.Retry) else viewModel.loadReadme(retry = true)
-                        }) {
-                            Text(stringResource(R.string.network_retry))
+                    Column(
+                        Modifier.fillMaxWidth().padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(appStringResource(R.string.repo_document_error))
+                        ManagerActionButton(
+                            onClick = {
+                                if (!module.detailLoaded) viewModel.dispatch(ModuleDetailUiAction.Retry) else viewModel.loadReadme(retry = true)
+                            },
+                            style = CouiButtonStyle.Secondary,
+                            colors = CouiButtonDefaults.secondaryColors(),
+                        ) {
+                            Text(appStringResource(R.string.network_retry))
                         }
                     }
                 }
 
                 content.isBlank() -> item(key = "empty") {
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.repo_no_readme))
+                        Text(appStringResource(R.string.repo_no_readme))
                     }
                 }
 
@@ -582,11 +607,11 @@ private fun ReleaseAsset(module: CatalogModule, release: ModuleRelease, asset: M
     val downloading = download?.status == DownloadStatus.PENDING || download?.status == DownloadStatus.DOWNLOADING
     val progress = (download?.progress ?: 0).coerceIn(0, 100)
     val downloadDescription = if (downloading) {
-        stringResource(R.string.repo_download_progress, asset.name, progress)
+        appStringResource(R.string.repo_download_progress, asset.name, progress)
     } else if (module.isScript) {
-        stringResource(R.string.script_run)
+        appStringResource(R.string.script_run)
     } else {
-        stringResource(R.string.repo_download_asset, asset.name)
+        appStringResource(R.string.repo_download_asset, asset.name)
     }
     val onClick = {
         if (!downloading) {
@@ -605,9 +630,9 @@ private fun ReleaseAsset(module: CatalogModule, release: ModuleRelease, asset: M
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         descriptionColumnContent = {
             asset.expected?.let { expected ->
-                val fullHash = stringResource(R.string.repo_sha256, expected.sha256)
+                val fullHash = appStringResource(R.string.repo_sha256, expected.sha256)
                 Text(
-                    text = stringResource(R.string.repo_sha256, expected.sha256.take(12) + "…" + expected.sha256.takeLast(8)),
+                    text = appStringResource(R.string.repo_sha256, expected.sha256.take(12) + "…" + expected.sha256.takeLast(8)),
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -617,23 +642,25 @@ private fun ReleaseAsset(module: CatalogModule, release: ModuleRelease, asset: M
             if (release.immutable) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(Icons.Outlined.Verified, contentDescription = null, modifier = Modifier.size(14.dp))
-                    Text(stringResource(R.string.repo_immutable_release), style = MaterialTheme.typography.bodySmall)
+                    Text(appStringResource(R.string.repo_immutable_release), style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
     ) {
-        FilledTonalButton(
+        ManagerActionButton(
             modifier = Modifier.semantics { contentDescription = downloadDescription },
             onClick = onClick,
             enabled = !downloading,
-            contentPadding = ButtonDefaults.TextButtonContentPadding,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            style = CouiButtonStyle.Secondary,
+            colors = CouiButtonDefaults.secondaryColors(),
         ) {
             if (downloading) {
                 CircularProgressIndicator(progress = { progress / 100f }, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
             } else {
                 Icon(if (module.isScript) Icons.TwoTone.PlayArrow else Icons.TwoTone.Download, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (module.isScript) R.string.script_run else R.string.repo_download), style = MaterialTheme.typography.labelMedium)
+                Text(appStringResource(if (module.isScript) R.string.script_run else R.string.repo_download), style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -658,14 +685,16 @@ private fun ReleaseNotes(module: CatalogModule, release: ModuleRelease, state: R
     val documentLoading = document == null && release.changelogUrl.isNotBlank() && (state == null || state.loading)
     val documentFailed = state?.details?.notesFailed == true
     Column(Modifier.fillMaxWidth()) {
-        TextButton(
+        ManagerActionButton(
             onClick = { expanded = !expanded },
             modifier = Modifier.fillMaxWidth(),
+            style = CouiButtonStyle.Secondary,
+            colors = CouiButtonDefaults.secondaryColors(),
         ) {
-            Text(stringResource(R.string.show_detail_or_hide_detail), modifier = Modifier.weight(1f))
+            Text(appStringResource(R.string.show_detail_or_hide_detail), modifier = Modifier.weight(1f))
             Icon(
                 imageVector = if (expanded) Icons.TwoTone.ExpandLess else Icons.TwoTone.ExpandMore,
-                contentDescription = stringResource(if (expanded) R.string.repo_collapse_changelog else R.string.repo_expand_changelog),
+                contentDescription = appStringResource(if (expanded) R.string.repo_collapse_changelog else R.string.repo_expand_changelog),
             )
         }
         if (expanded) {
@@ -673,10 +702,17 @@ private fun ReleaseNotes(module: CatalogModule, release: ModuleRelease, state: R
                 when {
                     documentLoading -> LoadingIndicator()
 
-                    documentFailed -> Column {
-                        Text(stringResource(R.string.repo_changelog_error))
-                        TextButton(onClick = { viewModel?.loadReleaseDetails(release, retry = true) }) {
-                            Text(stringResource(R.string.network_retry))
+                    documentFailed -> Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(appStringResource(R.string.repo_changelog_error))
+                        ManagerActionButton(
+                            onClick = { viewModel?.loadReleaseDetails(release, retry = true) },
+                            style = CouiButtonStyle.Secondary,
+                            colors = CouiButtonDefaults.secondaryColors(),
+                        ) {
+                            Text(appStringResource(R.string.network_retry))
                         }
                     }
 

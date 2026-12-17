@@ -13,19 +13,14 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -36,18 +31,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.textfield.UnderlinedTextField
+import com.itos.coui.theme.CouiTheme
 import org.bakasu.bakasu.R
-import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
+import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
+import org.bakasu.bakasu.ui.util.appStringResource
 
 @Composable
 fun WebUIScreen(webUIState: WebUIState) {
@@ -156,30 +156,36 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
         webUIState.onFileChooserResult(uris)
     }
 
+    val backdrop = rememberCouiWindowBackdrop()
+    val dialogMaterial = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+        CouiDialogDefaults.material(CouiTheme.isDark)
+    } else {
+        null
+    }
+
     when (val event = webUIState.uiEvent) {
         is WebUIEvent.ShowAlert -> {
             var showDialog by remember(event) { mutableStateOf(true) }
 
             if (showDialog) {
-                AlertDialog(
+                CouiDialog(
+                    visible = true,
                     onDismissRequest = {
                         webUIState.onAlertResult()
                         showDialog = false
                     },
-                    title = {
-                        Text(text = stringResource(R.string.module_webui_alert, webUIState.moduleName))
-                    },
-                    text = {
-                        Text(event.message)
-                    },
-                    confirmButton = {
-                        Button(onClick = {
+                    title = appStringResource(R.string.module_webui_alert, webUIState.moduleName),
+                    message = event.message,
+                    confirmAction = CouiDialogAction(
+                        text = appStringResource(R.string.confirm),
+                        onClick = {
                             webUIState.onAlertResult()
                             showDialog = false
-                        }) {
-                            Text(text = stringResource(R.string.confirm))
-                        }
-                    },
+                        },
+                        style = CouiButtonStyle.Primary,
+                    ),
+                    backdrop = backdrop,
+                    material = dialogMaterial,
                 )
             }
         }
@@ -188,33 +194,31 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
             var showDialog by remember(event) { mutableStateOf(true) }
 
             if (showDialog) {
-                AlertDialog(
+                CouiDialog(
+                    visible = true,
                     onDismissRequest = {
                         webUIState.onConfirmResult(false)
                         showDialog = false
                     },
-                    title = {
-                        Text(text = stringResource(R.string.module_webui_alert, webUIState.moduleName))
-                    },
-                    text = {
-                        Text(event.message)
-                    },
-                    confirmButton = {
-                        Button(onClick = {
+                    title = appStringResource(R.string.module_webui_alert, webUIState.moduleName),
+                    message = event.message,
+                    confirmAction = CouiDialogAction(
+                        text = appStringResource(R.string.confirm),
+                        onClick = {
                             webUIState.onConfirmResult(true)
                             showDialog = false
-                        }) {
-                            Text(text = stringResource(R.string.confirm))
-                        }
-                    },
-                    dismissButton = {
-                        OutlinedButton(onClick = {
+                        },
+                        style = CouiButtonStyle.Primary,
+                    ),
+                    dismissAction = CouiDialogAction(
+                        text = appStringResource(R.string.cancel),
+                        onClick = {
                             webUIState.onConfirmResult(false)
                             showDialog = false
-                        }) {
-                            Text(text = stringResource(R.string.cancel))
-                        }
-                    },
+                        },
+                    ),
+                    backdrop = backdrop,
+                    material = dialogMaterial,
                 )
             }
         }
@@ -224,45 +228,49 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
             val state = rememberTextFieldState(event.defaultValue)
 
             if (showDialog) {
-                AlertDialog(
+                CouiDialog(
+                    visible = true,
                     onDismissRequest = {
                         webUIState.onPromptResult(null)
                         showDialog = false
                     },
-                    title = {
-                        Text(text = stringResource(R.string.module_webui_alert, webUIState.moduleName))
-                    },
-                    text = {
-                        Surface(
-                            modifier = Modifier.clip(RoundedCornerShape(16.dp)),
-                            color = MaterialTheme.colorScheme.surfaceBright,
-                        ) {
-                            SettingsTextFieldWidget(
-                                state = state,
-                                title = event.message,
-                                lineLimits = TextFieldLineLimits.SingleLine,
-                                useLabelAsPlaceholder = true,
-                                renderBackgroundBlur = false,
-                            )
-                        }
-                    },
-                    confirmButton = {
-                        Button(onClick = {
+                    title = appStringResource(R.string.module_webui_alert, webUIState.moduleName),
+                    confirmAction = CouiDialogAction(
+                        text = appStringResource(R.string.confirm),
+                        onClick = {
                             webUIState.onPromptResult(state.text.toString())
                             showDialog = false
-                        }) {
-                            Text(text = stringResource(R.string.confirm))
-                        }
-                    },
-                    dismissButton = {
-                        OutlinedButton(onClick = {
+                        },
+                        style = CouiButtonStyle.Primary,
+                    ),
+                    dismissAction = CouiDialogAction(
+                        text = appStringResource(R.string.cancel),
+                        onClick = {
                             webUIState.onPromptResult(null)
                             showDialog = false
-                        }) {
-                            Text(text = stringResource(R.string.cancel))
-                        }
-                    },
-                )
+                        },
+                    ),
+                    backdrop = backdrop,
+                    material = dialogMaterial,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = CouiDialogDefaults.contentPadding,
+                                end = CouiDialogDefaults.contentPadding,
+                                top = CouiDialogDefaults.titleBottom,
+                                bottom = CouiDialogDefaults.messageBottom,
+                            ),
+                    ) {
+                        UnderlinedTextField(
+                            state = state,
+                            label = { Text(event.message) },
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
             }
         }
 

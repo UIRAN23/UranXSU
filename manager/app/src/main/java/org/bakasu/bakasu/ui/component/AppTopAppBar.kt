@@ -77,16 +77,12 @@ fun TopBarIconPill(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val buttonModifier = if (isGlassTopAppBarActive) {
-        modifier
-            .padding(horizontal = PillHorizontalPadding)
-            .glassTopBarSurface()
-            .size(40.dp)
-    } else {
-        modifier
-    }
-
-    IconButton(onClick = onClick, modifier = buttonModifier, enabled = enabled, content = content)
+    org.bakasu.bakasu.ui.component.coui.ManagerTopBarButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        content = content,
+    )
 }
 
 @Composable

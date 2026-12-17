@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -20,7 +21,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Title
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,11 +32,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.textfield.UnderlinedTextField
+import com.itos.coui.theme.CouiTheme
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
@@ -43,13 +45,16 @@ import org.bakasu.bakasu.data.customization.CustomizationRepository
 import org.bakasu.bakasu.data.customization.HomeLayoutStyle
 import org.bakasu.bakasu.data.customization.ModuleButtonStyle
 import org.bakasu.bakasu.data.customization.SupportLinksStyle
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedColumn
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedDropdownItem
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedListItem
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedSwitchItem
 import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
 import org.bakasu.bakasu.ui.component.coui.ManagerPageScaffold
-import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
-import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
-import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
-import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
+import org.bakasu.bakasu.ui.util.appString
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.koin.compose.koinInject
 
 @Composable
@@ -72,65 +77,70 @@ fun HomeCustomizationScreen() {
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
             val ok = repo.saveWorkCardBanner(uri)
-            if (!ok) Toast.makeText(context, R.string.customization_media_failed, Toast.LENGTH_SHORT).show()
+            if (!ok) Toast.makeText(context, context.appString(R.string.customization_media_failed), Toast.LENGTH_SHORT).show()
         }
     }
     val headerImagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
             val ok = repo.saveHomeTitleImage(uri)
-            if (!ok) Toast.makeText(context, R.string.customization_media_failed, Toast.LENGTH_SHORT).show()
+            if (!ok) Toast.makeText(context, context.appString(R.string.customization_media_failed), Toast.LENGTH_SHORT).show()
         }
     }
     val stickerPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
             val ok = repo.saveHomeSticker(uri)
-            if (!ok) Toast.makeText(context, R.string.customization_media_failed, Toast.LENGTH_SHORT).show()
+            if (!ok) Toast.makeText(context, context.appString(R.string.customization_media_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
     val layoutOptions = HomeLayoutStyle.supported
     val layoutLabels = listOf(
-        stringResource(R.string.home_layout_circle),
-        stringResource(R.string.home_layout_grid),
-        stringResource(R.string.home_layout_focus),
-        stringResource(R.string.home_layout_stats),
+        appStringResource(R.string.home_layout_circle),
+        appStringResource(R.string.home_layout_dashboard),
+        appStringResource(R.string.home_layout_grid),
+        appStringResource(R.string.home_layout_focus),
+        appStringResource(R.string.home_layout_stats),
     )
 
     val buttonStyles = listOf(ModuleButtonStyle.FULL, ModuleButtonStyle.ICON_ONLY)
     val buttonStyleLabels = listOf(
-        stringResource(R.string.module_button_style_full),
-        stringResource(R.string.module_button_style_icon_only),
+        appStringResource(R.string.module_button_style_full),
+        appStringResource(R.string.module_button_style_icon_only),
     )
 
     val supportModes = listOf(SupportLinksStyle.DEFAULT, SupportLinksStyle.CUSTOM, SupportLinksStyle.HIDDEN)
     val supportLabels = listOf(
-        stringResource(R.string.support_style_default),
-        stringResource(R.string.support_style_custom),
-        stringResource(R.string.support_style_hidden),
+        appStringResource(R.string.support_style_default),
+        appStringResource(R.string.support_style_custom),
+        appStringResource(R.string.support_style_hidden),
     )
 
     ManagerPageScaffold(
-        title = stringResource(R.string.home_customization_title),
+        title = appStringResource(R.string.home_customization_title),
         onBack = { navigator.pop() },
     ) { contentModifier ->
-        Column(modifier = contentModifier.padding(bottom = 16.dp + bottomInset)) {
-            SegmentedColumn(title = stringResource(R.string.home_layout_section)) {
+        Column(
+            modifier = contentModifier
+                .padding(horizontal = ScreenEdgePadding)
+                .padding(bottom = 24.dp + bottomInset),
+        ) {
+            CouiSegmentedColumn(title = appStringResource(R.string.home_layout_section)) {
                 item {
-                    SettingsChooseWidget(
+                    CouiSegmentedDropdownItem(
                         icon = Icons.Filled.DashboardCustomize,
-                        title = stringResource(R.string.home_layout_style),
+                        title = appStringResource(R.string.home_layout_style),
                         items = layoutLabels,
                         selectedIndex = layoutOptions.indexOf(state.homeLayoutStyle).coerceAtLeast(0),
-                        onSelectedIndexChange = { idx ->
+                        onItemSelected = { idx ->
                             layoutOptions.getOrNull(idx)?.let(repo::setHomeLayoutStyle)
                         },
                     )
                 }
             }
 
-            SegmentedColumn(title = stringResource(R.string.work_card_customization)) {
+            CouiSegmentedColumn(title = appStringResource(R.string.work_card_customization)) {
                 item {
                     Column(
                         modifier = Modifier
@@ -138,29 +148,32 @@ fun HomeCustomizationScreen() {
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        OutlinedTextField(
+                        UnderlinedTextField(
                             value = workTitleDraft,
                             onValueChange = { workTitleDraft = it },
-                            label = { Text(stringResource(R.string.work_card_custom_title)) },
-                            placeholder = { Text(stringResource(R.string.home_working)) },
-                            singleLine = true,
+                            title = appStringResource(R.string.work_card_custom_title),
+                            placeholder = appStringResource(R.string.home_working),
                             modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
                         )
-                        OutlinedTextField(
+                        UnderlinedTextField(
                             value = workBadgeDraft,
                             onValueChange = { workBadgeDraft = it },
-                            label = { Text(stringResource(R.string.work_card_custom_badge)) },
-                            placeholder = { Text(stringResource(R.string.work_card_custom_badge_hint)) },
-                            singleLine = true,
+                            title = appStringResource(R.string.work_card_custom_badge),
+                            placeholder = appStringResource(R.string.work_card_custom_badge_hint),
                             modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
                         )
                         ManagerActionButton(
                             onClick = { repo.setWorkCardText(workTitleDraft.trim(), workBadgeDraft.trim()) },
                             style = CouiButtonStyle.Primary,
-                            colors = CouiButtonDefaults.primaryColors(),
+                            colors = CouiButtonDefaults.primaryColors(
+                                surface = CouiTheme.colorScheme.controlAccent,
+                                content = CouiTheme.colorScheme.onAccent,
+                            ),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(stringResource(R.string.save))
+                            Text(appStringResource(R.string.save))
                         }
                     }
                 }
@@ -177,7 +190,7 @@ fun HomeCustomizationScreen() {
                             style = CouiButtonStyle.Secondary,
                             colors = CouiButtonDefaults.secondaryColors(),
                         ) {
-                            Text(stringResource(R.string.work_card_banner_pick))
+                            Text(appStringResource(R.string.work_card_banner_pick))
                         }
                         if (state.workCardBannerPath != null) {
                             ManagerActionButton(
@@ -185,36 +198,38 @@ fun HomeCustomizationScreen() {
                                 style = CouiButtonStyle.Secondary,
                                 colors = CouiButtonDefaults.secondaryColors(),
                             ) {
-                                Text(stringResource(R.string.clear))
+                                Text(appStringResource(R.string.clear))
                             }
                         }
                     }
                 }
                 item(visible = state.workCardBannerPath != null) {
-                    SettingsBaseWidget(
-                        icon = Icons.Filled.Image,
-                        title = stringResource(R.string.work_card_banner_opacity),
-                        description = "${(state.workCardBannerOpacity * 100).roundToInt()}%",
-                        descriptionColumnContent = {
-                            Slider(
-                                value = state.workCardBannerOpacity,
-                                onValueChange = { repo.setWorkCardBannerOpacity(it) },
-                                valueRange = 0f..1f,
-                            )
+                    CouiSegmentedListItem(
+                        leadingContent = { Icon(Icons.Filled.Image, contentDescription = null) },
+                        headlineContent = { Text(appStringResource(R.string.work_card_banner_opacity)) },
+                        supportingContent = {
+                            Column {
+                                Text("${(state.workCardBannerOpacity * 100).roundToInt()}%")
+                                Slider(
+                                    value = state.workCardBannerOpacity,
+                                    onValueChange = { repo.setWorkCardBannerOpacity(it) },
+                                    valueRange = 0f..1f,
+                                )
+                            }
                         },
                     )
                 }
                 item {
-                    SettingsSwitchWidget(
+                    CouiSegmentedSwitchItem(
                         icon = Icons.Filled.Badge,
-                        title = stringResource(R.string.work_card_gradient),
+                        title = appStringResource(R.string.work_card_gradient),
                         checked = state.workCardGradientEnabled,
                         onCheckedChange = repo::setWorkCardGradientEnabled,
                     )
                 }
             }
 
-            SegmentedColumn(title = stringResource(R.string.home_header_and_sticker)) {
+            CouiSegmentedColumn(title = appStringResource(R.string.home_header_and_sticker)) {
                 item {
                     Column(
                         modifier = Modifier
@@ -222,13 +237,13 @@ fun HomeCustomizationScreen() {
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        OutlinedTextField(
+                        UnderlinedTextField(
                             value = homeTitleDraft,
                             onValueChange = { homeTitleDraft = it },
-                            label = { Text(stringResource(R.string.home_custom_header_title)) },
-                            placeholder = { Text(stringResource(R.string.app_name)) },
-                            singleLine = true,
+                            title = appStringResource(R.string.home_custom_header_title),
+                            placeholder = appStringResource(R.string.app_name),
                             modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
                         )
                         ManagerActionButton(
                             onClick = { repo.setHomeTitleText(homeTitleDraft.trim()) },
@@ -236,7 +251,7 @@ fun HomeCustomizationScreen() {
                             colors = CouiButtonDefaults.secondaryColors(),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(stringResource(R.string.save))
+                            Text(appStringResource(R.string.save))
                         }
                     }
                 }
@@ -253,7 +268,7 @@ fun HomeCustomizationScreen() {
                             style = CouiButtonStyle.Secondary,
                             colors = CouiButtonDefaults.secondaryColors(),
                         ) {
-                            Text(stringResource(R.string.home_header_image_pick))
+                            Text(appStringResource(R.string.home_header_image_pick))
                         }
                         if (state.homeTitleImagePath != null) {
                             ManagerActionButton(
@@ -261,7 +276,7 @@ fun HomeCustomizationScreen() {
                                 style = CouiButtonStyle.Secondary,
                                 colors = CouiButtonDefaults.secondaryColors(),
                             ) {
-                                Text(stringResource(R.string.clear))
+                                Text(appStringResource(R.string.clear))
                             }
                         }
                     }
@@ -279,7 +294,7 @@ fun HomeCustomizationScreen() {
                             style = CouiButtonStyle.Secondary,
                             colors = CouiButtonDefaults.secondaryColors(),
                         ) {
-                            Text(stringResource(R.string.home_sticker_pick))
+                            Text(appStringResource(R.string.home_sticker_pick))
                         }
                         if (state.homeStickerPath != null) {
                             ManagerActionButton(
@@ -287,163 +302,169 @@ fun HomeCustomizationScreen() {
                                 style = CouiButtonStyle.Secondary,
                                 colors = CouiButtonDefaults.secondaryColors(),
                             ) {
-                                Text(stringResource(R.string.clear))
+                                Text(appStringResource(R.string.clear))
                             }
                         }
                     }
                 }
                 item(visible = state.homeStickerPath != null) {
-                    SettingsBaseWidget(
-                        icon = Icons.Filled.Image,
-                        title = stringResource(R.string.home_sticker_transform),
-                        description = "${state.homeStickerSizeDp.roundToInt()}dp • α ${(state.homeStickerAlpha * 100).roundToInt()}%",
-                        descriptionColumnContent = {
-                            Text(stringResource(R.string.home_sticker_size))
-                            Slider(
-                                value = state.homeStickerSizeDp,
-                                onValueChange = {
-                                    repo.setHomeStickerTransform(it, state.homeStickerOffsetX, state.homeStickerOffsetY, state.homeStickerAlpha)
-                                },
-                                valueRange = 40f..180f,
-                            )
-                            Text(stringResource(R.string.home_sticker_opacity))
-                            Slider(
-                                value = state.homeStickerAlpha,
-                                onValueChange = {
-                                    repo.setHomeStickerTransform(state.homeStickerSizeDp, state.homeStickerOffsetX, state.homeStickerOffsetY, it)
-                                },
-                                valueRange = 0.2f..1f,
-                            )
+                    CouiSegmentedListItem(
+                        leadingContent = { Icon(Icons.Filled.Image, contentDescription = null) },
+                        headlineContent = { Text(appStringResource(R.string.home_sticker_transform)) },
+                        supportingContent = {
+                            Column {
+                                Text("${state.homeStickerSizeDp.roundToInt()}dp • α ${(state.homeStickerAlpha * 100).roundToInt()}%")
+                                Text(appStringResource(R.string.home_sticker_size))
+                                Slider(
+                                    value = state.homeStickerSizeDp,
+                                    onValueChange = {
+                                        repo.setHomeStickerTransform(it, state.homeStickerOffsetX, state.homeStickerOffsetY, state.homeStickerAlpha)
+                                    },
+                                    valueRange = 40f..180f,
+                                )
+                                Text(appStringResource(R.string.home_sticker_opacity))
+                                Slider(
+                                    value = state.homeStickerAlpha,
+                                    onValueChange = {
+                                        repo.setHomeStickerTransform(state.homeStickerSizeDp, state.homeStickerOffsetX, state.homeStickerOffsetY, it)
+                                    },
+                                    valueRange = 0.2f..1f,
+                                )
+                            }
                         },
                     )
                 }
             }
 
-            SegmentedColumn(title = stringResource(R.string.home_info_visibility)) {
+            CouiSegmentedColumn(title = appStringResource(R.string.home_info_visibility)) {
                 item {
-                    SettingsSwitchWidget(
+                    CouiSegmentedSwitchItem(
                         icon = Icons.Filled.Info,
-                        title = stringResource(R.string.home_version_info),
+                        title = appStringResource(R.string.home_version_info),
                         checked = state.showHomeKernelInfo,
                         onCheckedChange = { repo.setHomeInfoVisibility(kernel = it) },
                     )
                 }
                 item {
-                    SettingsSwitchWidget(
+                    CouiSegmentedSwitchItem(
                         icon = Icons.Filled.Info,
-                        title = stringResource(R.string.settings_mount_mode),
+                        title = appStringResource(R.string.settings_mount_mode),
                         checked = state.showHomeMountInfo,
                         onCheckedChange = { repo.setHomeInfoVisibility(mount = it) },
                     )
                 }
                 item {
-                    SettingsSwitchWidget(
+                    CouiSegmentedSwitchItem(
                         icon = Icons.Filled.Extension,
-                        title = stringResource(R.string.home_zygisk_implement),
+                        title = appStringResource(R.string.home_zygisk_implement),
                         checked = state.showHomeZygiskInfo,
                         onCheckedChange = { repo.setHomeInfoVisibility(zygisk = it) },
                     )
                 }
                 item {
-                    SettingsSwitchWidget(
+                    CouiSegmentedSwitchItem(
                         icon = Icons.Filled.Info,
-                        title = stringResource(R.string.home_susfs_version),
+                        title = appStringResource(R.string.home_susfs_version),
                         checked = state.showHomeSusfsInfo,
                         onCheckedChange = { repo.setHomeInfoVisibility(susfs = it) },
                     )
                 }
                 item {
-                    SettingsSwitchWidget(
+                    CouiSegmentedSwitchItem(
                         icon = Icons.Filled.Info,
-                        title = stringResource(R.string.multi_manager_list),
+                        title = appStringResource(R.string.multi_manager_list),
                         checked = state.showHomeManagersInfo,
                         onCheckedChange = { repo.setHomeInfoVisibility(managers = it) },
                     )
                 }
                 item {
-                    SettingsSwitchWidget(
+                    CouiSegmentedSwitchItem(
                         icon = Icons.Filled.Info,
-                        title = stringResource(R.string.home_seccomp_status),
+                        title = appStringResource(R.string.home_seccomp_status),
                         checked = state.showHomeSeccompInfo,
                         onCheckedChange = { repo.setHomeInfoVisibility(seccomp = it) },
                     )
                 }
                 item {
-                    SettingsSwitchWidget(
+                    CouiSegmentedSwitchItem(
                         icon = Icons.Filled.Info,
-                        title = stringResource(R.string.home_selinux_status),
+                        title = appStringResource(R.string.home_selinux_status),
                         checked = state.showHomeSelinuxInfo,
                         onCheckedChange = { repo.setHomeInfoVisibility(selinux = it) },
                     )
                 }
             }
 
-            SegmentedColumn(title = stringResource(R.string.module_customization_section)) {
+            CouiSegmentedColumn(title = appStringResource(R.string.module_customization_section)) {
                 item {
-                    SettingsSwitchWidget(
+                    CouiSegmentedSwitchItem(
                         icon = Icons.Filled.Image,
-                        title = stringResource(R.string.module_banners_enabled),
-                        description = stringResource(R.string.module_banners_enabled_summary),
+                        title = appStringResource(R.string.module_banners_enabled),
+                        summary = appStringResource(R.string.module_banners_enabled_summary),
                         checked = state.moduleBannersEnabled,
                         onCheckedChange = repo::setModuleBannersEnabled,
                     )
                 }
                 item(visible = state.moduleBannersEnabled) {
-                    SettingsBaseWidget(
-                        icon = Icons.Filled.Image,
-                        title = stringResource(R.string.module_banner_opacity),
-                        description = "${(state.moduleBannerOpacity * 100).roundToInt()}%",
-                        descriptionColumnContent = {
-                            Slider(
-                                value = state.moduleBannerOpacity,
-                                onValueChange = { repo.setModuleBannerOpacity(it) },
-                                valueRange = 0f..1f,
-                            )
+                    CouiSegmentedListItem(
+                        leadingContent = { Icon(Icons.Filled.Image, contentDescription = null) },
+                        headlineContent = { Text(appStringResource(R.string.module_banner_opacity)) },
+                        supportingContent = {
+                            Column {
+                                Text("${(state.moduleBannerOpacity * 100).roundToInt()}%")
+                                Slider(
+                                    value = state.moduleBannerOpacity,
+                                    onValueChange = { repo.setModuleBannerOpacity(it) },
+                                    valueRange = 0f..1f,
+                                )
+                            }
                         },
                     )
                 }
                 item {
-                    SettingsChooseWidget(
+                    CouiSegmentedDropdownItem(
                         icon = Icons.Filled.Extension,
-                        title = stringResource(R.string.module_button_style),
+                        title = appStringResource(R.string.module_button_style),
                         items = buttonStyleLabels,
                         selectedIndex = buttonStyles.indexOf(state.moduleButtonStyle).coerceAtLeast(0),
-                        onSelectedIndexChange = { idx ->
+                        onItemSelected = { idx ->
                             buttonStyles.getOrNull(idx)?.let(repo::setModuleButtonStyle)
                         },
                     )
                 }
                 item {
-                    SettingsBaseWidget(
-                        icon = Icons.Filled.Title,
-                        title = stringResource(R.string.module_desc_max_lines),
-                        description = "${state.moduleDescriptionMaxLines}",
-                        descriptionColumnContent = {
-                            Slider(
-                                value = state.moduleDescriptionMaxLines.toFloat(),
-                                onValueChange = { repo.setModuleDescriptionMaxLines(it.roundToInt()) },
-                                valueRange = 1f..10f,
-                                steps = 8,
-                            )
+                    CouiSegmentedListItem(
+                        leadingContent = { Icon(Icons.Filled.Title, contentDescription = null) },
+                        headlineContent = { Text(appStringResource(R.string.module_desc_max_lines)) },
+                        supportingContent = {
+                            Column {
+                                Text("${state.moduleDescriptionMaxLines}")
+                                Slider(
+                                    value = state.moduleDescriptionMaxLines.toFloat(),
+                                    onValueChange = { repo.setModuleDescriptionMaxLines(it.roundToInt()) },
+                                    valueRange = 1f..10f,
+                                    steps = 8,
+                                )
+                            }
                         },
                     )
                 }
                 item(visible = state.moduleCustomOrder.isNotEmpty()) {
-                    SettingsBaseWidget(
-                        title = stringResource(R.string.module_reset_order),
+                    CouiSegmentedListItem(
+                        headlineContent = { Text(appStringResource(R.string.module_reset_order)) },
                         onClick = { repo.setModuleCustomOrder(emptyList()) },
                     )
                 }
             }
 
-            SegmentedColumn(title = stringResource(R.string.support_card_section)) {
+            CouiSegmentedColumn(title = appStringResource(R.string.support_card_section)) {
                 item {
-                    SettingsChooseWidget(
+                    CouiSegmentedDropdownItem(
                         icon = Icons.Filled.Link,
-                        title = stringResource(R.string.support_card_style),
+                        title = appStringResource(R.string.support_card_style),
                         items = supportLabels,
                         selectedIndex = supportModes.indexOf(state.supportLinksStyle).coerceAtLeast(0),
-                        onSelectedIndexChange = { idx ->
+                        onItemSelected = { idx ->
                             supportModes.getOrNull(idx)?.let { mode ->
                                 repo.setSupportLinks(mode, supportTitleDraft.trim(), supportSubDraft.trim(), supportUrlDraft.trim())
                             }
@@ -457,26 +478,26 @@ fun HomeCustomizationScreen() {
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        OutlinedTextField(
+                        UnderlinedTextField(
                             value = supportTitleDraft,
                             onValueChange = { supportTitleDraft = it },
-                            label = { Text(stringResource(R.string.support_custom_title)) },
-                            singleLine = true,
+                            title = appStringResource(R.string.support_custom_title),
                             modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
                         )
-                        OutlinedTextField(
+                        UnderlinedTextField(
                             value = supportSubDraft,
                             onValueChange = { supportSubDraft = it },
-                            label = { Text(stringResource(R.string.support_custom_subtitle)) },
-                            singleLine = true,
+                            title = appStringResource(R.string.support_custom_subtitle),
                             modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
                         )
-                        OutlinedTextField(
+                        UnderlinedTextField(
                             value = supportUrlDraft,
                             onValueChange = { supportUrlDraft = it },
-                            label = { Text(stringResource(R.string.support_custom_url)) },
-                            singleLine = true,
+                            title = appStringResource(R.string.support_custom_url),
                             modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
                         )
                         ManagerActionButton(
                             onClick = {
@@ -488,10 +509,13 @@ fun HomeCustomizationScreen() {
                                 )
                             },
                             style = CouiButtonStyle.Primary,
-                            colors = CouiButtonDefaults.primaryColors(),
+                            colors = CouiButtonDefaults.primaryColors(
+                                surface = CouiTheme.colorScheme.controlAccent,
+                                content = CouiTheme.colorScheme.onAccent,
+                            ),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(stringResource(R.string.save))
+                            Text(appStringResource(R.string.save))
                         }
                     }
                 }

@@ -69,6 +69,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -107,6 +109,7 @@ import org.bakasu.bakasu.ui.screen.TemplateEditorScreen
 import org.bakasu.bakasu.ui.screen.UmountManagerScreen
 import org.bakasu.bakasu.ui.screen.about.AboutScreen
 import org.bakasu.bakasu.ui.screen.about.OpenSourceLicenseScreen
+import org.bakasu.bakasu.ui.screen.customization.CustomStringsScreen
 import org.bakasu.bakasu.ui.screen.customization.HomeCustomizationScreen
 import org.bakasu.bakasu.ui.screen.kernelFlash.KernelFlashScreen
 import org.bakasu.bakasu.ui.screen.main.MainScreen
@@ -121,6 +124,7 @@ import org.bakasu.bakasu.ui.screen.zygisk.FolkZygiskScreen
 import org.bakasu.bakasu.ui.theme.BackgroundRenderState
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.LocalBackgroundRenderState
+import org.bakasu.bakasu.ui.theme.LocalCouiWallpaperBackdrop
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.util.LocalBackgroundBlurAnchor
 import org.bakasu.bakasu.ui.util.LocalBlurState
@@ -677,6 +681,17 @@ fun NavContainer(
                     HomeCustomizationScreen()
                 }
             }
+            entry<Route.CustomStrings>(swipeDismiss = swipeBackDirection) {
+                ManagerNavEntry(
+                    interceptPredictiveBack = interceptPredictiveBack,
+                    onBack = onBack,
+                    themeConfig = themeConfig,
+                    backgroundRenderState = backgroundRenderState,
+                    useBlur = useBlur,
+                ) {
+                    CustomStringsScreen()
+                }
+            }
         }
     }
 }
@@ -702,8 +717,8 @@ private fun ManagerNavEntry(
         mutableStateOf<LayoutCoordinates?>(null)
     }
 
-    LaunchedEffect(backgroundRenderState.imagePainter) {
-        if (backgroundRenderState.imagePainter == null) {
+    LaunchedEffect(backgroundRenderState.imagePainter, backgroundRenderState.imageBitmap) {
+        if (backgroundRenderState.imagePainter == null && backgroundRenderState.imageBitmap == null) {
             backgroundBlurAnchorCoordinates = null
         }
     }
@@ -723,7 +738,11 @@ private fun ManagerNavEntry(
                 }
             }
             .then(
-                if (backgroundRenderState.imagePainter == null) Modifier.background(MaterialTheme.colorScheme.surfaceContainer) else Modifier,
+                if (backgroundRenderState.imagePainter == null && backgroundRenderState.imageBitmap == null) {
+                    Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                } else {
+                    Modifier
+                },
             ),
     ) {
         val isPortrait = maxWidth < maxHeight || (maxHeight / maxWidth > 1.4f)
@@ -748,6 +767,7 @@ private fun ManagerNavEntry(
         } else {
             null
         }
+        val wallpaperBackdrop = rememberCouiBackdrop()
 
         CompositionLocalProvider(
             LocalOverscrollFactory provides rememberCustomOverscrollFactory(overscrollScope),
@@ -760,6 +780,7 @@ private fun ManagerNavEntry(
             LocalBackgroundBlurAnchor provides backgroundBlurAnchorCoordinates,
             LocalTopBarHeightState provides topBarHeightState,
             LocalNavigationRailPresentState provides navigationRailPresentState,
+            LocalCouiWallpaperBackdrop provides wallpaperBackdrop,
         ) {
             val customizationRepo = koinInject<CustomizationRepository>()
             val customization by customizationRepo.state.collectAsStateWithLifecycle()
@@ -768,82 +789,120 @@ private fun ManagerNavEntry(
             } else {
                 null
             }
-            if (bgVideoFile != null) {
-                VideoBackgroundLayer(
-                    file = bgVideoFile,
-                    dim = themeConfig.backgroundDim,
-                    muted = customization.backgroundVideoMuted,
-                    revision = customization.mediaRevision,
-                )
-                if (customization.backgroundVignette > 0f) {
-                    VignetteOverlay(strength = customization.backgroundVignette)
-                }
-            } else {
-                val animatedBgFile = themeConfig.customBackgroundUri?.path?.let { path ->
+            val animatedBgFile = if (bgVideoFile == null) {
+                themeConfig.customBackgroundUri?.path?.let { path ->
                     java.io.File(path).takeIf { it.isFile && isAnimatedMediaFile(it) }
                 }
-                if (animatedBgFile != null) {
-                    LocalFileMediaImage(
-                        file = animatedBgFile,
-                        modifier = Modifier.fillMaxSize(),
-                        blurRadiusDp = customization.backgroundBlurRadius,
-                        dim = themeConfig.backgroundDim,
-                        saturation = customization.backgroundSaturation,
-                        grayscale = customization.backgroundGrayscale,
-                        vignette = customization.backgroundVignette,
-                        revision = customization.mediaRevision,
-                    )
-                } else {
-                    backgroundRenderState.imagePainter?.let { painter ->
-                        val backgroundBitmap = backgroundRenderState.imageBitmap
-                        val backgroundPainter = remember(backgroundBitmap, painter) {
-                            backgroundBitmap?.let { BitmapPainter(it) } ?: painter
-                        }
-                        val colorFilter = remember(customization.backgroundSaturation, customization.backgroundGrayscale) {
-                            if (!customization.backgroundGrayscale && customization.backgroundSaturation == 1f) {
-                                null
-                            } else {
-                                ColorFilter.colorMatrix(
-                                    ColorMatrix().apply {
-                                        setToSaturation(if (customization.backgroundGrayscale) 0f else customization.backgroundSaturation)
-                                    },
-                                )
-                            }
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(if (cutoutBackdrop != null) Modifier.layerBackdrop(cutoutBackdrop) else Modifier)
-                                .onGloballyPositioned { coordinates ->
-                                    backgroundBlurAnchorCoordinates = coordinates.takeIf {
-                                        it.isAttached
-                                    }
-                                }
-                                .let {
-                                    if (customization.backgroundBlurRadius > 0f) {
-                                        it.blur(customization.backgroundBlurRadius.dp)
-                                    } else {
-                                        it
-                                    }
-                                }
-                                .paint(
-                                    painter = backgroundPainter,
-                                    contentScale = ContentScale.Crop,
-                                    colorFilter = colorFilter,
-                                )
-                                .drawWithContent {
-                                    drawContent()
-                                    drawRect(
-                                        color = surfaceContainer.copy(
-                                            alpha = themeConfig.backgroundDim,
-                                        ),
-                                    )
-                                },
+            } else {
+                null
+            }
+            val backgroundAnchorModifier = Modifier
+                .fillMaxSize()
+                .couiBackdrop(wallpaperBackdrop)
+                .then(if (cutoutBackdrop != null) Modifier.layerBackdrop(cutoutBackdrop) else Modifier)
+                .onGloballyPositioned { coordinates ->
+                    backgroundBlurAnchorCoordinates = coordinates.takeIf { it.isAttached }
+                }
+
+            when {
+                bgVideoFile != null -> {
+                    Box(modifier = backgroundAnchorModifier) {
+                        VideoBackgroundLayer(
+                            file = bgVideoFile,
+                            dim = themeConfig.backgroundDim,
+                            muted = customization.backgroundVideoMuted,
+                            revision = customization.mediaRevision,
+                            blurRadiusDp = customization.backgroundBlurRadius,
+                            saturation = customization.backgroundSaturation,
+                            grayscale = customization.backgroundGrayscale,
+                            scrimColor = surfaceContainer,
                         )
                         if (customization.backgroundVignette > 0f) {
                             VignetteOverlay(strength = customization.backgroundVignette)
                         }
                     }
+                }
+
+                animatedBgFile != null -> {
+                    Box(modifier = backgroundAnchorModifier) {
+                        LocalFileMediaImage(
+                            file = animatedBgFile,
+                            modifier = Modifier.fillMaxSize(),
+                            blurRadiusDp = customization.backgroundBlurRadius,
+                            dim = themeConfig.backgroundDim,
+                            saturation = customization.backgroundSaturation,
+                            grayscale = customization.backgroundGrayscale,
+                            vignette = customization.backgroundVignette,
+                            revision = customization.mediaRevision,
+                        )
+                    }
+                }
+
+                backgroundRenderState.imagePainter != null -> {
+                    val painter = backgroundRenderState.imagePainter!!
+                    val backgroundBitmap = backgroundRenderState.imageBitmap
+                    val backgroundPainter = remember(backgroundBitmap, painter) {
+                        backgroundBitmap?.let { BitmapPainter(it) } ?: painter
+                    }
+                    val colorFilter = remember(customization.backgroundSaturation, customization.backgroundGrayscale) {
+                        if (!customization.backgroundGrayscale && customization.backgroundSaturation == 1f) {
+                            null
+                        } else {
+                            ColorFilter.colorMatrix(
+                                ColorMatrix().apply {
+                                    setToSaturation(if (customization.backgroundGrayscale) 0f else customization.backgroundSaturation)
+                                },
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = backgroundAnchorModifier
+                            .let {
+                                if (customization.backgroundBlurRadius > 0f) {
+                                    it.blur(customization.backgroundBlurRadius.dp)
+                                } else {
+                                    it
+                                }
+                            }
+                            .paint(
+                                painter = backgroundPainter,
+                                contentScale = ContentScale.Crop,
+                                colorFilter = colorFilter,
+                            )
+                            .drawWithContent {
+                                drawContent()
+                                drawRect(
+                                    color = surfaceContainer.copy(
+                                        alpha = themeConfig.backgroundDim,
+                                    ),
+                                )
+                            },
+                    ) {
+                        if (customization.backgroundVignette > 0f) {
+                            VignetteOverlay(strength = customization.backgroundVignette)
+                        }
+                    }
+                }
+
+                themeConfig.isEnableBlurExp && backgroundRenderState.imageBitmap != null -> {
+                    val procPainter = remember(backgroundRenderState.imageBitmap) {
+                        BitmapPainter(backgroundRenderState.imageBitmap!!)
+                    }
+                    Box(
+                        modifier = backgroundAnchorModifier
+                            .paint(
+                                painter = procPainter,
+                                contentScale = ContentScale.Crop,
+                            )
+                            .drawWithContent {
+                                drawContent()
+                                if (themeConfig.backgroundDim > 0f) {
+                                    drawRect(
+                                        color = surfaceContainer.copy(alpha = themeConfig.backgroundDim),
+                                    )
+                                }
+                            },
+                    )
                 }
             }
             Box(
@@ -856,7 +915,7 @@ private fun ManagerNavEntry(
                 content()
             }
             val topBarHeightPx = topBarHeightState.intValue
-            if (hasTopBarCutout && topBarHeightPx > 0 && backgroundRenderState.imagePainter != null) {
+            if (hasTopBarCutout && topBarHeightPx > 0 && (backgroundRenderState.imagePainter != null || backgroundRenderState.imageBitmap != null)) {
                 val topBarHeightDp = with(density) { topBarHeightPx.toDp() }
                 val cutoutBlurModifier = when {
                     themeConfig.isGlassTopAppBarEnabled && cutoutBackdrop != null -> {

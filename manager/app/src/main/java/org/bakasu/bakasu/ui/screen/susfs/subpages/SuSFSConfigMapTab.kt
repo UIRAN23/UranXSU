@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
@@ -35,6 +34,7 @@ import org.bakasu.bakasu.ui.screen.susfs.component.SuSFSDescriptionCard
 import org.bakasu.bakasu.ui.screen.susfs.component.susfsEntryList
 import org.bakasu.bakasu.ui.screen.susfs.component.toImportedEntryLines
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.SuSFSUiAction
 import org.bakasu.bakasu.ui.viewmodel.SuSFSViewModel
@@ -61,7 +61,7 @@ fun SusMapTab(
 
     val manualPath = remember { TextFieldState() }
 
-    val subtypeSusMap = stringResource(R.string.susfs_map_subtype)
+    val subtypeSusMap = appStringResource(R.string.susfs_map_subtype)
     val subtypes = listOf(subtypeSusMap)
 
     RegisterSuSFSRefresh(onRegisterRefresh) { config, _ ->
@@ -74,13 +74,13 @@ fun SusMapTab(
         }
     }
 
-    val manualAddTitle = stringResource(R.string.susfs_entry_manual_add)
-    val detailTitle = stringResource(R.string.susfs_entry_detail)
-    val pathLabel = stringResource(R.string.susfs_entry_path_label)
-    val noEntriesMsg = stringResource(R.string.susfs_entry_no_entries)
-    val noEntriesHint = stringResource(R.string.susfs_entry_no_entries_hint)
-    val operationFailedMsg = stringResource(R.string.susfs_operation_failed)
-    val susfsEntryImportSuccess = stringResource(R.string.susfs_entry_import_success)
+    val manualAddTitle = appStringResource(R.string.susfs_entry_manual_add)
+    val detailTitle = appStringResource(R.string.susfs_entry_detail)
+    val pathLabel = appStringResource(R.string.susfs_entry_path_label)
+    val noEntriesMsg = appStringResource(R.string.susfs_entry_no_entries)
+    val noEntriesHint = appStringResource(R.string.susfs_entry_no_entries_hint)
+    val operationFailedMsg = appStringResource(R.string.susfs_operation_failed)
+    val susfsEntryImportSuccess = appStringResource(R.string.susfs_entry_import_success)
 
     LazyColumn(
         modifier = Modifier
@@ -93,15 +93,15 @@ fun SusMapTab(
 
         item {
             SuSFSDescriptionCard(
-                title = stringResource(R.string.sus_maps_description_title),
-                description = stringResource(R.string.sus_maps_description_text),
+                title = appStringResource(R.string.sus_maps_description_title),
+                description = appStringResource(R.string.sus_maps_description_text),
             ) {
                 Text(
-                    text = stringResource(R.string.sus_maps_warning),
+                    text = appStringResource(R.string.sus_maps_warning),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    text = stringResource(R.string.sus_maps_debug_info),
+                    text = appStringResource(R.string.sus_maps_debug_info),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

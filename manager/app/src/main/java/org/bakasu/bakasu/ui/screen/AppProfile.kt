@@ -10,30 +10,32 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.AccountCircle
 import androidx.compose.material.icons.twotone.Android
 import androidx.compose.material.icons.twotone.Edit
 import androidx.compose.material.icons.twotone.Security
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,15 +48,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
@@ -62,13 +65,19 @@ import org.bakasu.bakasu.domain.model.AppControlAction
 import org.bakasu.bakasu.domain.model.AppProfile
 import org.bakasu.bakasu.domain.model.InstalledApp
 import org.bakasu.bakasu.domain.model.InstalledAppGroup
-import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.PackageIcon
-import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
+import org.bakasu.bakasu.ui.component.coui.CouiCardFrame
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedColumn
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedListItem
+import org.bakasu.bakasu.ui.component.coui.CouiSnackBarHost
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerLargeTopAppBar
+import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import org.bakasu.bakasu.ui.component.profile.AppProfileConfig
 import org.bakasu.bakasu.ui.component.profile.RootProfileConfig
 import org.bakasu.bakasu.ui.component.profile.TemplateConfig
-import org.bakasu.bakasu.ui.component.rememberCollapsedTopAppBarState
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
@@ -80,13 +89,9 @@ import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
-import org.bakasu.bakasu.ui.theme.ThemeConfig
-import org.bakasu.bakasu.ui.theme.blurEffect
-import org.bakasu.bakasu.ui.theme.blurSource
-import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.AppProfileUiAction
 import org.bakasu.bakasu.ui.viewmodel.AppProfileUiEvent
@@ -100,7 +105,6 @@ import org.koin.core.parameter.parametersOf
  * @date 2023/5/16.
  */
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppProfileScreen(
     uid: Int,
@@ -108,9 +112,7 @@ fun AppProfileScreen(
 ) {
     val navigator = LocalNavigator.current
     val snackBarHost = LocalSnackbarHost.current
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
-        rememberCollapsedTopAppBarState(hasSubtitle = true),
-    )
+    val scrollBehavior = rememberManagerTopBarScrollBehavior()
     val scope = rememberCoroutineScope()
     val viewModel =
         koinViewModel<AppProfileViewModel>(parameters = { parametersOf(uid, packageName) })
@@ -118,12 +120,12 @@ fun AppProfileScreen(
     val appGroup = uiState.appGroup
     val appLabel = appGroup?.mainApp?.label ?: packageName
     val isSpecial = appGroup?.isWebViewZygote == true
-    val failToUpdateAppProfile = stringResource(R.string.failed_to_update_app_profile).format(
+    val failToUpdateAppProfile = appStringResource(R.string.failed_to_update_app_profile).format(
         appLabel,
     )
     val failToUpdateSepolicy =
-        stringResource(R.string.failed_to_update_sepolicy).format(appLabel)
-    val suNotAllowed = stringResource(R.string.su_not_allowed).format(appLabel)
+        appStringResource(R.string.failed_to_update_sepolicy).format(appLabel)
+    val suNotAllowed = appStringResource(R.string.su_not_allowed).format(appLabel)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collectLatest { event ->
@@ -145,26 +147,67 @@ fun AppProfileScreen(
     }
 
     val profile = uiState.profile
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     if (appGroup == null || profile == null) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+        ExpressiveScaffold(
+            topBar = {
+                ManagerLargeTopAppBar(
+                    title = appStringResource(R.string.profile),
+                    navigationIcon = {
+                        AppBackButton(onClick = dropUnlessResumed { navigator.pop() })
+                    },
+                )
+            },
+            contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (uiState.isLoading) {
+                    CircularProgressIndicator()
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = packageName,
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        ManagerActionButton(
+                            onClick = { viewModel.dispatch(AppProfileUiAction.Load) },
+                            style = CouiButtonStyle.Primary,
+                            colors = CouiButtonDefaults.primaryColors(
+                                surface = CouiTheme.colorScheme.controlAccent,
+                                content = CouiTheme.colorScheme.onAccent,
+                            ),
+                        ) {
+                            Text(text = appStringResource(R.string.network_retry))
+                        }
+                    }
+                }
+            }
         }
         return
     }
 
-    val cardConfig: CardConfig = koinInject()
-    val containerColor = if (cardConfig.isCustomBackgroundEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer
-
-    Scaffold(
+    ExpressiveScaffold(
         topBar = {
-            AppTopAppBar(
-                containerColor = containerColor,
+            ManagerLargeTopAppBar(
                 title = {
-                    Text(
-                        text = appGroup.mainApp.label,
-                    )
+                    Column {
+                        Text(text = appGroup.mainApp.label)
+                        Text(
+                            text = appGroup.mainApp.displayIdentifier,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 },
-                subtitle = { Text(appGroup.mainApp.displayIdentifier) },
                 navigationIcon = {
                     AppBackButton(
                         onClick = dropUnlessResumed { navigator.pop() },
@@ -173,18 +216,21 @@ fun AppProfileScreen(
                 scrollBehavior = scrollBehavior,
             )
         },
-        snackbarHost = { SwipeableSnackbarHost(hostState = snackBarHost) },
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
+        snackbarHost = {
+            CouiSnackBarHost(
+                hostState = snackBarHost,
+                modifier = Modifier.padding(bottom = navBarBottom),
+            )
+        },
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        topBarScrollBehavior = scrollBehavior,
     ) { paddingValues ->
         AppProfileInner(
             modifier = Modifier
                 .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .blurSource(),
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
             topPadding = paddingValues.calculateTopPadding(),
-            bottomPadding = paddingValues.calculateBottomPadding(),
+            bottomPadding = paddingValues.calculateBottomPadding() + navBarBottom,
             appGroup = appGroup,
             isSpecial = isSpecial,
             appIcon = {
@@ -244,14 +290,15 @@ private fun AppProfileInner(
     onControlApp: (AppControlAction) -> Unit,
     onProfileChange: (AppProfile) -> Unit,
 ) {
-    val cardConfig: CardConfig = koinInject()
-    val themeConfig: ThemeConfig = koinInject()
     val isRootGranted = !isSpecial && profile.allowSu
-    val affectedApplicationsTitle = stringResource(R.string.affected_applications)
+    val affectedApplicationsTitle = appStringResource(R.string.affected_applications)
     val currentAppIcon by rememberUpdatedState(appIcon)
     val iconContent = remember { movableContentOf { currentAppIcon() } }
 
-    LazyColumn(modifier = modifier) {
+    LazyColumn(
+        modifier = modifier,
+        overscrollEffect = rememberManagerOverscrollEffect(),
+    ) {
         item {
             Spacer(modifier = Modifier.height(topPadding))
         }
@@ -278,9 +325,9 @@ private fun AppProfileInner(
                     },
                     choice = -1,
                     data = listOf(
-                        stringResource(id = R.string.launch_app),
-                        stringResource(id = R.string.force_stop_app),
-                        stringResource(id = R.string.restart_app),
+                        appStringResource(R.string.launch_app),
+                        appStringResource(R.string.force_stop_app),
+                        appStringResource(R.string.restart_app),
                     ),
                 ) { choice ->
                     when (choice) {
@@ -295,20 +342,15 @@ private fun AppProfileInner(
 
         if (!isSpecial) {
             item {
-                Surface(
+                CouiCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = ScreenEdgePadding, vertical = 8.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceBright.copy(
-                        alpha = cardConfig.cardAlpha,
-                    ),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                )
-                {
+                ) {
                     SettingsSwitchWidget(
                         icon = Icons.TwoTone.Security,
-                        title = stringResource(id = R.string.superuser),
+                        title = appStringResource(R.string.superuser),
+                        isOnBackground = false,
                         checked = isRootGranted,
                         onCheckedChange = { onProfileChange(profile.copy(allowSu = it)) },
                     )
@@ -320,8 +362,7 @@ private fun AppProfileInner(
             Crossfade(
                 targetState = isRootGranted,
                 label = "RootAccess",
-            )
-            { current ->
+            ) { current ->
                 Column {
                     if (current) {
                         val initialMode = if (profile.rootUseDefault) {
@@ -335,22 +376,11 @@ private fun AppProfileInner(
                             mutableStateOf(initialMode)
                         }
 
-                        Surface(
+                        CouiCardFrame(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = ScreenEdgePadding)
-                                .padding(top = 8.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .renderBackgroundBlur(MaterialTheme.colorScheme.surfaceBright),
-                            shape = RoundedCornerShape(16.dp),
-                            color = if (themeConfig.isEnableBlurExp) {
-                                Color.Transparent
-                            } else {
-                                MaterialTheme.colorScheme.surfaceBright.copy(
-                                    alpha = cardConfig.cardAlpha,
-                                )
-                            },
-                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                .padding(top = 8.dp),
                         ) {
                             ProfileBox(mode, true) {
                                 // template mode shouldn't change profile here!
@@ -389,8 +419,8 @@ private fun AppProfileInner(
                                             item {
                                                 SettingsJumpPageWidget(
                                                     icon = Icons.TwoTone.Edit,
-                                                    title = stringResource(R.string.manage_app_profile),
-                                                    description = stringResource(R.string.settings_profile_template_summary),
+                                                    title = appStringResource(R.string.manage_app_profile),
+                                                    description = appStringResource(R.string.settings_profile_template_summary),
                                                     onClick = {
                                                         onManageTemplate()
                                                     },
@@ -415,22 +445,11 @@ private fun AppProfileInner(
                     } else {
                         val mode = if (profile.nonRootUseDefault) Mode.Default else Mode.Custom
 
-                        Surface(
+                        CouiCardFrame(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = ScreenEdgePadding)
-                                .padding(top = 8.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .renderBackgroundBlur(MaterialTheme.colorScheme.surfaceBright),
-                            shape = RoundedCornerShape(16.dp),
-                            color = if (themeConfig.isEnableBlurExp) {
-                                Color.Transparent
-                            } else {
-                                MaterialTheme.colorScheme.surfaceBright.copy(
-                                    alpha = cardConfig.cardAlpha,
-                                )
-                            },
-                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                .padding(top = 8.dp),
                         ) {
                             ProfileBox(mode, false) {
                                 onProfileChange(profile.copy(nonRootUseDefault = (it == Mode.Default)))
@@ -442,16 +461,11 @@ private fun AppProfileInner(
                             enter = fadeIn() + expandVertically(),
                             exit = fadeOut() + shrinkVertically(),
                         ) {
-                            Surface(
+                            CouiCardFrame(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = ScreenEdgePadding)
                                     .padding(top = 8.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                color = MaterialTheme.colorScheme.surfaceBright.copy(
-                                    alpha = cardConfig.cardAlpha,
-                                ),
-                                contentColor = MaterialTheme.colorScheme.onSurface,
                             ) {
                                 AppProfileConfig(
                                     enabled = mode == Mode.Custom,
@@ -508,7 +522,7 @@ private enum class Mode(@param:StringRes private val res: Int) {
     ;
 
     val text: String
-        @Composable get() = stringResource(res)
+        @Composable get() = appStringResource(res)
 }
 
 @Composable
@@ -517,11 +531,11 @@ private fun ProfileBox(
     hasTemplate: Boolean,
     onModeChange: (Mode) -> Unit,
 ) {
-    Column {
+    Column(modifier = Modifier.padding(bottom = 12.dp)) {
         SettingsBaseWidget(
             icon = Icons.TwoTone.AccountCircle,
             iconColor = MaterialTheme.colorScheme.onSurface,
-            title = stringResource(R.string.profile),
+            title = appStringResource(R.string.profile),
             description = mode.text,
             isOnBackground = false,
             containerColor = Color.Transparent,
@@ -530,48 +544,67 @@ private fun ProfileBox(
 
         Row(
             modifier = Modifier
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        )
-        {
-            FilterChip(
+        ) {
+            val scheme = CouiTheme.colorScheme
+            ProfileModeButton(
+                label = appStringResource(R.string.profile_default),
                 selected = mode == Mode.Default,
+                schemeAccent = scheme.controlAccent,
+                schemeOnAccent = scheme.onAccent,
                 onClick = { onModeChange(Mode.Default) },
-                label = {
-                    Text(
-                        text = stringResource(R.string.profile_default),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                },
-                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.weight(1f),
             )
 
             if (hasTemplate) {
-                FilterChip(
+                ProfileModeButton(
+                    label = appStringResource(R.string.profile_template),
                     selected = mode == Mode.Template,
+                    schemeAccent = scheme.controlAccent,
+                    schemeOnAccent = scheme.onAccent,
                     onClick = { onModeChange(Mode.Template) },
-                    label = {
-                        Text(
-                            text = stringResource(R.string.profile_template),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    },
-                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.weight(1f),
                 )
             }
 
-            FilterChip(
+            ProfileModeButton(
+                label = appStringResource(R.string.profile_custom),
                 selected = mode == Mode.Custom,
+                schemeAccent = scheme.controlAccent,
+                schemeOnAccent = scheme.onAccent,
                 onClick = { onModeChange(Mode.Custom) },
-                label = {
-                    Text(
-                        text = stringResource(R.string.profile_custom),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                },
-                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.weight(1f),
             )
         }
+    }
+}
+
+@Composable
+private fun ProfileModeButton(
+    label: String,
+    selected: Boolean,
+    schemeAccent: Color,
+    schemeOnAccent: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ManagerActionButton(
+        onClick = onClick,
+        modifier = modifier,
+        style = if (selected) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
+        colors = if (selected) {
+            CouiButtonDefaults.primaryColors(surface = schemeAccent, content = schemeOnAccent)
+        } else {
+            CouiButtonDefaults.secondaryColors()
+        },
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 

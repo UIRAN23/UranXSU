@@ -10,16 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.twotone.Check
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,13 +29,20 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.theme.CouiTheme
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.usecase.IsSystemLanguageSettingsUseCase
 import org.bakasu.bakasu.domain.usecase.LaunchSystemLanguageSettingsUseCase
 import org.bakasu.bakasu.ui.component.settings.SettingsChooseDialog
 import org.bakasu.bakasu.ui.theme.ThemeConfig
+import org.bakasu.bakasu.ui.util.appString
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.SettingsUiAction
 import org.bakasu.bakasu.ui.viewmodel.SettingsUiState
 import org.bakasu.bakasu.ui.viewmodel.SettingsViewModel
@@ -78,8 +80,8 @@ fun LanguageSelectionDialog(
     val launchSystemLanguageSettingsUseCase =
         koinInject<LaunchSystemLanguageSettingsUseCase>()
     val context = LocalContext.current
-    val languageUseSystemDefault = stringResource(R.string.language_system_default)
-    val systemLanguage = stringResource(R.string.settings_language)
+    val languageUseSystemDefault = appStringResource(R.string.language_system_default)
+    val systemLanguage = appStringResource(R.string.settings_language)
 
     if (isSystemLanguageSettingsUseCase()) {
         launchSystemLanguageSettingsUseCase(context)
@@ -154,7 +156,7 @@ fun LanguageSelectionDialog(
 
         SettingsChooseDialog(
             show = true,
-            title = stringResource(R.string.settings_language),
+            title = appStringResource(R.string.settings_language),
             items = allOptions.map { (_, displayName) -> displayName },
             selectedIndex = selectedIndex,
             onDismiss = onDismiss,
@@ -183,10 +185,37 @@ fun ThemeColorDialog(
     var value by remember(currentSeedColor) { mutableFloatStateOf(initialHsv[2]) }
     val selectedColor = AndroidColor.HSVToColor(floatArrayOf(hue, saturation, value))
 
-    AlertDialog(
+    val backdrop = rememberCouiWindowBackdrop()
+    CouiDialog(
+        visible = true,
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.choose_theme_color)) },
-        text = {
+        title = appStringResource(R.string.choose_theme_color),
+        confirmAction = CouiDialogAction(
+            text = appStringResource(R.string.confirm),
+            onClick = { onColorSelected(selectedColor) },
+            style = CouiButtonStyle.Primary,
+        ),
+        dismissAction = CouiDialogAction(
+            text = appStringResource(R.string.cancel),
+            onClick = onDismiss,
+        ),
+        backdrop = backdrop,
+        material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+            CouiDialogDefaults.material(CouiTheme.isDark)
+        } else {
+            null
+        },
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = CouiDialogDefaults.contentPadding,
+                    end = CouiDialogDefaults.contentPadding,
+                    top = CouiDialogDefaults.titleBottom,
+                    bottom = CouiDialogDefaults.messageBottom,
+                ),
+        ) {
             ColorPicker(
                 color = Color(selectedColor),
                 hue = hue,
@@ -196,24 +225,8 @@ fun ThemeColorDialog(
                 onSaturationChange = { saturation = it },
                 onValueChange = { value = it },
             )
-        },
-        confirmButton = {
-            Button(onClick = { onColorSelected(selectedColor) }) {
-                Icon(
-                    Icons.TwoTone.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.size(8.dp))
-                Text(stringResource(R.string.confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-        },
-    )
+        }
+    }
 }
 
 @Composable

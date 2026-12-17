@@ -20,20 +20,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.theme.CouiTheme
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.FolkZygiskAction
 import org.bakasu.bakasu.ui.component.coui.ManagerPageScaffold
 import org.bakasu.bakasu.ui.component.coui.ManagerTopBarButton
+import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.FolkZygiskViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -47,51 +50,59 @@ fun FolkZygiskScreen() {
     var pendingAction by remember { mutableStateOf<FolkZygiskAction?>(null) }
 
     pendingAction?.let { action ->
+        val backdrop = rememberCouiWindowBackdrop()
         CouiDialog(
             visible = true,
             onDismissRequest = { pendingAction = null },
-            title = stringResource(action.titleRes),
-            message = stringResource(action.summaryRes),
+            title = appStringResource(action.titleRes),
+            message = appStringResource(action.summaryRes),
             confirmAction = CouiDialogAction(
-                text = stringResource(R.string.confirm),
+                text = appStringResource(R.string.confirm),
                 onClick = {
                     pendingAction = null
                     viewModel.apply(action)
                 },
+                style = CouiButtonStyle.Primary,
             ),
             dismissAction = CouiDialogAction(
-                text = stringResource(android.R.string.cancel),
+                text = appStringResource(android.R.string.cancel),
                 onClick = { pendingAction = null },
             ),
             dark = CouiTheme.isDark,
+            backdrop = backdrop,
+            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+                CouiDialogDefaults.material(CouiTheme.isDark)
+            } else {
+                null
+            },
         ) {}
     }
 
     ManagerPageScaffold(
-        title = stringResource(R.string.settings_folk_zygisk),
+        title = appStringResource(R.string.settings_folk_zygisk),
         onBack = { navigator.pop() },
         actions = {
             ManagerTopBarButton(onClick = { viewModel.refresh() }, enabled = !state.busy) {
-                Icon(Icons.Filled.Refresh, stringResource(R.string.nomount_refresh))
+                Icon(Icons.Filled.Refresh, appStringResource(R.string.nomount_refresh))
             }
         },
     ) { contentModifier ->
         Column(
             modifier = contentModifier.padding(bottom = 16.dp + bottomInset),
         ) {
-            SegmentedColumn(title = stringResource(R.string.folkzygisk_status_title)) {
+            SegmentedColumn(title = appStringResource(R.string.folkzygisk_status_title)) {
                 item {
                     val phaseTitle = when {
-                        status == null && state.readError -> stringResource(R.string.folkzygisk_read_error)
-                        status == null -> stringResource(R.string.selinux_status_unknown)
-                        status.injectionState == "injected" -> stringResource(R.string.folkzygisk_injected)
-                        status.injectionState == "partial" -> stringResource(R.string.folkzygisk_partial)
-                        status.externalProviders.isNotEmpty() -> stringResource(R.string.folkzygisk_external)
-                        status.startupBlocked -> stringResource(R.string.folkzygisk_startup_protection)
-                        !status.engineAvailable -> stringResource(R.string.folkzygisk_engine_missing)
-                        status.enabled && status.pendingRestart -> stringResource(R.string.folkzygisk_reboot_required)
-                        status.enabled -> stringResource(R.string.folkzygisk_enabled_label)
-                        else -> stringResource(R.string.folkzygisk_disabled_label)
+                        status == null && state.readError -> appStringResource(R.string.folkzygisk_read_error)
+                        status == null -> appStringResource(R.string.selinux_status_unknown)
+                        status.injectionState == "injected" -> appStringResource(R.string.folkzygisk_injected)
+                        status.injectionState == "partial" -> appStringResource(R.string.folkzygisk_partial)
+                        status.externalProviders.isNotEmpty() -> appStringResource(R.string.folkzygisk_external)
+                        status.startupBlocked -> appStringResource(R.string.folkzygisk_startup_protection)
+                        !status.engineAvailable -> appStringResource(R.string.folkzygisk_engine_missing)
+                        status.enabled && status.pendingRestart -> appStringResource(R.string.folkzygisk_reboot_required)
+                        status.enabled -> appStringResource(R.string.folkzygisk_enabled_label)
+                        else -> appStringResource(R.string.folkzygisk_disabled_label)
                     }
                     val desc = buildList {
                         status?.engineVersion?.let { add("Engine v$it") }
@@ -103,7 +114,7 @@ fun FolkZygiskScreen() {
                             status.startupFailureDetail?.let { add(it) }
                             if (status.externalProviders.isNotEmpty()) {
                                 add(
-                                    stringResource(
+                                    appStringResource(
                                         R.string.folkzygisk_external_providers_list,
                                         status.externalProviders.joinToString(", "),
                                     ),
@@ -123,8 +134,8 @@ fun FolkZygiskScreen() {
                 item {
                     SettingsSwitchWidget(
                         icon = Icons.Filled.Extension,
-                        title = stringResource(R.string.settings_folk_zygisk),
-                        description = stringResource(R.string.settings_folk_zygisk_summary),
+                        title = appStringResource(R.string.settings_folk_zygisk),
+                        description = appStringResource(R.string.settings_folk_zygisk_summary),
                         enabled = !state.busy && state.canToggle,
                         checked = status?.enabled == true,
                         onCheckedChange = { enable ->
@@ -138,7 +149,7 @@ fun FolkZygiskScreen() {
                 SegmentedColumn {
                     item {
                         SettingsBaseWidget(
-                            title = stringResource(state.messageRes!!),
+                            title = appStringResource(state.messageRes!!),
                             descriptionColor = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -146,13 +157,13 @@ fun FolkZygiskScreen() {
             }
 
             if (status != null && status.runtimeAbis.isNotEmpty()) {
-                SegmentedColumn(title = stringResource(R.string.folkzygisk_runtime_abis)) {
+                SegmentedColumn(title = appStringResource(R.string.folkzygisk_runtime_abis)) {
                     status.runtimeAbis.forEach { (bits, abi) ->
                         item(key = "abi-$bits") {
                             val abiState = when {
-                                !abi.supported -> stringResource(R.string.home_unsupported)
-                                abi.injected -> stringResource(R.string.folkzygisk_injected)
-                                else -> stringResource(R.string.folkzygisk_unverified)
+                                !abi.supported -> appStringResource(R.string.home_unsupported)
+                                abi.injected -> appStringResource(R.string.folkzygisk_injected)
+                                else -> appStringResource(R.string.folkzygisk_unverified)
                             }
                             val extra = buildList {
                                 if (abi.daemonPid > 0) add("daemon=${abi.daemonPid}")
@@ -170,7 +181,7 @@ fun FolkZygiskScreen() {
             }
 
             if (status != null && status.modules.isNotEmpty()) {
-                SegmentedColumn(title = stringResource(R.string.folkzygisk_modules_title)) {
+                SegmentedColumn(title = appStringResource(R.string.folkzygisk_modules_title)) {
                     status.modules.forEach { mod ->
                         item(key = "fz-mod-${mod.id}") {
                             SettingsBaseWidget(
@@ -184,7 +195,7 @@ fun FolkZygiskScreen() {
             }
 
             if (state.actions.isNotEmpty()) {
-                SegmentedColumn(title = stringResource(R.string.folkzygisk_maintenance_title)) {
+                SegmentedColumn(title = appStringResource(R.string.folkzygisk_maintenance_title)) {
                     state.actions.forEach { action ->
                         item(key = "fz-act-${action.name}") {
                             val icon = when (action) {
@@ -195,8 +206,8 @@ fun FolkZygiskScreen() {
                             }
                             SettingsBaseWidget(
                                 icon = icon,
-                                title = stringResource(action.titleRes),
-                                description = stringResource(action.summaryRes),
+                                title = appStringResource(action.titleRes),
+                                description = appStringResource(action.summaryRes),
                                 enabled = !state.busy,
                                 onClick = { pendingAction = action },
                             )

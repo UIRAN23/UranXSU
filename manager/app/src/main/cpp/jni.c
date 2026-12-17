@@ -309,13 +309,17 @@ static void fillArrayWithList(JNIEnv *env, jobject list, int *data, int count) {
 }
 
 NativeBridge(getAppProfile, jobject, jstring pkg, jint uid) {
-	if (GetEnvironment()->GetStringLength(env, pkg) > KSU_MAX_PACKAGE_NAME) {
+	if (pkg == nullptr || GetEnvironment()->GetStringLength(env, pkg) >= KSU_MAX_PACKAGE_NAME) {
 		return NULL;
 	}
 
 	char key[KSU_MAX_PACKAGE_NAME] = { 0 };
 	const char* cpkg = GetEnvironment()->GetStringUTFChars(env, pkg, nullptr);
-	strcpy(key, cpkg);
+	if (cpkg == nullptr) {
+		return NULL;
+	}
+	strncpy(key, cpkg, sizeof(key) - 1);
+	key[sizeof(key) - 1] = '\0';
 	GetEnvironment()->ReleaseStringUTFChars(env, pkg, cpkg);
 
 	struct app_profile profile = { 0 };
@@ -599,6 +603,13 @@ NativeBridgeNP(getKernelPatchImplementation, jobject) {
 		return nullptr;
 	}
 
+	jsize len = GetEnvironment()->GetArrayLength(env, valuesArray);
+	if (len <= 0) {
+		return nullptr;
+	}
+	if (type < 0 || type >= len) {
+		type = 0;
+	}
 	return GetEnvironment()->GetObjectArrayElement(env, valuesArray, (jsize) type);
 }
 

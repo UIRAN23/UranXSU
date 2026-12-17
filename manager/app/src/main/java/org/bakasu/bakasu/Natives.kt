@@ -69,6 +69,7 @@ object Natives {
     val isPrBuild: Boolean
         external get
 
+    @Keep
     enum class KernelPatchImplementation {
         /**
          * Kernel Patch was not found in this kernel

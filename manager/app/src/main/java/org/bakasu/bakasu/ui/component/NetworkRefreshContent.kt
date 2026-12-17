@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.SignalWifiOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -22,10 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
 import org.bakasu.bakasu.R
-import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
+import org.bakasu.bakasu.ui.component.coui.CouiCardFrame
+import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
+import org.bakasu.bakasu.ui.util.appStringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -39,48 +40,49 @@ fun NetworkRefreshContent(
         contentAlignment = Alignment.Center,
     ) {
         if (offline) {
-            Column(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .renderBackgroundBlur(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentAlignment = Alignment.Center,
+            CouiCardFrame {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(
-                        imageVector = Icons.TwoTone.SignalWifiOff,
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.TwoTone.SignalWifiOff,
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+
+                    Text(
+                        text = appStringResource(R.string.network_offline),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                     )
-                }
-                Spacer(Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(1.dp))
 
-                Text(
-                    text = stringResource(R.string.network_offline),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                )
-                Spacer(modifier = Modifier.height(1.dp))
+                    Text(
+                        text = appStringResource(R.string.please_check_network),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMediumEmphasized,
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                Text(
-                    text = stringResource(R.string.please_check_network),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMediumEmphasized,
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Button(
-                    contentPadding = PaddingValues(horizontal = 50.dp),
-                    onClick = onRetry,
-                ) {
-                    Text(text = stringResource(R.string.network_retry))
+                    ManagerActionButton(
+                        contentPadding = PaddingValues(horizontal = 50.dp, vertical = 10.dp),
+                        onClick = onRetry,
+                        style = CouiButtonStyle.Primary,
+                        colors = CouiButtonDefaults.primaryColors(),
+                    ) {
+                        Text(text = appStringResource(R.string.network_retry))
+                    }
                 }
             }
         } else {

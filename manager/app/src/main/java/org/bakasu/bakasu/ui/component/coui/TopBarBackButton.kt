@@ -36,7 +36,10 @@ import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
 import com.itos.coui.topappbar.TopAppBarButton
 import kotlinx.coroutines.withTimeoutOrNull
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.ui.component.material.folkPressScale
 import org.bakasu.bakasu.ui.theme.CardConfig
+import org.bakasu.bakasu.ui.theme.ThemeConfig
+import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
 import org.koin.compose.koinInject
 
 internal val LocalManagerCouiToolbar = staticCompositionLocalOf { false }
@@ -138,6 +141,7 @@ internal fun ManagerCircleButton(
     containerAlpha: Float = 1f,
     content: @Composable () -> Unit,
 ) {
+    val themeConfig = koinInject<ThemeConfig>()
     val source = remember { MutableInteractionSource() }
     val theme = CouiTheme.colorScheme
     val clickModifier = if (onLongClick == null) {
@@ -152,16 +156,28 @@ internal fun ManagerCircleButton(
             onLongClick = onLongClick,
         )
     }
+    val circleColor = theme.container.copy(alpha = (theme.container.alpha * containerAlpha).coerceIn(0.18f, 1f))
+    val circleModifier = Modifier
+        .size(40.dp)
+        .clip(CircleShape)
+        .let {
+            if (themeConfig.isEnableBlurExp) {
+                it.renderBackgroundBlur(circleColor)
+            } else {
+                it.background(circleColor)
+            }
+        }
+        .couiButtonFeedback(interactionSource = source, enabled = enabled)
+
     Box(
-        modifier = modifier.size(48.dp).then(clickModifier),
+        modifier = modifier
+            .size(48.dp)
+            .folkPressScale(source, enabled = enabled)
+            .then(clickModifier),
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(theme.container.copy(alpha = (theme.container.alpha * containerAlpha).coerceIn(0.18f, 1f)))
-                .couiButtonFeedback(interactionSource = source, enabled = enabled),
+            modifier = circleModifier,
             contentAlignment = Alignment.Center,
         ) {
             CompositionLocalProvider(

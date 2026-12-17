@@ -65,6 +65,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.itos.coui.effect.couiButtonFeedback
 import org.bakasu.bakasu.ui.component.settings.material3internal.rememberAnimatedShape
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
@@ -283,6 +284,15 @@ fun SettingsBaseWidget(
             .renderBackgroundBlur(finalContainerColor)
     }
 
+    val clickable = onClick != null || onLongClick != null
+    if (clickable) {
+        itemModifier = itemModifier.couiButtonFeedback(
+            interactionSource = interactionSource,
+            enabled = enabled,
+            list = true,
+        )
+    }
+
     val finalLeadingContent: (@Composable () -> Unit)? =
         if (leadingContent == null && icon == null) {
             null
@@ -364,7 +374,6 @@ fun SettingsBaseWidget(
         descriptionColumnContent != null || foreContent != null
 
     var touchPoint by remember { mutableStateOf(Offset.Zero) }
-    val clickable = onClick != null || onLongClick != null
     val surfaceModifier = itemModifier
         .then(
             if (clickable) {

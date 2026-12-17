@@ -19,6 +19,7 @@ import org.bakasu.bakasu.domain.usecase.EnqueueDownloadUseCase
 import org.bakasu.bakasu.domain.usecase.EnqueueManagerUpdateUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveDownloadUseCase
 import org.bakasu.bakasu.ui.activity.PermissionRequestInterface
+import org.bakasu.bakasu.ui.util.appString
 
 /**
  * @author weishu
@@ -90,7 +91,7 @@ fun downloadManagerUpdate(
     }
 }
 
-fun downloadFailureMessage(context: Context, state: DownloadState): String = context.getString(
+fun downloadFailureMessage(context: Context, state: DownloadState): String = context.appString(
     state.verificationFailure?.resId ?: R.string.download_failed_content,
     state.fileName,
 )
@@ -108,7 +109,7 @@ private fun requestDownloadPermissions(
                 if (!success) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.notification_permission_denied),
+                        context.appString(R.string.notification_permission_denied),
                         Toast.LENGTH_SHORT,
                     ).show()
                     return@requestPermission
@@ -116,7 +117,7 @@ private fun requestDownloadPermissions(
 
                 onGranted()
             },
-            requestDescription = context.getString(R.string.notification_permission_description),
+            requestDescription = context.appString(R.string.notification_permission_description),
         )
     } else if (Build.VERSION.SDK_INT == Build.VERSION_CODES.S_V2) {
         // sdk 32, no need any permission
@@ -133,7 +134,7 @@ private fun requestDownloadPermissions(
                 if (!success) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.storage_permission_denied),
+                        context.appString(R.string.storage_permission_denied),
                         Toast.LENGTH_SHORT,
                     ).show()
                     return@requestPermissions
@@ -141,7 +142,7 @@ private fun requestDownloadPermissions(
                 onGranted()
             },
             requestDescription = mapOf(
-                Manifest.permission.WRITE_EXTERNAL_STORAGE to context.getString(R.string.storage_permission_description),
+                Manifest.permission.WRITE_EXTERNAL_STORAGE to context.appString(R.string.storage_permission_description),
             ),
         )
     }

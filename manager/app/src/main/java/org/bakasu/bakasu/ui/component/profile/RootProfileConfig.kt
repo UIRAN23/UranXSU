@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,12 +21,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.textfield.UnderlinedTextField
+import com.itos.coui.theme.CouiTheme
 import org.bakasu.bakasu.Natives.Profile.RootProfileFlag
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.AppProfile
@@ -37,11 +39,13 @@ import org.bakasu.bakasu.profile.Capabilities
 import org.bakasu.bakasu.profile.Groups
 import org.bakasu.bakasu.toRawFlags
 import org.bakasu.bakasu.toRootProfileFlags
+import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumnScope
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
+import org.bakasu.bakasu.ui.util.appStringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -183,7 +187,7 @@ fun GroupsPanel(selected: List<Groups>, closeSelection: (selection: Set<Groups>)
     }
 
     SettingsChooseWidget(
-        title = stringResource(R.string.profile_groups),
+        title = appStringResource(R.string.profile_groups),
         iconPlaceholder = false,
         items = groups.map { it.display },
         itemDescriptions = groups.map { it.desc },
@@ -224,7 +228,7 @@ fun CapsPanel(
     }
 
     SettingsChooseWidget(
-        title = stringResource(R.string.profile_capabilities),
+        title = appStringResource(R.string.profile_capabilities),
         iconPlaceholder = false,
         items = caps.map { it.display },
         itemDescriptions = caps.map { it.desc },
@@ -295,11 +299,11 @@ fun MountNameSpacePanel(
 ) {
     SettingsChooseWidget(
         iconPlaceholder = false,
-        title = stringResource(id = R.string.profile_namespace),
+        title = appStringResource(id = R.string.profile_namespace),
         items = listOf(
-            stringResource(id = R.string.profile_namespace_inherited),
-            stringResource(id = R.string.profile_namespace_global),
-            stringResource(id = R.string.profile_namespace_individual),
+            appStringResource(id = R.string.profile_namespace_inherited),
+            appStringResource(id = R.string.profile_namespace_global),
+            appStringResource(id = R.string.profile_namespace_individual),
         ),
         selectedIndex = profile.namespace,
         onSelectedIndexChange = { index ->
@@ -323,10 +327,10 @@ fun RootProfileFlagPanel(
     val selectedIndices = remember(caps, selected) {
         caps.mapIndexedNotNull { index, flag -> index.takeIf { flag in selected } }.toSet()
     }
-    val descriptions = caps.map { stringResource(it.desc) }
+    val descriptions = caps.map { appStringResource(it.desc) }
 
     SettingsChooseWidget(
-        title = stringResource(R.string.profile_flags),
+        title = appStringResource(R.string.profile_flags),
         iconPlaceholder = false,
         items = caps.map { it.display },
         itemDescriptions = descriptions,
@@ -359,7 +363,7 @@ private fun SELinuxPanel(
     var showDialog by remember { mutableStateOf(false) }
 
     SettingsBaseWidget(
-        title = stringResource(R.string.profile_selinux_context),
+        title = appStringResource(R.string.profile_selinux_context),
         iconPlaceholder = false,
         description = profile.context,
         onClick = {
@@ -372,59 +376,69 @@ private fun SELinuxPanel(
         var rules by remember(profile.rules) { mutableStateOf(profile.rules) }
         LaunchedEffect(rules) { onValidateSepolicy(rules) }
         val canConfirm = isSELinuxDomainValid(domain) && sepolicyValid
+        val backdrop = rememberCouiWindowBackdrop()
 
-        AlertDialog(
+        CouiDialog(
+            visible = true,
             onDismissRequest = { showDialog = false },
-            title = {
-                Text(text = stringResource(R.string.profile_selinux_context))
+            title = appStringResource(R.string.profile_selinux_context),
+            confirmAction = CouiDialogAction(
+                text = appStringResource(android.R.string.ok),
+                onClick = {
+                    onSELinuxChange(domain, rules)
+                    showDialog = false
+                },
+                style = CouiButtonStyle.Primary,
+                enabled = canConfirm,
+            ),
+            dismissAction = CouiDialogAction(
+                text = appStringResource(android.R.string.cancel),
+                onClick = { showDialog = false },
+            ),
+            backdrop = backdrop,
+            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+                CouiDialogDefaults.material(CouiTheme.isDark)
+            } else {
+                null
             },
-            text = {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    OutlinedTextField(
-                        value = domain,
-                        onValueChange = { domain = it },
-                        label = { Text(text = stringResource(R.string.profile_selinux_domain)) },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Ascii,
-                            imeAction = ImeAction.Next,
-                        ),
-                        singleLine = true,
-                        isError = domain.isNotEmpty() && !isSELinuxDomainValid(domain),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = rules,
-                        onValueChange = { rules = it },
-                        label = { Text(text = stringResource(R.string.profile_selinux_rules)) },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Ascii,
-                        ),
-                        singleLine = false,
-                        minLines = 4,
-                        isError = !sepolicyValid,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = canConfirm,
-                    onClick = {
-                        onSELinuxChange(domain, rules)
-                        showDialog = false
-                    },
-                ) {
-                    Text(text = stringResource(android.R.string.ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDialog = false }) {
-                    Text(text = stringResource(android.R.string.cancel))
-                }
-            },
-        )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = CouiDialogDefaults.contentPadding,
+                        end = CouiDialogDefaults.contentPadding,
+                        top = CouiDialogDefaults.titleBottom,
+                        bottom = CouiDialogDefaults.messageBottom,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                UnderlinedTextField(
+                    value = domain,
+                    onValueChange = { domain = it },
+                    label = { Text(text = appStringResource(R.string.profile_selinux_domain)) },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Ascii,
+                        imeAction = ImeAction.Next,
+                    ),
+                    singleLine = true,
+                    isError = domain.isNotEmpty() && !isSELinuxDomainValid(domain),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                UnderlinedTextField(
+                    value = rules,
+                    onValueChange = { rules = it },
+                    label = { Text(text = appStringResource(R.string.profile_selinux_rules)) },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Ascii,
+                    ),
+                    singleLine = false,
+                    minLines = 4,
+                    isError = !sepolicyValid,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
     }
 }
 

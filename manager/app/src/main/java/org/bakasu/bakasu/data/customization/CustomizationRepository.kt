@@ -20,12 +20,13 @@ object HomeLayoutStyle {
     const val GRID = "kernelsu"
     const val FOCUS = "focus"
     const val STATS = "stats"
+    const val DASHBOARD = "dashboard"
     const val DEFAULT = CIRCLE
 
-    val supported = listOf(CIRCLE, GRID, FOCUS, STATS)
+    val supported = listOf(CIRCLE, DASHBOARD, GRID, FOCUS, STATS)
 
     fun normalize(raw: String?): String = when (raw) {
-        CIRCLE, GRID, FOCUS, STATS -> raw
+        CIRCLE, DASHBOARD, GRID, FOCUS, STATS -> raw
         else -> DEFAULT
     }
 }

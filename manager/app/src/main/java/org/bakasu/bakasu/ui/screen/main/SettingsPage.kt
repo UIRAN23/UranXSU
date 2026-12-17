@@ -4,12 +4,10 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,13 +16,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -32,7 +30,9 @@ import androidx.compose.material.icons.automirrored.twotone.Article
 import androidx.compose.material.icons.automirrored.twotone.Undo
 import androidx.compose.material.icons.twotone.Adb
 import androidx.compose.material.icons.twotone.BugReport
+import androidx.compose.material.icons.twotone.ChevronRight
 import androidx.compose.material.icons.twotone.Computer
+import androidx.compose.material.icons.twotone.DashboardCustomize
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.DeleteForever
 import androidx.compose.material.icons.twotone.ElectricalServices
@@ -42,6 +42,7 @@ import androidx.compose.material.icons.twotone.Folder
 import androidx.compose.material.icons.twotone.FolderDelete
 import androidx.compose.material.icons.twotone.FolderOff
 import androidx.compose.material.icons.twotone.Info
+import androidx.compose.material.icons.twotone.Palette
 import androidx.compose.material.icons.twotone.Policy
 import androidx.compose.material.icons.twotone.RemoveCircle
 import androidx.compose.material.icons.twotone.RemoveModerator
@@ -49,25 +50,17 @@ import androidx.compose.material.icons.twotone.RestartAlt
 import androidx.compose.material.icons.twotone.Save
 import androidx.compose.material.icons.twotone.Science
 import androidx.compose.material.icons.twotone.Security
-import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material.icons.twotone.Share
+import androidx.compose.material.icons.twotone.TextFields
 import androidx.compose.material.icons.twotone.Update
 import androidx.compose.material.icons.twotone.VerifiedUser
 import androidx.compose.material.icons.twotone.VisibilityOff
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,20 +69,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
-import com.itos.coui.shape.CouiShape
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.sheet.BottomSheet
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -102,22 +97,26 @@ import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.MountMode
 import org.bakasu.bakasu.domain.model.NomountDriverState
 import org.bakasu.bakasu.domain.usecase.GenerateBugreportUseCase
-import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.ConfirmResult
-import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedColumn
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedDropdownItem
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedListItem
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedSwitchItem
+import org.bakasu.bakasu.ui.component.coui.CouiSnackBarHost
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
 import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
-import org.bakasu.bakasu.ui.component.coui.ManagerTextButtonMinWidth
+import org.bakasu.bakasu.ui.component.coui.ManagerLargeTopAppBar
+import org.bakasu.bakasu.ui.component.coui.rememberCouiTextStyle
+import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.rememberLoadingDialog
-import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
-import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
-import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
-import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
-import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
-import org.bakasu.bakasu.ui.theme.blurSource
+import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
+import org.bakasu.bakasu.ui.util.appString
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.HomeViewModel
 import org.bakasu.bakasu.ui.viewmodel.SettingsUiAction
@@ -135,11 +134,10 @@ private val SPACING_MEDIUM = 8.dp
 private val SPACING_LARGE = 16.dp
 
 @SuppressLint("LocalContextGetResourceValueCall")
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsPage(bottomPadding: Dp) {
     val navigator = LocalNavigator.current
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = rememberManagerTopBarScrollBehavior()
     val snackBarHost = LocalSnackbarHost.current
     val settingsViewModel = koinViewModel<SettingsViewModel>()
     val homeViewModel = koinViewModel<HomeViewModel>()
@@ -151,25 +149,27 @@ fun SettingsPage(bottomPadding: Dp) {
         settingsViewModel.dispatch(SettingsUiAction.LoadFeatureSettings)
     }
 
-    Scaffold(
+    ExpressiveScaffold(
         topBar = {
-            TopBar(scrollBehavior = scrollBehavior)
+            ManagerLargeTopAppBar(
+                title = appStringResource(R.string.settings),
+                scrollBehavior = scrollBehavior,
+            )
         },
         snackbarHost = {
-            SwipeableSnackbarHost(
+            CouiSnackBarHost(
                 modifier = Modifier.padding(bottom = bottomPadding),
                 hostState = snackBarHost,
             )
         },
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        topBarScrollBehavior = scrollBehavior,
     ) { innerPadding ->
         val loadingDialog = rememberLoadingDialog()
-        var showBottomsheet by remember { mutableStateOf(false) }
+        val showLogSheet = remember { mutableStateOf(false) }
         var showUnameSpoofDialog by remember { mutableStateOf(false) }
-        val logSaved = stringResource(R.string.log_saved)
-        val operationFailed = stringResource(R.string.operation_failed)
+        val logSaved = appStringResource(R.string.log_saved)
+        val operationFailed = appStringResource(R.string.operation_failed)
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
 
@@ -182,9 +182,9 @@ fun SettingsPage(bottomPadding: Dp) {
 
                     is SettingsUiEvent.Message -> {
                         val msg = if (event.formatArg != null) {
-                            context.getString(event.stringResource, event.formatArg)
+                            context.appString(event.stringResource, event.formatArg)
                         } else {
-                            context.getString(event.stringResource)
+                            context.appString(event.stringResource)
                         }
                         snackBarHost.showReplacingSnackbar(msg)
                     }
@@ -220,26 +220,22 @@ fun SettingsPage(bottomPadding: Dp) {
         }
 
         LazyColumn(
-            modifier =
-                Modifier
-                    .nestedScroll(scrollBehavior.nestedScrollConnection)
-                    .blurSource(),
+            modifier = Modifier
+                .fillMaxSize()
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
+            overscrollEffect = rememberManagerOverscrollEffect(),
             contentPadding = PaddingValues(
-                top = innerPadding.calculateTopPadding() + 5.dp,
-                start = 0.dp,
-                end = 0.dp,
-                bottom = innerPadding.calculateBottomPadding() + bottomPadding + 15.dp,
+                top = innerPadding.calculateTopPadding(),
+                start = ScreenEdgePadding,
+                end = ScreenEdgePadding,
+                bottom = innerPadding.calculateBottomPadding() + bottomPadding + 16.dp,
             ),
         ) {
             if (homeState.systemStatus.isRootAvailable) {
-                item {
+                item(key = "mount_and_zygisk") {
                     val mountModeOptions = listOf(
-                        stringResource(R.string.mount_mode_nomount_title),
-                        stringResource(R.string.mount_mode_metamodule_title),
-                    )
-                    val mountModeDescs = listOf(
-                        stringResource(R.string.mount_mode_nomount_desc),
-                        stringResource(R.string.mount_mode_metamodule_desc),
+                        appStringResource(R.string.mount_mode_nomount_title),
+                        appStringResource(R.string.mount_mode_metamodule_title),
                     )
                     val mountSummary = buildString {
                         append(
@@ -253,56 +249,55 @@ fun SettingsPage(bottomPadding: Dp) {
                         val nextProvider = uiState.mountStatus?.nextProvider
                         if (bootProvider != null && nextProvider != null && bootProvider != nextProvider) {
                             append(" • ")
-                            append(stringResource(R.string.settings_mount_mode_reboot_hint))
+                            append(appStringResource(R.string.settings_mount_mode_reboot_hint))
                         } else if (uiState.mountStatus?.metamoduleId != null && uiState.mountMode == MountMode.METAMODULE) {
                             append(" (${uiState.mountStatus?.metamoduleId})")
                         }
                     }
                     val nomountSummary = when (val nomount = uiState.nomountStatus) {
-                        null -> stringResource(R.string.nomount_summary_default)
+                        null -> appStringResource(R.string.nomount_summary_default)
 
                         else -> when {
-                            nomount.injected -> stringResource(
+                            nomount.injected -> appStringResource(
                                 R.string.nomount_summary_active,
                                 nomount.rulesApplied,
                                 nomount.rulesExpected,
                             )
 
-                            nomount.driverState == NomountDriverState.READY -> stringResource(
+                            nomount.driverState == NomountDriverState.READY -> appStringResource(
                                 R.string.nomount_summary_ready,
                                 nomount.rulesApplied,
                             )
 
-                            else -> stringResource(R.string.nomount_summary_inactive)
+                            else -> appStringResource(R.string.nomount_summary_inactive)
                         }
                     }
                     val zygiskSummary = when (val zygisk = uiState.folkZygiskStatus) {
-                        null -> stringResource(R.string.folk_zygisk_summary_default)
+                        null -> appStringResource(R.string.folk_zygisk_summary_default)
 
                         else -> when {
-                            zygisk.externalProviders.isNotEmpty() -> stringResource(
+                            zygisk.externalProviders.isNotEmpty() -> appStringResource(
                                 R.string.folk_zygisk_summary_external,
                                 zygisk.externalProviders.joinToString(),
                             )
 
-                            zygisk.enabled -> stringResource(R.string.folk_zygisk_enabled)
+                            zygisk.enabled -> appStringResource(R.string.folk_zygisk_enabled)
 
-                            else -> stringResource(R.string.folk_zygisk_disabled)
+                            else -> appStringResource(R.string.folk_zygisk_disabled)
                         }
                     }
-                    SegmentedColumn(
-                        title = stringResource(R.string.settings_mount_and_zygisk),
+                    CouiSegmentedColumn(
+                        title = appStringResource(R.string.settings_mount_and_zygisk),
                     ) {
                         item {
-                            SettingsChooseWidget(
+                            CouiSegmentedDropdownItem(
                                 icon = Icons.TwoTone.Folder,
-                                title = stringResource(R.string.settings_mount_mode_title),
-                                description = mountSummary,
+                                title = appStringResource(R.string.settings_mount_mode_title),
+                                summary = mountSummary,
                                 items = mountModeOptions,
-                                itemDescriptions = mountModeDescs,
                                 selectedIndex = if (uiState.mountMode == MountMode.NOMOUNT) 0 else 1,
                                 enabled = !uiState.mountModeBusy,
-                                onSelectedIndexChange = { index ->
+                                onItemSelected = { index ->
                                     val selected = if (index == 0) MountMode.NOMOUNT else MountMode.METAMODULE
                                     settingsViewModel.dispatch(SettingsUiAction.SetMountMode(selected))
                                 },
@@ -310,19 +305,21 @@ fun SettingsPage(bottomPadding: Dp) {
                         }
 
                         item {
-                            SettingsJumpPageWidget(
-                                icon = Icons.TwoTone.Folder,
-                                title = stringResource(R.string.nomount_title),
-                                description = nomountSummary,
+                            CouiSegmentedListItem(
+                                leadingContent = { Icon(Icons.TwoTone.Folder, contentDescription = null) },
+                                headlineContent = { Text(appStringResource(R.string.nomount_title)) },
+                                supportingContent = { Text(nomountSummary) },
+                                trailingContent = { NavChevronIcon() },
                                 onClick = { navigator.push(Route.Nomount) },
                             )
                         }
 
                         item {
-                            SettingsJumpPageWidget(
-                                icon = Icons.TwoTone.Extension,
-                                title = stringResource(R.string.folk_zygisk_title),
-                                description = zygiskSummary,
+                            CouiSegmentedListItem(
+                                leadingContent = { Icon(Icons.TwoTone.Extension, contentDescription = null) },
+                                headlineContent = { Text(appStringResource(R.string.folk_zygisk_title)) },
+                                supportingContent = { Text(zygiskSummary) },
+                                trailingContent = { NavChevronIcon() },
                                 onClick = { navigator.push(Route.FolkZygisk) },
                             )
                         }
@@ -330,448 +327,396 @@ fun SettingsPage(bottomPadding: Dp) {
                 }
             }
 
-            // 配置卡片
             if (homeState.systemStatus.isFullFeatured) {
-                item {
+                item(key = "configuration") {
                     val modeItems = listOf(
-                        stringResource(id = R.string.settings_mode_default),
-                        stringResource(id = R.string.settings_mode_disable_until_reboot),
-                        stringResource(id = R.string.settings_mode_disable_always),
+                        appStringResource(R.string.settings_mode_default),
+                        appStringResource(R.string.settings_mode_disable_until_reboot),
+                        appStringResource(R.string.settings_mode_disable_always),
                     )
 
-                    SegmentedColumn(
-                        title = stringResource(R.string.configuration),
-                        content = {
-                            item {
-                                // 配置文件模板入口
-                                SettingsJumpPageWidget(
-                                    icon = Icons.TwoTone.Fence,
-                                    title = stringResource(R.string.settings_profile_template),
-                                    description = stringResource(R.string.settings_profile_template_summary),
-                                    onClick = {
-                                        navigator.push(Route.AppProfileTemplate)
-                                    },
-                                )
-                            }
-
-                            item {
-                                val suSummary = when (uiState.suStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_sucompat_summary)
-                                }
-                                SettingsChooseWidget(
-                                    icon = Icons.TwoTone.RemoveModerator,
-                                    title = stringResource(id = R.string.settings_sucompat),
-                                    description = suSummary,
-                                    items = modeItems,
-                                    enabled = uiState.suStatus == "supported",
-                                    selectedIndex = uiState.suCompatMode,
-                                    onSelectedIndexChange = { index ->
-                                        settingsViewModel.dispatch(
-                                            SettingsUiAction.SetSuCompatMode(
-                                                index,
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
-
-                            item {
-                                val umountSummary = when (uiState.kernelUmountStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_kernel_umount_summary)
-                                }
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.RemoveCircle,
-                                    title = stringResource(id = R.string.settings_kernel_umount),
-                                    description = umountSummary,
-                                    enabled = uiState.kernelUmountStatus == "supported",
-                                    checked = uiState.isKernelUmountEnabled,
-                                    onCheckedChange = { enabled ->
-                                        settingsViewModel.dispatch(
-                                            SettingsUiAction.SetKernelUmount(
-                                                enabled,
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
-
-                            item(
-                                visible = homeState.systemStatus.isLateLoadMode,
-                            ) {
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.ElectricalServices,
-                                    title = stringResource(id = R.string.settings_auto_jailbreak),
-                                    description = stringResource(id = R.string.settings_auto_jailbreak_summary),
-                                    checked = uiState.autoJailbreakEnabled,
-                                    onCheckedChange = { value ->
-                                        settingsViewModel.dispatch(
-                                            SettingsUiAction.SetAutoJailbreak(
-                                                value,
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
-
-                            item {
-                                val adbRootSummary = when (uiState.adbRootStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_adb_root_summary)
-                                }
-
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.Adb,
-                                    title = stringResource(id = R.string.settings_adb_root),
-                                    description = adbRootSummary,
-                                    checked = uiState.isAdbRootEnabled,
-                                    enabled = uiState.adbRootStatus == "supported",
-                                    onCheckedChange = { enabled ->
-                                        settingsViewModel.dispatch(
-                                            SettingsUiAction.SetAdbRoot(
-                                                enabled,
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
-
-                            item {
-                                val shellSuAdbOnlySummary = when (uiState.shellSuAdbOnlyStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_shell_su_adb_only_summary)
-                                }
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.VerifiedUser,
-                                    title = stringResource(id = R.string.settings_shell_su_adb_only),
-                                    description = shellSuAdbOnlySummary,
-                                    enabled = uiState.shellSuAdbOnlyStatus == "supported",
-                                    checked = uiState.isShellSuAdbOnlyEnabled,
-                                    onCheckedChange = { enabled ->
-                                        settingsViewModel.dispatch(SettingsUiAction.SetShellSuAdbOnly(enabled))
-                                    },
-                                )
-                            }
-
-                            item {
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.RestartAlt,
-                                    title = stringResource(id = R.string.settings_soft_reboot),
-                                    description = stringResource(id = R.string.settings_soft_reboot_summary),
-                                    enabled = homeState.systemStatus.isFullFeatured &&
-                                        !homeState.systemStatus.isLateLoadMode,
-                                    checked = homeState.systemStatus.isLateLoadMode || uiState.useSoftReboot,
-                                    onCheckedChange = { enabled ->
-                                        settingsViewModel.dispatch(
-                                            SettingsUiAction.SetUseSoftReboot(
-                                                enabled,
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
-
-                            item {
-                                val sulogSummary = when (uiState.sulogStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_sulog_summary)
-                                }
-                                SettingsSwitchWidget(
-                                    icon = Icons.AutoMirrored.TwoTone.Article,
-                                    title = stringResource(id = R.string.settings_sulog),
-                                    description = sulogSummary,
-                                    enabled = uiState.sulogStatus == "supported",
-                                    checked = uiState.isSuLogEnabled,
-                                    onCheckedChange = { enabled ->
-                                        settingsViewModel.dispatch(SettingsUiAction.SetSuLog(enabled))
-                                    },
-                                )
-                            }
-
-                            item {
-                                val selinuxHideSummary = when (uiState.selinuxHideStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_selinux_hide_summary)
-                                }
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.Policy,
-                                    title = stringResource(id = R.string.settings_selinux_hide),
-                                    description = selinuxHideSummary,
-                                    enabled = uiState.selinuxHideStatus == "supported",
-                                    checked = uiState.isSelinuxHideEnabled,
-                                    onCheckedChange = { checked ->
-                                        settingsViewModel.dispatch(
-                                            SettingsUiAction.SetSelinuxHide(
-                                                checked,
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
-
-                            item {
-                                val mountHideSummary = when (uiState.mountHideStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_mount_hide_summary)
-                                }
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.VisibilityOff,
-                                    title = stringResource(id = R.string.settings_mount_hide),
-                                    description = mountHideSummary,
-                                    enabled = uiState.mountHideStatus == "supported",
-                                    checked = uiState.isMountHideEnabled,
-                                    onCheckedChange = { checked ->
-                                        settingsViewModel.dispatch(SettingsUiAction.SetMountHide(checked))
-                                    },
-                                )
-                            }
-
-                            item {
-                                val avcSpoofSummary = when (uiState.avcSpoofStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_avc_spoof_summary)
-                                }
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.Security,
-                                    title = stringResource(id = R.string.settings_avc_spoof),
-                                    description = avcSpoofSummary,
-                                    enabled = uiState.avcSpoofStatus == "supported",
-                                    checked = uiState.isAvcSpoofEnabled,
-                                    onCheckedChange = { checked ->
-                                        settingsViewModel.dispatch(SettingsUiAction.SetAvcSpoof(checked))
-                                    },
-                                )
-                            }
-
-                            item {
-                                SettingsBaseWidget(
-                                    icon = Icons.TwoTone.Computer,
-                                    title = stringResource(id = R.string.settings_kernel_uname_spoof),
-                                    description = stringResource(id = R.string.settings_kernel_uname_spoof_summary),
-                                    onClick = { showUnameSpoofDialog = true },
-                                )
-                            }
-
-                            item {
-                                // 卸载模块开关
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.FolderDelete,
-                                    title = stringResource(id = R.string.settings_umount_modules_default),
-                                    description = stringResource(id = R.string.settings_umount_modules_default_summary),
-                                    checked = uiState.defaultUmountModules,
-                                    onCheckedChange = { enabled ->
-                                        settingsViewModel.dispatch(
-                                            SettingsUiAction.SetDefaultUmountModules(
-                                                enabled,
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
-                        },
-                    )
-                }
-            }
-
-            item {
-                // 应用设置卡片
-                SegmentedColumn(
-                    title = stringResource(R.string.app_settings),
-                    content = {
-                        expandableItem(
-                            expanded = uiState.checkManagerUpdate,
-                            topContent = {
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.Update,
-                                    title = stringResource(R.string.settings_check_manager_update),
-                                    description = stringResource(R.string.settings_check_manager_update_summary),
-                                    checked = uiState.checkManagerUpdate,
-                                    onCheckedChange = { enabled ->
-                                        settingsViewModel.dispatch(
-                                            SettingsUiAction.SetManagerUpdateCheck(
-                                                enabled,
-                                            ),
-                                        )
-                                    },
-                                )
-                            },
-                        ) {
-                            item(
-                                topPadding = 1.dp,
-                            ) {
-                                SettingsSwitchWidget(
-                                    icon = Icons.TwoTone.Science,
-                                    title = stringResource(R.string.settings_check_beta_update),
-                                    description = stringResource(R.string.settings_check_beta_update_summary),
-                                    checked = uiState.checkBetaUpdate,
-                                    onCheckedChange = { enabled ->
-                                        settingsViewModel.dispatch(
-                                            SettingsUiAction.SetBetaUpdateCheck(
-                                                enabled,
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
+                    CouiSegmentedColumn(
+                        title = appStringResource(R.string.configuration),
+                    ) {
+                        item {
+                            CouiSegmentedListItem(
+                                leadingContent = { Icon(Icons.TwoTone.Fence, contentDescription = null) },
+                                headlineContent = { Text(appStringResource(R.string.settings_profile_template)) },
+                                supportingContent = { Text(appStringResource(R.string.settings_profile_template_summary)) },
+                                trailingContent = { NavChevronIcon() },
+                                onClick = { navigator.push(Route.AppProfileTemplate) },
+                            )
                         }
 
                         item {
-                            SettingsSwitchWidget(
-                                icon = Icons.TwoTone.Extension,
-                                title = stringResource(R.string.settings_check_module_update),
-                                description = stringResource(R.string.settings_check_module_update_summary),
-                                checked = uiState.checkModuleUpdate,
+                            val suSummary = when (uiState.suStatus) {
+                                "unsupported" -> appStringResource(R.string.feature_status_unsupported_summary)
+                                "managed" -> appStringResource(R.string.feature_status_managed_summary)
+                                "forced" -> appStringResource(R.string.feature_status_forced_summary)
+                                else -> appStringResource(R.string.settings_sucompat_summary)
+                            }
+                            CouiSegmentedDropdownItem(
+                                icon = Icons.TwoTone.RemoveModerator,
+                                title = appStringResource(R.string.settings_sucompat),
+                                summary = suSummary,
+                                items = modeItems,
+                                enabled = uiState.suStatus == "supported",
+                                selectedIndex = uiState.suCompatMode,
+                                onItemSelected = { index ->
+                                    settingsViewModel.dispatch(SettingsUiAction.SetSuCompatMode(index))
+                                },
+                            )
+                        }
+
+                        item {
+                            val umountSummary = when (uiState.kernelUmountStatus) {
+                                "unsupported" -> appStringResource(R.string.feature_status_unsupported_summary)
+                                "managed" -> appStringResource(R.string.feature_status_managed_summary)
+                                "forced" -> appStringResource(R.string.feature_status_forced_summary)
+                                else -> appStringResource(R.string.settings_kernel_umount_summary)
+                            }
+                            CouiSegmentedSwitchItem(
+                                icon = Icons.TwoTone.RemoveCircle,
+                                title = appStringResource(R.string.settings_kernel_umount),
+                                summary = umountSummary,
+                                enabled = uiState.kernelUmountStatus == "supported",
+                                checked = uiState.isKernelUmountEnabled,
                                 onCheckedChange = { enabled ->
-                                    settingsViewModel.dispatch(
-                                        SettingsUiAction.SetModuleUpdateCheck(
-                                            enabled,
-                                        ),
-                                    )
+                                    settingsViewModel.dispatch(SettingsUiAction.SetKernelUmount(enabled))
+                                },
+                            )
+                        }
+
+                        item(visible = homeState.systemStatus.isLateLoadMode) {
+                            CouiSegmentedSwitchItem(
+                                icon = Icons.TwoTone.ElectricalServices,
+                                title = appStringResource(R.string.settings_auto_jailbreak),
+                                summary = appStringResource(R.string.settings_auto_jailbreak_summary),
+                                checked = uiState.autoJailbreakEnabled,
+                                onCheckedChange = { value ->
+                                    settingsViewModel.dispatch(SettingsUiAction.SetAutoJailbreak(value))
                                 },
                             )
                         }
 
                         item {
-                            // 更多设置
-                            SettingsJumpPageWidget(
-                                icon = Icons.TwoTone.Settings,
-                                title = stringResource(R.string.theme_settings),
-                                description = stringResource(R.string.theme_settings),
-                                onClick = {
-                                    navigator.push(Route.ThemeSettings)
+                            val adbRootSummary = when (uiState.adbRootStatus) {
+                                "unsupported" -> appStringResource(R.string.feature_status_unsupported_summary)
+                                "managed" -> appStringResource(R.string.feature_status_managed_summary)
+                                "forced" -> appStringResource(R.string.feature_status_forced_summary)
+                                else -> appStringResource(R.string.settings_adb_root_summary)
+                            }
+                            CouiSegmentedSwitchItem(
+                                icon = Icons.TwoTone.Adb,
+                                title = appStringResource(R.string.settings_adb_root),
+                                summary = adbRootSummary,
+                                checked = uiState.isAdbRootEnabled,
+                                enabled = uiState.adbRootStatus == "supported",
+                                onCheckedChange = { enabled ->
+                                    settingsViewModel.dispatch(SettingsUiAction.SetAdbRoot(enabled))
                                 },
                             )
                         }
-                    },
-                )
-            }
 
-            item {
-                // 工具卡片
-                SegmentedColumn(
-                    title = stringResource(R.string.tools),
-                    content = {
                         item {
-                            SettingsBaseWidget(
-                                icon = Icons.TwoTone.BugReport,
-                                title = stringResource(R.string.send_log),
-                                onClick = {
-                                    showBottomsheet = true
+                            val shellSuAdbOnlySummary = when (uiState.shellSuAdbOnlyStatus) {
+                                "unsupported" -> appStringResource(R.string.feature_status_unsupported_summary)
+                                "managed" -> appStringResource(R.string.feature_status_managed_summary)
+                                "forced" -> appStringResource(R.string.feature_status_forced_summary)
+                                else -> appStringResource(R.string.settings_shell_su_adb_only_summary)
+                            }
+                            CouiSegmentedSwitchItem(
+                                icon = Icons.TwoTone.VerifiedUser,
+                                title = appStringResource(R.string.settings_shell_su_adb_only),
+                                summary = shellSuAdbOnlySummary,
+                                enabled = uiState.shellSuAdbOnlyStatus == "supported",
+                                checked = uiState.isShellSuAdbOnlyEnabled,
+                                onCheckedChange = { enabled ->
+                                    settingsViewModel.dispatch(SettingsUiAction.SetShellSuAdbOnly(enabled))
                                 },
                             )
                         }
 
-                        if (homeState.systemStatus.isFullFeatured) {
-                            item {
-                                SettingsJumpPageWidget(
-                                    icon = Icons.TwoTone.Security,
-                                    title = stringResource(R.string.dynamic_manager_title),
-                                    description = stringResource(R.string.dynamic_manager_settings_summary),
-                                    onClick = {
-                                        navigator.push(Route.DynamicManager)
-                                    },
-                                )
-                            }
-
-                            item(visible = uiState.isKernelUmountEnabled) {
-                                SettingsJumpPageWidget(
-                                    icon = Icons.TwoTone.FolderOff,
-                                    title = stringResource(R.string.umount_path_manager),
-                                    description = stringResource(R.string.umount_path_manager_summary),
-                                    onClick = {
-                                        navigator.push(Route.UmountManager)
-                                    },
-                                )
-                            }
+                        item {
+                            CouiSegmentedSwitchItem(
+                                icon = Icons.TwoTone.RestartAlt,
+                                title = appStringResource(R.string.settings_soft_reboot),
+                                summary = appStringResource(R.string.settings_soft_reboot_summary),
+                                enabled = homeState.systemStatus.isFullFeatured &&
+                                    !homeState.systemStatus.isLateLoadMode,
+                                checked = homeState.systemStatus.isLateLoadMode || uiState.useSoftReboot,
+                                onCheckedChange = { enabled ->
+                                    settingsViewModel.dispatch(SettingsUiAction.SetUseSoftReboot(enabled))
+                                },
+                            )
                         }
-                        item(visible = homeState.systemStatus.lkmMode == true && !homeState.systemStatus.isLateLoadMode) {
-                            UninstallItem {
-                                loadingDialog.withLoading(it)
+
+                        item {
+                            val sulogSummary = when (uiState.sulogStatus) {
+                                "unsupported" -> appStringResource(R.string.feature_status_unsupported_summary)
+                                "managed" -> appStringResource(R.string.feature_status_managed_summary)
+                                "forced" -> appStringResource(R.string.feature_status_forced_summary)
+                                else -> appStringResource(R.string.settings_sulog_summary)
                             }
+                            CouiSegmentedSwitchItem(
+                                icon = Icons.AutoMirrored.TwoTone.Article,
+                                title = appStringResource(R.string.settings_sulog),
+                                summary = sulogSummary,
+                                enabled = uiState.sulogStatus == "supported",
+                                checked = uiState.isSuLogEnabled,
+                                onCheckedChange = { enabled ->
+                                    settingsViewModel.dispatch(SettingsUiAction.SetSuLog(enabled))
+                                },
+                            )
                         }
-                    },
-                )
-            }
 
-            if (showBottomsheet) {
-                item {
-                    val sendLog = stringResource(R.string.send_log)
-                    LogBottomSheet(
-                        onDismiss = { showBottomsheet = false },
-                        onSaveLog = {
-                            val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH_mm")
-                            val current = LocalDateTime.now().format(formatter)
-                            exportBugreportLauncher.launch("UranXSU_bugreport_$current.tar.gz")
-                            showBottomsheet = false
-                        },
-                        onShareLog = {
-                            scope.launch {
-                                val bugreport = loadingDialog.withLoading {
-                                    withContext(Dispatchers.IO) {
-                                        generateBugreport()
-                                    }
-                                }
-
-                                val uri = FileProvider.getUriForFile(
-                                    context,
-                                    "${BuildConfig.APPLICATION_ID}.fileprovider",
-                                    bugreport,
-                                )
-
-                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    setDataAndType(uri, "application/gzip")
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-
-                                context.startActivity(
-                                    Intent.createChooser(
-                                        shareIntent,
-                                        sendLog,
-                                    ),
-                                )
-
-                                showBottomsheet = false
+                        item {
+                            val selinuxHideSummary = when (uiState.selinuxHideStatus) {
+                                "unsupported" -> appStringResource(R.string.feature_status_unsupported_summary)
+                                "managed" -> appStringResource(R.string.feature_status_managed_summary)
+                                "forced" -> appStringResource(R.string.feature_status_forced_summary)
+                                else -> appStringResource(R.string.settings_selinux_hide_summary)
                             }
-                        },
-                    )
+                            CouiSegmentedSwitchItem(
+                                icon = Icons.TwoTone.Policy,
+                                title = appStringResource(R.string.settings_selinux_hide),
+                                summary = selinuxHideSummary,
+                                enabled = uiState.selinuxHideStatus == "supported",
+                                checked = uiState.isSelinuxHideEnabled,
+                                onCheckedChange = { checked ->
+                                    settingsViewModel.dispatch(SettingsUiAction.SetSelinuxHide(checked))
+                                },
+                            )
+                        }
+
+                        item {
+                            val mountHideSummary = when (uiState.mountHideStatus) {
+                                "unsupported" -> appStringResource(R.string.feature_status_unsupported_summary)
+                                "managed" -> appStringResource(R.string.feature_status_managed_summary)
+                                "forced" -> appStringResource(R.string.feature_status_forced_summary)
+                                else -> appStringResource(R.string.settings_mount_hide_summary)
+                            }
+                            CouiSegmentedSwitchItem(
+                                icon = Icons.TwoTone.VisibilityOff,
+                                title = appStringResource(R.string.settings_mount_hide),
+                                summary = mountHideSummary,
+                                enabled = uiState.mountHideStatus == "supported",
+                                checked = uiState.isMountHideEnabled,
+                                onCheckedChange = { checked ->
+                                    settingsViewModel.dispatch(SettingsUiAction.SetMountHide(checked))
+                                },
+                            )
+                        }
+
+                        item {
+                            val avcSpoofSummary = when (uiState.avcSpoofStatus) {
+                                "unsupported" -> appStringResource(R.string.feature_status_unsupported_summary)
+                                "managed" -> appStringResource(R.string.feature_status_managed_summary)
+                                "forced" -> appStringResource(R.string.feature_status_forced_summary)
+                                else -> appStringResource(R.string.settings_avc_spoof_summary)
+                            }
+                            CouiSegmentedSwitchItem(
+                                icon = Icons.TwoTone.Security,
+                                title = appStringResource(R.string.settings_avc_spoof),
+                                summary = avcSpoofSummary,
+                                enabled = uiState.avcSpoofStatus == "supported",
+                                checked = uiState.isAvcSpoofEnabled,
+                                onCheckedChange = { checked ->
+                                    settingsViewModel.dispatch(SettingsUiAction.SetAvcSpoof(checked))
+                                },
+                            )
+                        }
+
+                        item {
+                            CouiSegmentedListItem(
+                                leadingContent = { Icon(Icons.TwoTone.Computer, contentDescription = null) },
+                                headlineContent = { Text(appStringResource(R.string.settings_kernel_uname_spoof)) },
+                                supportingContent = { Text(appStringResource(R.string.settings_kernel_uname_spoof_summary)) },
+                                onClick = { showUnameSpoofDialog = true },
+                            )
+                        }
+
+                        item {
+                            CouiSegmentedSwitchItem(
+                                icon = Icons.TwoTone.FolderDelete,
+                                title = appStringResource(R.string.settings_umount_modules_default),
+                                summary = appStringResource(R.string.settings_umount_modules_default_summary),
+                                checked = uiState.defaultUmountModules,
+                                onCheckedChange = { enabled ->
+                                    settingsViewModel.dispatch(SettingsUiAction.SetDefaultUmountModules(enabled))
+                                },
+                            )
+                        }
+                    }
                 }
             }
 
-            // 关于卡片
-            item {
-                SegmentedColumn(
-                    title = stringResource(R.string.about),
-                    content = {
-                        item {
-                            SettingsJumpPageWidget(
-                                icon = Icons.TwoTone.Info,
-                                title = stringResource(R.string.about),
-                                onClick = {
-                                    navigator.push(Route.About)
-                                },
-                            )
-                        }
-                    },
-                )
+            item(key = "app_settings") {
+                CouiSegmentedColumn(
+                    title = appStringResource(R.string.app_settings),
+                ) {
+                    item {
+                        CouiSegmentedSwitchItem(
+                            icon = Icons.TwoTone.Update,
+                            title = appStringResource(R.string.settings_check_manager_update),
+                            summary = appStringResource(R.string.settings_check_manager_update_summary),
+                            checked = uiState.checkManagerUpdate,
+                            onCheckedChange = { enabled ->
+                                settingsViewModel.dispatch(SettingsUiAction.SetManagerUpdateCheck(enabled))
+                            },
+                        )
+                    }
+
+                    item(visible = uiState.checkManagerUpdate) {
+                        CouiSegmentedSwitchItem(
+                            icon = Icons.TwoTone.Science,
+                            title = appStringResource(R.string.settings_check_beta_update),
+                            summary = appStringResource(R.string.settings_check_beta_update_summary),
+                            checked = uiState.checkBetaUpdate,
+                            onCheckedChange = { enabled ->
+                                settingsViewModel.dispatch(SettingsUiAction.SetBetaUpdateCheck(enabled))
+                            },
+                        )
+                    }
+
+                    item {
+                        CouiSegmentedSwitchItem(
+                            icon = Icons.TwoTone.Extension,
+                            title = appStringResource(R.string.settings_check_module_update),
+                            summary = appStringResource(R.string.settings_check_module_update_summary),
+                            checked = uiState.checkModuleUpdate,
+                            onCheckedChange = { enabled ->
+                                settingsViewModel.dispatch(SettingsUiAction.SetModuleUpdateCheck(enabled))
+                            },
+                        )
+                    }
+
+                    item {
+                        CouiSegmentedListItem(
+                            leadingContent = { Icon(Icons.TwoTone.Palette, contentDescription = null) },
+                            headlineContent = { Text(appStringResource(R.string.theme_settings)) },
+                            supportingContent = { Text(appStringResource(R.string.theme_settings)) },
+                            trailingContent = { NavChevronIcon() },
+                            onClick = { navigator.push(Route.ThemeSettings) },
+                        )
+                    }
+
+                    item {
+                        CouiSegmentedListItem(
+                            leadingContent = { Icon(Icons.TwoTone.DashboardCustomize, contentDescription = null) },
+                            headlineContent = { Text(appStringResource(R.string.home_customization_title)) },
+                            supportingContent = { Text(appStringResource(R.string.home_customization_summary)) },
+                            trailingContent = { NavChevronIcon() },
+                            onClick = { navigator.push(Route.HomeCustomization) },
+                        )
+                    }
+
+                    item {
+                        CouiSegmentedListItem(
+                            leadingContent = { Icon(Icons.TwoTone.TextFields, contentDescription = null) },
+                            headlineContent = { Text(appStringResource(R.string.custom_strings_title)) },
+                            supportingContent = { Text(appStringResource(R.string.custom_strings_summary)) },
+                            trailingContent = { NavChevronIcon() },
+                            onClick = { navigator.push(Route.CustomStrings) },
+                        )
+                    }
+                }
             }
+
+            item(key = "tools") {
+                CouiSegmentedColumn(
+                    title = appStringResource(R.string.tools),
+                ) {
+                    item {
+                        CouiSegmentedListItem(
+                            leadingContent = { Icon(Icons.TwoTone.BugReport, contentDescription = null) },
+                            headlineContent = { Text(appStringResource(R.string.send_log)) },
+                            onClick = { showLogSheet.value = true },
+                        )
+                    }
+
+                    item(visible = homeState.systemStatus.isFullFeatured) {
+                        CouiSegmentedListItem(
+                            leadingContent = { Icon(Icons.TwoTone.Security, contentDescription = null) },
+                            headlineContent = { Text(appStringResource(R.string.dynamic_manager_title)) },
+                            supportingContent = { Text(appStringResource(R.string.dynamic_manager_settings_summary)) },
+                            trailingContent = { NavChevronIcon() },
+                            onClick = { navigator.push(Route.DynamicManager) },
+                        )
+                    }
+
+                    item(visible = homeState.systemStatus.isFullFeatured && uiState.isKernelUmountEnabled) {
+                        CouiSegmentedListItem(
+                            leadingContent = { Icon(Icons.TwoTone.FolderOff, contentDescription = null) },
+                            headlineContent = { Text(appStringResource(R.string.umount_path_manager)) },
+                            supportingContent = { Text(appStringResource(R.string.umount_path_manager_summary)) },
+                            trailingContent = { NavChevronIcon() },
+                            onClick = { navigator.push(Route.UmountManager) },
+                        )
+                    }
+
+                    item(visible = homeState.systemStatus.lkmMode == true && !homeState.systemStatus.isLateLoadMode) {
+                        UninstallItem {
+                            loadingDialog.withLoading(it)
+                        }
+                    }
+                }
+            }
+
+            item(key = "about") {
+                CouiSegmentedColumn(
+                    title = appStringResource(R.string.about),
+                ) {
+                    item {
+                        CouiSegmentedListItem(
+                            leadingContent = { Icon(Icons.TwoTone.Info, contentDescription = null) },
+                            headlineContent = { Text(appStringResource(R.string.about)) },
+                            trailingContent = { NavChevronIcon() },
+                            onClick = { navigator.push(Route.About) },
+                        )
+                    }
+                }
+            }
+        }
+
+        if (showLogSheet.value) {
+            val sendLog = appStringResource(R.string.send_log)
+            LogBottomSheet(
+                visible = showLogSheet,
+                onDismiss = { showLogSheet.value = false },
+                onSaveLog = {
+                    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH_mm")
+                    val current = LocalDateTime.now().format(formatter)
+                    exportBugreportLauncher.launch("UranXSU_bugreport_$current.tar.gz")
+                    showLogSheet.value = false
+                },
+                onShareLog = {
+                    scope.launch {
+                        val bugreport = loadingDialog.withLoading {
+                            withContext(Dispatchers.IO) {
+                                generateBugreport()
+                            }
+                        }
+
+                        val uri = FileProvider.getUriForFile(
+                            context,
+                            "${BuildConfig.APPLICATION_ID}.fileprovider",
+                            bugreport,
+                        )
+
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            setDataAndType(uri, "application/gzip")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+
+                        context.startActivity(
+                            Intent.createChooser(shareIntent, sendLog),
+                        )
+                        showLogSheet.value = false
+                    }
+                },
+            )
         }
 
         if (showUnameSpoofDialog) {
@@ -787,88 +732,91 @@ fun SettingsPage(bottomPadding: Dp) {
 }
 
 @Composable
+private fun NavChevronIcon() {
+    Icon(
+        imageVector = Icons.TwoTone.ChevronRight,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.size(20.dp),
+    )
+}
+
+@Composable
 private fun KernelUnameSpoofDialog(
     onDismiss: () -> Unit,
     onApply: (String, String) -> Unit,
 ) {
     var release by remember { mutableStateOf(Build.VERSION.RELEASE ?: "") }
     var version by remember { mutableStateOf("") }
+    val backdrop = rememberCouiWindowBackdrop()
 
-    Dialog(
+    CouiDialog(
+        visible = true,
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        title = appStringResource(R.string.settings_kernel_uname_spoof),
+        message = appStringResource(R.string.settings_kernel_uname_spoof_summary),
+        confirmAction = CouiDialogAction(
+            text = appStringResource(android.R.string.ok),
+            onClick = { onApply(release.trim(), version.trim()) },
+            style = CouiButtonStyle.Primary,
+        ),
+        dismissAction = CouiDialogAction(
+            text = appStringResource(android.R.string.cancel),
+            onClick = onDismiss,
+        ),
+        backdrop = backdrop,
+        material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+            CouiDialogDefaults.material(CouiTheme.isDark)
+        } else {
+            null
+        },
     ) {
-        Surface(
+        Column(
             modifier = Modifier
-                .sizeIn(minWidth = 290.dp, maxWidth = 520.dp)
-                .padding(horizontal = 24.dp),
-            shape = CouiShape(24.dp),
-            color = CouiTheme.colorScheme.card,
+                .fillMaxWidth()
+                .padding(
+                    start = CouiDialogDefaults.contentPadding,
+                    end = CouiDialogDefaults.contentPadding,
+                    top = CouiDialogDefaults.titleBottom,
+                    bottom = CouiDialogDefaults.messageBottom,
+                ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(22.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_kernel_uname_spoof),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Text(
-                    text = stringResource(R.string.settings_kernel_uname_spoof_summary),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedTextField(
-                    value = release,
-                    onValueChange = { release = it },
-                    label = { Text(stringResource(R.string.susfs_standard_uname_release)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = version,
-                    onValueChange = { version = it },
-                    label = { Text(stringResource(R.string.susfs_standard_uname_version)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    ManagerActionButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.sizeIn(minWidth = ManagerTextButtonMinWidth),
-                        style = CouiButtonStyle.Secondary,
-                        colors = CouiButtonDefaults.secondaryColors(),
-                    ) {
-                        Text(stringResource(android.R.string.cancel))
-                    }
-                    ManagerActionButton(
-                        onClick = { onApply(release.trim(), version.trim()) },
-                        modifier = Modifier.sizeIn(minWidth = ManagerTextButtonMinWidth),
-                        style = CouiButtonStyle.Primary,
-                        colors = CouiButtonDefaults.primaryColors(),
-                    ) {
-                        Text(stringResource(android.R.string.ok))
-                    }
-                }
-            }
+            UnderlinedTextField(
+                value = release,
+                onValueChange = { release = it },
+                title = appStringResource(R.string.susfs_standard_uname_release),
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
+            )
+            UnderlinedTextField(
+                value = version,
+                onValueChange = { version = it },
+                title = appStringResource(R.string.susfs_standard_uname_version),
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
+            )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LogBottomSheet(
+    visible: MutableState<Boolean>,
     onDismiss: () -> Unit,
     onSaveLog: () -> Unit,
     onShareLog: () -> Unit,
 ) {
-    ModalBottomSheet(
+    BottomSheet(
+        visible = visible,
         onDismissRequest = onDismiss,
+        scrollableContent = false,
+        titleContent = {
+            Text(
+                text = appStringResource(R.string.send_log),
+                style = rememberCouiTextStyle(CouiTextKind.SheetTitle),
+            )
+        },
     ) {
         Row(
             modifier = Modifier
@@ -878,13 +826,13 @@ private fun LogBottomSheet(
         ) {
             LogActionButton(
                 icon = Icons.TwoTone.Save,
-                text = stringResource(R.string.save_log),
+                text = appStringResource(R.string.save_log),
                 onClick = onSaveLog,
             )
 
             LogActionButton(
                 icon = Icons.TwoTone.Share,
-                text = stringResource(R.string.send_log),
+                text = appStringResource(R.string.send_log),
                 onClick = onShareLog,
             )
         }
@@ -898,31 +846,35 @@ fun LogActionButton(
     text: String,
     onClick: () -> Unit,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(SPACING_MEDIUM),
+    ManagerActionButton(
+        onClick = onClick,
+        style = CouiButtonStyle.Transparent,
+        colors = CouiButtonDefaults.transparentColors(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = text,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(24.dp),
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(CouiTheme.colorScheme.controlAccent.copy(alpha = 0.16f)),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = text,
+                    tint = CouiTheme.colorScheme.controlAccent,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            Spacer(modifier = Modifier.height(SPACING_MEDIUM))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
-        Spacer(modifier = Modifier.height(SPACING_MEDIUM))
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-        )
     }
 }
 
@@ -935,9 +887,6 @@ fun UninstallItem(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val uninstallConfirmDialog = rememberConfirmDialog()
-    val showTodo = {
-        Toast.makeText(context, "TODO", Toast.LENGTH_SHORT).show()
-    }
     val options = remember {
         listOf(
             UninstallType.PERMANENT,
@@ -945,25 +894,22 @@ fun UninstallItem(
         )
     }
 
-    SettingsChooseWidget(
+    CouiSegmentedDropdownItem(
         icon = Icons.TwoTone.Delete,
-        title = stringResource(id = R.string.settings_uninstall),
-        items = options.map { stringResource(it.title) },
-        itemDescriptions = options.map {
-            if (it.message != 0) stringResource(it.message) else null
-        },
+        title = appStringResource(R.string.settings_uninstall),
+        items = options.map { appStringResource(it.title) },
         selectedIndex = -1,
-        onSelectedIndexChange = { index ->
+        onItemSelected = { index ->
             options.getOrNull(index)?.let { uninstallType ->
                 scope.launch {
                     val result = uninstallConfirmDialog.awaitConfirm(
-                        title = context.getString(uninstallType.title),
-                        content = context.getString(uninstallType.message),
+                        title = context.appString(uninstallType.title),
+                        content = context.appString(uninstallType.message),
                     )
                     if (result == ConfirmResult.Confirmed) {
                         withLoading {
                             when (uninstallType) {
-                                UninstallType.TEMPORARY -> showTodo()
+                                UninstallType.TEMPORARY -> Unit
                                 UninstallType.PERMANENT -> navigator.push(Route.Flash.uninstall())
                                 UninstallType.RESTORE_STOCK_IMAGE -> navigator.push(Route.Flash.restore())
                                 UninstallType.NONE -> Unit
@@ -993,17 +939,4 @@ enum class UninstallType(@param:StringRes val title: Int, @param:StringRes val m
         Icons.AutoMirrored.TwoTone.Undo,
     ),
     NONE(0, 0, Icons.TwoTone.Delete),
-}
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun TopBar(
-    scrollBehavior: TopAppBarScrollBehavior? = null,
-) {
-    AppTopAppBar(
-        title = {
-            Text(text = stringResource(R.string.settings))
-        },
-        scrollBehavior = scrollBehavior,
-    )
 }

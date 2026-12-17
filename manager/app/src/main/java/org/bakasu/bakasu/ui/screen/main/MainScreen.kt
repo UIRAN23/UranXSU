@@ -30,12 +30,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.ui.component.HorizontalPagerWithInteraction
 import org.bakasu.bakasu.ui.component.NavigationBar
+import org.bakasu.bakasu.ui.component.bottombar.coui.CouiFloatingBarReservedHeight
+import org.bakasu.bakasu.ui.component.coui.LocalFloatingBarReservedHeight
+import org.bakasu.bakasu.ui.component.coui.LocalFloatingBarVisible
+import org.bakasu.bakasu.ui.component.coui.LocalIsFloatingNavMode
 import org.bakasu.bakasu.ui.rememberMaterial3BlurBackdrop
 import org.bakasu.bakasu.ui.screen.BottomBarDestination
+import org.bakasu.bakasu.ui.theme.BottomBarStyle
+import org.bakasu.bakasu.ui.theme.LocalCouiWallpaperBackdrop
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.LocalBlurState
@@ -182,20 +190,34 @@ fun MainScreen(
             }
         }
 
+        val isFloatingMode = themeConfig.bottomBarStyle == BottomBarStyle.FLOATING
+        val couiNavBackdrop = rememberCouiBackdrop(parent = LocalCouiWallpaperBackdrop.current)
         if (LocalPortraitState.current) {
-            Scaffold(
-                contentWindowInsets = WindowInsets(),
-                modifier = Modifier.fillMaxSize(),
-                bottomBar = {
-                    NavigationBar(
-                        destinations = pages,
-                        isBottomBar = true,
-                    )
-                },
-                containerColor = Color.Transparent,
-            ) { innerPadding ->
-                Box(Modifier.blurSource()) {
-                    content(innerPadding.calculateBottomPadding(), 0.dp)
+            CompositionLocalProvider(
+                LocalIsFloatingNavMode provides isFloatingMode,
+                LocalFloatingBarVisible provides true,
+                LocalFloatingBarReservedHeight provides CouiFloatingBarReservedHeight,
+            ) {
+                Scaffold(
+                    contentWindowInsets = WindowInsets(),
+                    modifier = Modifier.fillMaxSize(),
+                    bottomBar = {
+                        NavigationBar(
+                            destinations = pages,
+                            isBottomBar = true,
+                            couiBackdrop = couiNavBackdrop,
+                        )
+                    },
+                    containerColor = Color.Transparent,
+                ) { innerPadding ->
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .couiBackdrop(couiNavBackdrop)
+                            .blurSource(),
+                    ) {
+                        content(innerPadding.calculateBottomPadding(), 0.dp)
+                    }
                 }
             }
         } else {

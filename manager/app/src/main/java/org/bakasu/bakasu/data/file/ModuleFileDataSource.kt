@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import java.util.Properties
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.ui.util.appString
 
 class ModuleUtils {
     private companion object {
@@ -27,7 +28,7 @@ class ModuleUtils {
     fun extractModuleName(context: Context, uri: Uri): String {
         if (uri == Uri.EMPTY) {
             Log.e(TAG, "The supplied URI is empty")
-            return context.getString(R.string.unknown_module)
+            return context.appString(R.string.unknown_module)
         }
 
         try {
@@ -55,7 +56,7 @@ class ModuleUtils {
                 "",
             )
             ?.trim()
-            ?: context.getString(R.string.unknown_module)
+            ?: context.appString(R.string.unknown_module)
 
         return fallback
     }

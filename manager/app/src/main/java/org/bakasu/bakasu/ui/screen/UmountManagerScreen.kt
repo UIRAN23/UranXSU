@@ -6,35 +6,37 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.twotone.Add
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.Folder
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,37 +44,45 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.layout.Divider as CouiDivider
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.textfield.UnderlinedTextField
+import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
-import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.ConfirmResult
-import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
 import org.bakasu.bakasu.ui.component.WarningCard
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedItem
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedListItem
+import org.bakasu.bakasu.ui.component.coui.CouiSnackBarHost
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerFloatingActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerLargeTopAppBar
+import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
+import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
-import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
-import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
-import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
-import org.bakasu.bakasu.ui.theme.ThemeConfig
-import org.bakasu.bakasu.ui.theme.blurEffect
-import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.UmountManagerScreenViewModel
 import org.bakasu.bakasu.ui.viewmodel.UmountManagerUiAction
 import org.bakasu.bakasu.ui.viewmodel.UmountManagerUiEvent
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -80,15 +90,21 @@ import org.koin.compose.viewmodel.koinViewModel
 fun UmountManagerScreen() {
     val viewModel = koinViewModel<UmountManagerScreenViewModel>()
     val uiState by viewModel.state.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = rememberManagerTopBarScrollBehavior()
+    val listState = rememberLazyListState()
     val snackBarHost = LocalSnackbarHost.current
     val scope = rememberCoroutineScope()
     val confirmDialog = rememberConfirmDialog()
+    val haptic = LocalHapticFeedback.current
+    val navigator = LocalNavigator.current
 
     val pullToRefreshState = rememberPullToRefreshState()
     var showAddDialog by remember { mutableStateOf(false) }
 
-    val confirmDelete = stringResource(R.string.confirm_delete)
+    val confirmDelete = appStringResource(R.string.confirm_delete)
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val fabExpanded by remember { derivedStateOf { !listState.canScrollBackward } }
+    val addPathLabel = appStringResource(R.string.add_umount_path)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collectLatest { event ->
@@ -103,39 +119,40 @@ fun UmountManagerScreen() {
         viewModel.dispatch(UmountManagerUiAction.Refresh(force = true))
     }
 
-    Scaffold(
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
+    ExpressiveScaffold(
         topBar = {
-            AppTopAppBar(
-                title = {
-                    Text(stringResource(R.string.umount_path_manager))
-                },
+            ManagerLargeTopAppBar(
+                title = appStringResource(R.string.umount_path_manager),
                 navigationIcon = {
-                    val navigator = LocalNavigator.current
-                    AppBackButton(
-                        onClick = {
-                            navigator.pop()
-                        },
-                    )
+                    AppBackButton(onClick = { navigator.pop() })
                 },
                 scrollBehavior = scrollBehavior,
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            ManagerFloatingActionButton(
+                modifier = Modifier.padding(bottom = navBarBottom),
                 onClick = { showAddDialog = true },
-            ) {
-                Icon(Icons.TwoTone.Add, contentDescription = null)
-            }
+                expanded = fabExpanded,
+                icon = { Icon(Icons.Filled.Add, contentDescription = addPathLabel) },
+                label = addPathLabel,
+            )
         },
-        snackbarHost = { SwipeableSnackbarHost(hostState = snackBarHost) },
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) { paddingValues ->
-        if (uiState.isLoading) { // 初次加载时动画
+        snackbarHost = {
+            CouiSnackBarHost(
+                hostState = snackBarHost,
+                modifier = Modifier.padding(bottom = navBarBottom),
+            )
+        },
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        topBarScrollBehavior = scrollBehavior,
+    ) { innerPadding ->
+        val listTopPadding = innerPadding.calculateTopPadding()
+        if (uiState.isLoading) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(innerPadding)
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
                 contentAlignment = Alignment.Center,
             ) {
@@ -146,6 +163,7 @@ fun UmountManagerScreen() {
                 state = pullToRefreshState,
                 isRefreshing = uiState.isRefreshing,
                 onRefresh = {
+                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
                     viewModel.dispatch(UmountManagerUiAction.Refresh())
                 },
                 indicator = {
@@ -154,99 +172,101 @@ fun UmountManagerScreen() {
                         isRefreshing = uiState.isRefreshing,
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .padding(top = paddingValues.calculateTopPadding()),
+                            .padding(top = listTopPadding),
                     )
                 },
                 modifier = Modifier
                     .fillMaxSize()
-                    .blurSource(),
+                    .padding(innerPadding.withoutTopPadding()),
             ) {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    overscrollEffect = rememberManagerOverscrollEffect(),
                     contentPadding = PaddingValues(
-                        top = paddingValues.calculateTopPadding() + 5.dp,
-                        start = 0.dp,
-                        end = 0.dp,
-                        bottom = paddingValues.calculateBottomPadding() + 72.dp + 5.dp + 5.dp, // FAB
+                        top = listTopPadding,
+                        start = ScreenEdgePadding,
+                        end = ScreenEdgePadding,
+                        bottom = navBarBottom + 88.dp,
                     ),
                 ) {
-                    item {
+                    item(key = "info") {
                         WarningCard(
-                            modifier = Modifier.padding(horizontal = ScreenEdgePadding),
-                            message = stringResource(R.string.changes_take_effect_immediately),
-                            shape = RoundedCornerShape(16.dp),
+                            message = appStringResource(R.string.changes_take_effect_immediately),
                             color = MaterialTheme.colorScheme.primaryContainer,
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                     }
 
                     if (uiState.umountPaths.isEmpty()) {
-                        item {
+                        item(key = "empty") {
                             WarningCard(
-                                modifier = Modifier.padding(horizontal = ScreenEdgePadding),
-                                message = stringResource(R.string.no_any_umount_path),
-                                shape = RoundedCornerShape(16.dp),
+                                message = appStringResource(R.string.no_any_umount_path),
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                             )
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(12.dp))
                         }
                     }
 
-                    lazySegmentColumn(
-                        uiState.umountPaths,
+                    itemsIndexed(
+                        items = uiState.umountPaths,
                         key = { _, it -> it.path },
-                    ) { _, entry ->
-                        SettingsBaseWidget(
-                            icon = Icons.TwoTone.Folder,
-                            title = entry.path,
-                            descriptionColumnContent = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 5.dp),
-                                ) {
-                                    LabelText(
-                                        label = if (entry.persistent) {
-                                            stringResource(R.string.persistent)
-                                        } else {
-                                            stringResource(R.string.temporary)
-                                        },
-                                    )
-                                    LabelText(
-                                        label = entry.flags.toUmountFlagName(),
-                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    )
-                                }
-                            },
-                        ) {
-                            val confirmDeleteSummary = stringResource(
+                    ) { index, entry ->
+                        CouiSegmentedItem(index = index, count = uiState.umountPaths.size) {
+                            if (index > 0) CouiDivider(startIndent = 56.dp)
+                            val confirmDeleteSummary = appStringResource(
                                 R.string.confirm_delete_umount_path,
                                 entry.path,
                             )
-                            IconButton(
-                                onClick = {
-                                    scope.launch {
-                                        val confirmResult = confirmDialog.awaitConfirm(
-                                            title = confirmDelete,
-                                            content = confirmDeleteSummary,
+                            CouiSegmentedListItem(
+                                leadingContent = { Icon(Icons.TwoTone.Folder, contentDescription = null) },
+                                headlineContent = { Text(entry.path) },
+                                supportingContent = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 5.dp),
+                                    ) {
+                                        LabelText(
+                                            label = if (entry.persistent) {
+                                                appStringResource(R.string.persistent)
+                                            } else {
+                                                appStringResource(R.string.temporary)
+                                            },
                                         )
-                                        if (confirmResult != ConfirmResult.Confirmed) {
-                                            return@launch
-                                        }
-                                        viewModel.dispatch(UmountManagerUiAction.Remove(entry))
+                                        LabelText(
+                                            label = entry.flags.toUmountFlagName(),
+                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        )
                                     }
                                 },
-                            ) {
-                                Icon(
-                                    imageVector = Icons.TwoTone.Delete,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
-                                )
-                            }
+                                trailingContent = {
+                                    IconButton(
+                                        onClick = {
+                                            scope.launch {
+                                                val confirmResult = confirmDialog.awaitConfirm(
+                                                    title = confirmDelete,
+                                                    content = confirmDeleteSummary,
+                                                )
+                                                if (confirmResult != ConfirmResult.Confirmed) {
+                                                    return@launch
+                                                }
+                                                viewModel.dispatch(UmountManagerUiAction.Remove(entry))
+                                            }
+                                        },
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.TwoTone.Delete,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.error,
+                                        )
+                                    }
+                                },
+                            )
                         }
                     }
                 }
@@ -272,7 +292,7 @@ fun UmountManagerScreen() {
 
 @Composable
 private fun Int.toUmountFlagName(): String = when (this) {
-    -1 -> stringResource(R.string.unknown)
+    -1 -> appStringResource(R.string.unknown)
     0 -> "UMOUNT_UNUSED"
     1 -> "MNT_FORCE"
     2 -> "MNT_DETACH"
@@ -288,48 +308,63 @@ fun AddUmountPathDialog(
 ) {
     var path by remember { mutableStateOf("") }
     var flags by remember { mutableStateOf("0") }
+    val backdrop = rememberCouiWindowBackdrop()
 
-    AlertDialog(
+    CouiDialog(
+        visible = true,
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.add_umount_path)) },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = path,
-                    onValueChange = { path = it },
-                    label = { Text(stringResource(R.string.mount_path)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                OutlinedTextField(
-                    value = flags,
-                    onValueChange = { flags = it },
-                    label = { Text(stringResource(R.string.umount_flags)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    supportingText = { Text(stringResource(R.string.umount_flags_hint)) },
-                )
-            }
+        title = appStringResource(R.string.add_umount_path),
+        confirmAction = CouiDialogAction(
+            text = appStringResource(android.R.string.ok),
+            enabled = path.isNotBlank(),
+            onClick = {
+                val flagsInt = flags.toIntOrNull() ?: 0
+                onConfirm(path, flagsInt)
+            },
+            style = CouiButtonStyle.Primary,
+        ),
+        dismissAction = CouiDialogAction(
+            text = appStringResource(android.R.string.cancel),
+            onClick = onDismiss,
+        ),
+        backdrop = backdrop,
+        material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+            CouiDialogDefaults.material(CouiTheme.isDark)
+        } else {
+            null
         },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val flagsInt = flags.toIntOrNull() ?: 0
-                    onConfirm(path, flagsInt)
-                },
-                enabled = path.isNotBlank(),
-            ) {
-                Text(stringResource(android.R.string.ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
-            }
-        },
-    )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = CouiDialogDefaults.contentPadding,
+                    end = CouiDialogDefaults.contentPadding,
+                    top = CouiDialogDefaults.titleBottom,
+                    bottom = CouiDialogDefaults.messageBottom,
+                ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            UnderlinedTextField(
+                value = path,
+                onValueChange = { path = it },
+                title = appStringResource(R.string.mount_path),
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
+            )
+            UnderlinedTextField(
+                value = flags,
+                onValueChange = { flags = it },
+                title = appStringResource(R.string.umount_flags),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
+            )
+            Text(
+                text = appStringResource(R.string.umount_flags_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }

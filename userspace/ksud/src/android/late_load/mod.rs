@@ -162,9 +162,48 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
     let _ = Command::new("am")
         .args(["force-stop", package_name])
         .status();
-    let _ = Command::new("am")
-        .args(["start", "-n", &format!("{package_name}/.ui.MainActivity")])
-        .status();
+    let resolved_component = Command::new("cmd")
+        .args([
+            "package",
+            "resolve-activity",
+            "--brief",
+            "-c",
+            "android.intent.category.LAUNCHER",
+            package_name,
+        ])
+        .output()
+        .ok()
+        .and_then(|out| {
+            String::from_utf8(out.stdout).ok().and_then(|s| {
+                s.lines()
+                    .map(str::trim)
+                    .rfind(|line| line.contains('/'))
+                    .map(ToOwned::to_owned)
+            })
+        });
+    let launched = if let Some(component) = resolved_component {
+        Command::new("am")
+            .args(["start", "-n", &component])
+            .status()
+            .is_ok_and(|s| s.success())
+    } else {
+        let fallback = format!("{package_name}/org.bakasu.bakasu.ui.MainActivity");
+        Command::new("am")
+            .args(["start", "-n", &fallback])
+            .status()
+            .is_ok_and(|s| s.success())
+    };
+    if !launched {
+        let _ = Command::new("monkey")
+            .args([
+                "-p",
+                package_name,
+                "-c",
+                "android.intent.category.LAUNCHER",
+                "1",
+            ])
+            .status();
+    }
 
     Ok(())
 }

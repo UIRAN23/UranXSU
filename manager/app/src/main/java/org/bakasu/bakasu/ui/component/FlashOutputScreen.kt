@@ -6,10 +6,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -19,25 +25,17 @@ import androidx.compose.material.icons.twotone.CheckCircle
 import androidx.compose.material.icons.twotone.Error
 import androidx.compose.material.icons.twotone.Refresh
 import androidx.compose.material.icons.twotone.Save
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.io.File
@@ -46,12 +44,19 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.ui.component.coui.CouiSnackBarHost
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerFloatingActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerLargeTopAppBar
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarButton
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarScrollBehavior
+import org.bakasu.bakasu.ui.component.coui.managerVerticalScroll
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.theme.CardConfig
-import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.theme.monospaceFontFamily
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.FlashState
 import org.bakasu.bakasu.ui.viewmodel.FlashingStatus
@@ -60,7 +65,6 @@ import org.koin.compose.koinInject
 private val flashCardHorizontalPadding = 16.dp
 private val flashCardSpacing = 8.dp
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FlashOutputScreen(
     state: FlashState,
@@ -72,51 +76,69 @@ fun FlashOutputScreen(
 ) {
     val snackbarHost = LocalSnackbarHost.current
     val cardConfig: CardConfig = koinInject()
-    val savedTemplate = stringResource(R.string.log_saved)
+    val savedTemplate = appStringResource(R.string.log_saved)
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
-        rememberTopAppBarState(
-            initialHeightOffset = -154f,
-            initialHeightOffsetLimit = -154f,
-        ),
-    )
+    val scrollBehavior = rememberManagerTopBarScrollBehavior()
     val canGoBack = state.status != FlashingStatus.FLASHING
     val cardBackgroundEnabled = cardConfig.flashCardBackgroundEnabled
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val rebootLabel = appStringResource(R.string.reboot)
 
-    Scaffold(
+    ExpressiveScaffold(
         topBar = {
-            FlashOutputTopBar(state.status, state.successTitleRes, { if (canGoBack) onBack() }, {
-                scope.launch {
-                    val date = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Date())
-                    val file = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "${logFilePrefix}_$date.log")
-                    file.writeText(logContent)
-                    snackbarHost.showReplacingSnackbar(savedTemplate.format(file.absolutePath))
-                }
-            }, scrollBehavior)
+            FlashOutputTopBar(
+                status = state.status,
+                successTitleRes = state.successTitleRes,
+                onBack = { if (canGoBack) onBack() },
+                onSave = {
+                    scope.launch {
+                        val date = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(Date())
+                        val file = File(
+                            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                            "${logFilePrefix}_$date.log",
+                        )
+                        file.writeText(logContent)
+                        snackbarHost.showReplacingSnackbar(savedTemplate.format(file.absolutePath))
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+            )
         },
         floatingActionButton = {
             if (state.showReboot) {
-                ExtendedFloatingActionButton(onClick = onReboot, icon = {
-                    Icon(Icons.TwoTone.Refresh, contentDescription = stringResource(R.string.reboot))
-                }, text = { Text(stringResource(R.string.reboot)) })
+                ManagerFloatingActionButton(
+                    modifier = Modifier.padding(bottom = navBarBottom),
+                    onClick = onReboot,
+                    expanded = true,
+                    icon = { Icon(Icons.TwoTone.Refresh, contentDescription = rebootLabel) },
+                    label = rebootLabel,
+                )
             }
         },
-        snackbarHost = { SwipeableSnackbarHost(hostState = snackbarHost) },
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        snackbarHost = {
+            CouiSnackBarHost(
+                hostState = snackbarHost,
+                modifier = Modifier.padding(bottom = navBarBottom),
+            )
+        },
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        topBarScrollBehavior = scrollBehavior,
     ) { padding ->
         KeyEventBlocker { it.key == Key.VolumeDown || it.key == Key.VolumeUp }
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .blurSource(),
+                .padding(top = padding.calculateTopPadding()),
         ) {
-            Spacer(Modifier.height(padding.calculateTopPadding() + 12.dp))
             headerContent?.invoke()
-            Box(Modifier.fillMaxWidth().weight(1f).verticalScroll(scrollState)) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .managerVerticalScroll(scrollState),
+            ) {
                 LaunchedEffect(state.output) { scrollState.animateScrollTo(scrollState.maxValue) }
                 Column(Modifier.fillMaxWidth()) {
                     CatalogCard(
@@ -132,19 +154,13 @@ fun FlashOutputScreen(
                         )
                     }
                     FlashCompletionCard(state, cardBackgroundEnabled)
-                    Spacer(Modifier.height(padding.calculateBottomPadding() + 12.dp))
+                    Spacer(Modifier.height(navBarBottom + 88.dp))
                 }
             }
         }
     }
 }
 
-/**
- * Result card shown under the log once the operation reached a terminal state.
- *
- * It reuses the shared card look of the flash screen, so it only needs the surrounding spacing to
- * line up with the log card above it.
- */
 @Composable
 private fun FlashCompletionCard(state: FlashState, backgroundEnabled: Boolean) {
     if (state.status == FlashingStatus.FLASHING) return
@@ -184,7 +200,7 @@ private fun FlashCompletionCard(state: FlashState, backgroundEnabled: Boolean) {
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = stringResource(titleRes),
+                text = appStringResource(titleRes),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = accent,
@@ -193,14 +209,13 @@ private fun FlashCompletionCard(state: FlashState, backgroundEnabled: Boolean) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FlashOutputTopBar(
     status: FlashingStatus,
     successTitleRes: Int?,
     onBack: () -> Unit,
     onSave: () -> Unit,
-    scrollBehavior: TopAppBarScrollBehavior,
+    scrollBehavior: ManagerTopBarScrollBehavior,
 ) {
     val color = when (status) {
         FlashingStatus.FLASHING -> MaterialTheme.colorScheme.primary
@@ -212,15 +227,19 @@ private fun FlashOutputTopBar(
     } else {
         status.resId
     }
-    AppTopAppBar(
+    ManagerLargeTopAppBar(
         title = {
             Text(
-                stringResource(titleRes),
+                appStringResource(titleRes),
                 color = color,
             )
         },
         navigationIcon = { AppBackButton(onClick = onBack) },
-        actions = { TopBarIconPill(onClick = onSave) { Icon(Icons.TwoTone.Save, stringResource(R.string.save_log)) } },
+        actions = {
+            ManagerTopBarButton(onClick = onSave) {
+                Icon(Icons.TwoTone.Save, appStringResource(R.string.save_log))
+            }
+        },
         scrollBehavior = scrollBehavior,
     )
 }

@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.ui.util.appString
 
 sealed class WebUIEvent {
     data object Loading : WebUIEvent()
@@ -75,7 +76,7 @@ class WebUIState {
     }
 
     fun dispose(activity: Activity) {
-        activity.setTaskDescription(activity.getString(R.string.app_name))
+        activity.setTaskDescription(activity.appString(R.string.app_name))
         downloadInterface?.destroy()
         downloadInterface = null
         webViewInterface?.destroy()

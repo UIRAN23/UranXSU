@@ -17,6 +17,7 @@ import org.bakasu.bakasu.domain.usecase.AddUmountPathUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveUmountStateUseCase
 import org.bakasu.bakasu.domain.usecase.RefreshUmountPathsUseCase
 import org.bakasu.bakasu.domain.usecase.RemoveUmountPathUseCase
+import org.bakasu.bakasu.ui.util.appString
 
 data class UmountManagerUiState(
     val umountPaths: List<UmountPath> = emptyList(),
@@ -77,7 +78,7 @@ class UmountManagerScreenViewModel(
     ) {
         viewModelScope.launch {
             val message = if (command().isSuccess) successMessage else R.string.operation_failed
-            mutableEvents.emit(UmountManagerUiEvent.Message(context.getString(message)))
+            mutableEvents.emit(UmountManagerUiEvent.Message(context.appString(message)))
         }
     }
 }

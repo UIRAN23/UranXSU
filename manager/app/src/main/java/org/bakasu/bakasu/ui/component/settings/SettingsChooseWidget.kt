@@ -1,23 +1,18 @@
 package org.bakasu.bakasu.ui.component.settings
 
 import android.R
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,28 +21,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.checkbox.Checkbox as CouiCheckbox
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.radiobutton.RadioButton as CouiRadioButton
-import com.itos.coui.shape.CouiShape
 import com.itos.coui.theme.CouiTheme
-import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
-import org.bakasu.bakasu.ui.component.coui.ManagerTextButtonMinWidth
+import org.bakasu.bakasu.ui.util.appStringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -126,44 +118,39 @@ fun SettingsChooseWidget(
     ) {}
 
     if (showDialog && (itemsNotEmpty || emptyDialogContent != null)) {
-        Dialog(
-            onDismissRequest = { dismiss() },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
+        SettingsChooseDialogFrame(
+            title = title,
+            maxHeight = maxHeight,
+            showConfirmButton = emptyDialogContent == null,
+            onDismiss = { dismiss() },
+            onConfirm = {
+                onSelectedIndexChange(currentIndex)
+                dismiss(resetSelection = false)
+            },
         ) {
-            SettingsChooseDialogFrame(
-                title = title,
-                maxHeight = maxHeight,
-                showConfirmButton = emptyDialogContent == null,
-                onDismiss = { dismiss() },
-                onConfirm = {
-                    onSelectedIndexChange(currentIndex)
-                    dismiss(resetSelection = false)
-                },
-            ) {
-                if (emptyDialogContent != null) {
-                    item {
-                        emptyDialogContent()
-                    }
-                } else {
-                    lazySegmentColumn(displayItems, noHorizontalPadding = true) { index, item ->
-                        SettingsBaseWidget(
-                            title = item,
-                            fillMaxWidth = false,
-                            isOnBackground = false,
-                            description = itemDescriptions.getOrNull(index),
-                            selected = currentIndex == index,
-                            onClick = {
-                                currentIndex = index
-                            },
-                            leadingContent = {
-                                CouiRadioButton(
-                                    selected = currentIndex == index,
-                                    enabled = true,
-                                )
-                            },
-                        ) {
-                            afterContent(index)
-                        }
+            if (emptyDialogContent != null) {
+                item {
+                    emptyDialogContent()
+                }
+            } else {
+                lazySegmentColumn(displayItems, noHorizontalPadding = true) { index, item ->
+                    SettingsBaseWidget(
+                        title = item,
+                        fillMaxWidth = false,
+                        isOnBackground = false,
+                        description = itemDescriptions.getOrNull(index),
+                        selected = currentIndex == index,
+                        onClick = {
+                            currentIndex = index
+                        },
+                        leadingContent = {
+                            CouiRadioButton(
+                                selected = currentIndex == index,
+                                enabled = true,
+                            )
+                        },
+                    ) {
+                        afterContent(index)
                     }
                 }
             }
@@ -187,38 +174,33 @@ fun SettingsChooseDialog(
 
     var currentIndex by remember(show, selectedIndex) { mutableIntStateOf(selectedIndex) }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+    SettingsChooseDialogFrame(
+        title = title,
+        maxHeight = maxHeight,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onSelectedIndexChange(currentIndex)
+            onDismiss()
+        },
     ) {
-        SettingsChooseDialogFrame(
-            title = title,
-            maxHeight = maxHeight,
-            onDismiss = onDismiss,
-            onConfirm = {
-                onSelectedIndexChange(currentIndex)
-                onDismiss()
-            },
-        ) {
-            lazySegmentColumn(items, noHorizontalPadding = true) { index, item ->
-                SettingsBaseWidget(
-                    title = item,
-                    fillMaxWidth = false,
-                    isOnBackground = false,
-                    description = itemDescriptions.getOrNull(index),
-                    selected = currentIndex == index,
-                    onClick = {
-                        currentIndex = index
-                    },
-                    leadingContent = {
-                        CouiRadioButton(
-                            selected = currentIndex == index,
-                            enabled = true,
-                        )
-                    },
-                ) {
-                    afterContent(index)
-                }
+        lazySegmentColumn(items, noHorizontalPadding = true) { index, item ->
+            SettingsBaseWidget(
+                title = item,
+                fillMaxWidth = false,
+                isOnBackground = false,
+                description = itemDescriptions.getOrNull(index),
+                selected = currentIndex == index,
+                onClick = {
+                    currentIndex = index
+                },
+                leadingContent = {
+                    CouiRadioButton(
+                        selected = currentIndex == index,
+                        enabled = true,
+                    )
+                },
+            ) {
+                afterContent(index)
             }
         }
     }
@@ -280,65 +262,60 @@ fun SettingsChooseWidget(
     ) {}
 
     if (showDialog && itemsNotEmpty) {
-        Dialog(
-            onDismissRequest = { dismiss() },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
+        SettingsChooseDialogFrame(
+            title = title,
+            maxHeight = maxHeight,
+            footerStartContent = {
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(
+                            MaterialTheme.typography.headlineSmall.copy(
+                                letterSpacing = 0.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                            ).toSpanStyle(),
+                        ) {
+                            append(currentSelection.size.toString())
+                        }
+                        append("/")
+                        append(maxSelected.coerceAtLeast(0).toString())
+                    },
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        letterSpacing = 0.5.sp,
+                    ),
+                )
+            },
+            onDismiss = { dismiss() },
+            onConfirm = {
+                onSelectedIndicesChange(currentSelection.toSet())
+                dismiss(resetSelection = false)
+            },
         ) {
-            SettingsChooseDialogFrame(
-                title = title,
-                maxHeight = maxHeight,
-                footerStartContent = {
-                    Text(
-                        text = buildAnnotatedString {
-                            withStyle(
-                                MaterialTheme.typography.headlineSmall.copy(
-                                    letterSpacing = 0.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                ).toSpanStyle(),
-                            ) {
-                                append(currentSelection.size.toString())
-                            }
-                            append("/")
-                            append(maxSelected.coerceAtLeast(0).toString())
-                        },
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            letterSpacing = 0.5.sp,
-                        ),
-                    )
-                },
-                onDismiss = { dismiss() },
-                onConfirm = {
-                    onSelectedIndicesChange(currentSelection.toSet())
-                    dismiss(resetSelection = false)
-                },
-            ) {
-                lazySegmentColumn(items, noHorizontalPadding = true) { index, item ->
-                    val isSelected = index in currentSelection
+            lazySegmentColumn(items, noHorizontalPadding = true) { index, item ->
+                val isSelected = index in currentSelection
 
-                    SettingsBaseWidget(
-                        title = item,
-                        selected = isSelected,
-                        fillMaxWidth = false,
-                        isOnBackground = false,
-                        description = itemDescriptions.getOrNull(index),
-                        onClick = {
-                            if (isSelected) {
-                                currentSelection.remove(index)
-                            } else if (currentSelection.size < maxSelected) {
-                                currentSelection.add(index)
-                                currentSelection.sort()
-                            }
-                        },
-                        leadingContent = {
-                            CouiCheckbox(
-                                checked = isSelected,
-                                enabled = true,
-                            )
-                        },
-                    ) {
-                        afterContent(index)
-                    }
+                SettingsBaseWidget(
+                    title = item,
+                    selected = isSelected,
+                    fillMaxWidth = false,
+                    isOnBackground = false,
+                    description = itemDescriptions.getOrNull(index),
+                    onClick = {
+                        if (isSelected) {
+                            currentSelection.remove(index)
+                        } else if (currentSelection.size < maxSelected) {
+                            currentSelection.add(index)
+                            currentSelection.sort()
+                        }
+                    },
+                    leadingContent = {
+                        CouiCheckbox(
+                            checked = isSelected,
+                            enabled = true,
+                        )
+                    },
+                ) {
+                    afterContent(index)
                 }
             }
         }
@@ -355,66 +332,45 @@ private fun SettingsChooseDialogFrame(
     onConfirm: () -> Unit,
     content: LazyListScope.() -> Unit,
 ) {
-    Surface(
-        modifier = Modifier
-            .sizeIn(minWidth = 280.dp, maxWidth = 560.dp)
-            .padding(horizontal = 32.dp),
-        shape = CouiShape(24.dp),
-        color = CouiTheme.colorScheme.card,
+    val backdrop = rememberCouiWindowBackdrop()
+    CouiDialog(
+        visible = true,
+        onDismissRequest = onDismiss,
+        title = title,
+        confirmAction = if (showConfirmButton) {
+            CouiDialogAction(
+                text = appStringResource(id = R.string.ok),
+                onClick = onConfirm,
+                style = CouiButtonStyle.Primary,
+            )
+        } else {
+            null
+        },
+        dismissAction = CouiDialogAction(
+            text = appStringResource(id = R.string.cancel),
+            onClick = onDismiss,
+        ),
+        backdrop = backdrop,
+        material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+            CouiDialogDefaults.material(CouiTheme.isDark)
+        } else {
+            null
+        },
     ) {
         Column(
             modifier = Modifier
-                .padding(24.dp),
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-            }
-
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = maxHeight ?: 400.dp)
-                    .padding(top = 16.dp),
+                    .heightIn(max = maxHeight ?: 400.dp),
                 content = content,
             )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (footerStartContent != null) {
-                    Spacer(modifier = Modifier.padding(start = 12.dp))
-                    Box(modifier = Modifier.padding(bottom = 5.dp)) {
-                        footerStartContent()
-                    }
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-                ManagerActionButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.sizeIn(minWidth = ManagerTextButtonMinWidth),
-                    style = CouiButtonStyle.Secondary,
-                    colors = CouiButtonDefaults.secondaryColors(),
-                ) {
-                    Text(text = stringResource(id = R.string.cancel))
-                }
-                if (showConfirmButton) {
-                    ManagerActionButton(
-                        onClick = onConfirm,
-                        modifier = Modifier.sizeIn(minWidth = ManagerTextButtonMinWidth),
-                        style = CouiButtonStyle.Primary,
-                        colors = CouiButtonDefaults.primaryColors(),
-                    ) {
-                        Text(text = stringResource(id = R.string.ok))
-                    }
+            if (footerStartContent != null) {
+                Box(modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
+                    footerStartContent()
                 }
             }
         }

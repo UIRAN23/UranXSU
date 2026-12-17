@@ -5,12 +5,16 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.RenderEffect
 import android.graphics.RenderNode
 import android.graphics.RuntimeShader
 import android.graphics.Shader
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.util.Log
@@ -36,6 +40,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -85,11 +90,13 @@ import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.itos.coui.menu.ProvideCouiMenuBackdrop
+import com.itos.coui.theme.CouiTheme
 import com.itos.coui.theme.LocalCouiDarkTheme
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
@@ -106,8 +113,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.bakasu.bakasu.data.AppSettingsRepository
+import org.bakasu.bakasu.data.customization.CustomizationRepository
 import org.bakasu.bakasu.data.theme.MonetCompatColorSource
 import org.bakasu.bakasu.data.theme.ThemeRepository
+import org.bakasu.bakasu.ui.coui.CouiCapabilities
+import org.bakasu.bakasu.ui.coui.CouiShapes
+import org.bakasu.bakasu.ui.coui.LocalCouiCapabilities
+import org.bakasu.bakasu.ui.coui.folkCouiColorScheme
+import org.bakasu.bakasu.ui.coui.nativeCouiColorScheme
 import org.bakasu.bakasu.ui.overscroll.StretchOverscrollCompensationState
 import org.bakasu.bakasu.ui.util.LocalBackgroundBlurAnchor
 import org.bakasu.bakasu.ui.util.LocalBackgroundBlurProvided
@@ -166,6 +179,8 @@ class ThemeConfig(
 
     var topBarBlurRadius by mutableIntStateOf(DefaultTopBarBlurRadius)
         internal set
+
+    fun defaultSeedValue(): Int = defaultSeedColor()
 
     fun resetBackgroundState() {
         backgroundImageLoaded = false
@@ -365,7 +380,7 @@ class BackgroundManager(
             context.filesDir.listFiles { existing ->
                 existing.isFile && existing.name.startsWith("custom_background")
             }?.forEach { it.delete() }
-            val fileName = "custom_background.$ext"
+            val fileName = "custom_background_${System.currentTimeMillis()}.$ext"
             val file = File(context.filesDir, fileName)
 
             FileOutputStream(file).use { outputStream ->
@@ -399,6 +414,8 @@ fun KernelSUTheme(
     val backgroundManager = koinInject<BackgroundManager>()
     val cardConfig = koinInject<CardConfig>()
     val settings = koinInject<AppSettingsRepository>()
+    val customizationRepository = koinInject<CustomizationRepository>()
+    val customization by customizationRepository.state.collectAsStateWithLifecycle()
     val backgroundRenderState = remember { BackgroundRenderState() }
     val resolvedDarkTheme = darkTheme ?: isInDarkTheme(themeConfig.forceDarkMode)
     val resolvedDynamicColor = dynamicColor ?: themeConfig.useDynamicColor
@@ -436,15 +453,56 @@ fun KernelSUTheme(
     }
 
     val darkTheme = isInDarkTheme(themeConfig.forceDarkMode)
+    val hasVideoBackground = remember(customization.backgroundVideoEnabled, customization.backgroundVideoPath) {
+        customization.backgroundVideoEnabled &&
+            !customization.backgroundVideoPath.isNullOrBlank() &&
+            File(customization.backgroundVideoPath!!).isFile
+    }
+    val wallpaperActive = cardConfig.isCustomBackgroundEnabled ||
+        themeConfig.customBackgroundUri != null ||
+        hasVideoBackground ||
+        themeConfig.isEnableBlurExp
+    val defaultSeed = remember(themeConfig) { themeConfig.defaultSeedValue() }
+    val customAccentSelected = resolvedDynamicColor ||
+        themeConfig.seedColor != defaultSeed ||
+        (themeConfig.isUseBackgroundSeedColor && backgroundRenderState.seedColor != 0)
+    val useNativeCoui = !wallpaperActive && !customAccentSelected
+    val nativeCouiMaterial = remember(darkTheme) { nativeCouiColorScheme(darkTheme, amoled = false) }
+    val pageColorScheme = if (useNativeCoui) nativeCouiMaterial else colorScheme
+    val wallpaperTokens = remember(pageColorScheme, cardConfig.cardAlpha, wallpaperActive) {
+        if (wallpaperActive) resolveFolkWallpaperTokens(pageColorScheme, cardConfig.cardAlpha) else null
+    }
+    val couiScheme = remember(pageColorScheme, wallpaperTokens, darkTheme) {
+        folkCouiColorScheme(
+            scheme = pageColorScheme,
+            accentScheme = pageColorScheme,
+            tokens = wallpaperTokens,
+            dark = darkTheme,
+            amoled = false,
+        )
+    }
+    val couiCapabilities = remember(context, wallpaperActive) {
+        CouiCapabilities.from(
+            context = context,
+            windowBackdrop = true,
+            opaqueCanvas = !wallpaperActive,
+        )
+    }
+    val renderDim = themeConfig.backgroundDim.takeIf { wallpaperActive }
+
     CompositionLocalProvider(
         LocalDensity provides density,
         LocalBackgroundRenderState provides backgroundRenderState,
         LocalCouiDarkTheme provides darkTheme,
+        LocalCouiCapabilities provides couiCapabilities,
+        LocalFolkWallpaperTokens provides wallpaperTokens,
+        LocalWallpaperDim provides renderDim,
     ) {
         MaterialExpressiveTheme(
-            colorScheme = colorScheme,
+            colorScheme = pageColorScheme,
             motionScheme = MotionScheme.expressive(),
             typography = generateTypography(themeConfig),
+            shapes = CouiShapes,
         ) {
             val backgroundMotionConnection = remember(backgroundRenderState) {
                 object : NestedScrollConnection {
@@ -471,10 +529,29 @@ fun KernelSUTheme(
                     modifier = Modifier
                         .fillMaxSize()
                         .then(windowSource)
+                        .then(
+                            if (wallpaperActive) {
+                                Modifier
+                            } else {
+                                Modifier.background(pageColorScheme.background)
+                            },
+                        )
                         .nestedScroll(backgroundMotionConnection),
                 ) {
-                    BackgroundLayer(themeConfig, settings, backgroundRenderState)
-                    content()
+                    val movableContent = remember(content) {
+                        movableContentOf { content() }
+                    }
+                    if (useNativeCoui) {
+                        CouiTheme(darkTheme = darkTheme) {
+                            BackgroundLayer(themeConfig, settings, backgroundRenderState)
+                            movableContent()
+                        }
+                    } else {
+                        CouiTheme(darkTheme = darkTheme, colorScheme = couiScheme) {
+                            BackgroundLayer(themeConfig, settings, backgroundRenderState)
+                            movableContent()
+                        }
+                    }
                 }
             }
         }
@@ -554,11 +631,13 @@ private fun BackgroundLayer(
         themeConfig.customBackgroundUri
     }
 
-    LaunchedEffect(themeConfig.customBackgroundUri) {
-        if (themeConfig.customBackgroundUri == null) {
-            renderState.imageBitmap = null
+    LaunchedEffect(themeConfig.customBackgroundUri, hasVideoBackground, themeConfig.isEnableBlurExp) {
+        if (themeConfig.customBackgroundUri == null && !hasVideoBackground) {
             renderState.imagePainter = null
-            renderState.blurImageBitmap = null
+            if (!themeConfig.isEnableBlurExp) {
+                renderState.imageBitmap = null
+                renderState.blurImageBitmap = null
+            }
             renderState.seedColor = 0
             settings.remove("cached_seed_color")
         }
@@ -571,12 +650,12 @@ private fun BackgroundLayer(
     // from a draw callback, which would self-sustain through consumers inside the source subtree.
     LaunchedEffect(Unit) {
         snapshotFlow {
-            renderState.imageBitmap != null &&
+            (renderState.imageBitmap != null || renderState.blurImageBitmap != null) &&
                 (renderState.scrollActive || renderState.pagerScrollActive)
         }.collect { active ->
             if (!active) return@collect
             while (
-                renderState.imageBitmap != null &&
+                (renderState.imageBitmap != null || renderState.blurImageBitmap != null) &&
                 (renderState.scrollActive || renderState.pagerScrollActive)
             ) {
                 withFrameNanos { }
@@ -588,6 +667,10 @@ private fun BackgroundLayer(
             }
         }
     }
+
+    val primaryBg = MaterialTheme.colorScheme.primaryContainer.toArgb()
+    val tertiaryBg = MaterialTheme.colorScheme.tertiaryContainer.toArgb()
+    val surfaceBg = MaterialTheme.colorScheme.surfaceContainer.toArgb()
 
     Box(
         modifier = Modifier
@@ -608,14 +691,111 @@ private fun BackgroundLayer(
             ),
     )
 
-    // 自定义背景
-    backgroundUri?.let { uri ->
-        BackgroundInitializer(
-            uri = uri,
-            themeConfig = themeConfig,
-            settings = settings,
-            renderState = renderState,
-        )
+    val customizationRepository = koinInject<CustomizationRepository>()
+    val customization by customizationRepository.state.collectAsStateWithLifecycle()
+    val videoFile = remember(customization.backgroundVideoEnabled, customization.backgroundVideoPath) {
+        if (customization.backgroundVideoEnabled && !customization.backgroundVideoPath.isNullOrBlank()) {
+            File(customization.backgroundVideoPath!!).takeIf { it.isFile }
+        } else {
+            null
+        }
+    }
+
+    when {
+        videoFile != null -> {
+            val blurRadiusFilter = customization.backgroundBlurRadius
+            val satFilter = customization.backgroundSaturation
+            val grayFilter = customization.backgroundGrayscale
+            LaunchedEffect(
+                videoFile.path,
+                videoFile.lastModified(),
+                customization.mediaRevision,
+                themeConfig.isEnableBlurExp,
+                renderState.blurViewportSize,
+                blurRadiusFilter,
+                satFilter,
+                grayFilter,
+            ) {
+                val frame = withContext(Dispatchers.IO) {
+                    runCatching {
+                        MediaMetadataRetriever().use { retriever ->
+                            retriever.setDataSource(videoFile.absolutePath)
+                            retriever.getFrameAtTime(0)
+                        }
+                    }.getOrNull()
+                }
+                renderState.imageBitmap = frame?.asImageBitmap()
+                if (
+                    frame != null &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    themeConfig.isEnableBlurExp &&
+                    renderState.blurViewportSize.width > 0 &&
+                    renderState.blurViewportSize.height > 0
+                ) {
+                    val effectiveBlur = maxOf(BACKGROUND_BLUR_RADIUS, blurRadiusFilter * 1.4f)
+                    val filterKey = "vid:${videoFile.lastModified()}:${customization.mediaRevision}:$blurRadiusFilter:$satFilter:$grayFilter"
+                    renderState.blurImageBitmap = frame.createBackgroundBlurImage(
+                        context = context,
+                        settings = settings,
+                        viewportSize = renderState.blurViewportSize,
+                        blurRadius = effectiveBlur,
+                        saturation = satFilter,
+                        grayscale = grayFilter,
+                        filterKey = filterKey,
+                    )
+                } else {
+                    renderState.blurImageBitmap = null
+                }
+            }
+        }
+
+        backgroundUri != null -> {
+            BackgroundInitializer(
+                uri = backgroundUri,
+                themeConfig = themeConfig,
+                settings = settings,
+                renderState = renderState,
+                extraBlurRadius = customization.backgroundBlurRadius,
+                saturation = customization.backgroundSaturation,
+                grayscale = customization.backgroundGrayscale,
+                mediaRevision = customization.mediaRevision,
+            )
+        }
+
+        themeConfig.isEnableBlurExp -> {
+            LaunchedEffect(
+                themeConfig.isEnableBlurExp,
+                renderState.blurViewportSize,
+                primaryBg,
+                tertiaryBg,
+                surfaceBg,
+            ) {
+                val viewport = renderState.blurViewportSize
+                if (viewport.width <= 0 || viewport.height <= 0) return@LaunchedEffect
+                val generated = withContext(Dispatchers.Default) {
+                    createProceduralBlurBitmap(
+                        viewportSize = viewport,
+                        surfaceColor = surfaceBg,
+                        primaryColor = primaryBg,
+                        tertiaryColor = tertiaryBg,
+                    )
+                }
+                renderState.imageBitmap = generated.asImageBitmap()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    renderState.blurImageBitmap = generated.createBackgroundBlurImage(
+                        context = context,
+                        settings = settings,
+                        viewportSize = viewport,
+                        blurRadius = BACKGROUND_BLUR_RADIUS,
+                        saturation = 1f,
+                        grayscale = false,
+                        filterKey = "proc:$primaryBg:$tertiaryBg:$surfaceBg",
+                    )
+                } else {
+                    renderState.blurImageBitmap = generated.asImageBitmap()
+                }
+            }
+        }
     }
 }
 
@@ -939,9 +1119,12 @@ fun Modifier.renderBackgroundBlur(
 
     val panelBounds = remember { PanelLayoutBounds() }
 
-    val tintColor = (tintColor ?: MaterialTheme.colorScheme.surfaceBright).copy(
-        alpha = cardConfig.cardAlpha,
-    )
+    val baseTint = tintColor ?: MaterialTheme.colorScheme.surfaceBright
+    val resolvedTintColor = if (baseTint.alpha < 0.99f) {
+        baseTint
+    } else {
+        baseTint.copy(alpha = cardConfig.cardAlpha)
+    }
     val backgroundBlurAnchor = LocalBackgroundBlurAnchor.current
     val stretchOverscrollState = LocalStretchOverscrollCompensationScope.current?.stateFor(LocalView.current)
     val stretchRenderer = remember {
@@ -997,7 +1180,7 @@ fun Modifier.renderBackgroundBlur(
                 }
 
                 drawRect(
-                    color = tintColor,
+                    color = resolvedTintColor,
                     blendMode = BlendMode.SrcOver,
                 )
             } else {
@@ -1008,7 +1191,7 @@ fun Modifier.renderBackgroundBlur(
                 // barely moves the average brightness, so the tint on its own stands in closely
                 // until the backdrop arrives.
                 drawRect(
-                    color = tintColor,
+                    color = resolvedTintColor,
                     blendMode = BlendMode.SrcOver,
                 )
             }
@@ -1876,56 +2059,98 @@ private fun Bitmap.softwareFastBlur(radius: Int): Bitmap {
     return outputBitmap
 }
 
-@RequiresApi(Build.VERSION_CODES.S)
 private fun Bitmap.blurBitmap(blurRadius: Float): Bitmap {
-    val outputBitmap = createBitmap(width, height)
-    val outputCanvas = Canvas(outputBitmap)
-
-    if (outputCanvas.isHardwareAccelerated) {
-        val renderNode = RenderNode("BlurEffectNode").apply {
-            setPosition(0, 0, width, height)
-            setRenderEffect(
-                RenderEffect.createBlurEffect(
-                    blurRadius,
-                    blurRadius,
-                    Shader.TileMode.CLAMP,
-                ),
-            )
-        }
-
-        val recordingCanvas = renderNode.beginRecording()
-        recordingCanvas.drawBitmap(this, 0f, 0f, null)
-        renderNode.endRecording()
-
-        outputCanvas.drawRenderNode(renderNode)
-    } else {
-        val radiusInt = blurRadius.toInt().coerceIn(1, 25)
-        return this.softwareFastBlur(radiusInt)
+    val downscale = 4
+    val smallW = (width / downscale).coerceAtLeast(32)
+    val smallH = (height / downscale).coerceAtLeast(32)
+    val scaledInput = this.scale(smallW, smallH, filter = true)
+    val radiusInt = (blurRadius / downscale * 2.2f).toInt().coerceIn(8, 25)
+    val blurredSmall = scaledInput.softwareFastBlur(radiusInt)
+    if (scaledInput !== this && scaledInput !== blurredSmall) {
+        scaledInput.recycle()
     }
-
+    val outputBitmap = blurredSmall.scale(width, height, filter = true)
+    if (blurredSmall !== outputBitmap) {
+        blurredSmall.recycle()
+    }
     return outputBitmap
+}
+
+private fun createProceduralBlurBitmap(
+    viewportSize: IntSize,
+    surfaceColor: Int,
+    primaryColor: Int,
+    tertiaryColor: Int,
+): Bitmap {
+    val w = viewportSize.width.coerceAtLeast(64)
+    val h = viewportSize.height.coerceAtLeast(64)
+    val bitmap = createBitmap(w, h)
+    val canvas = Canvas(bitmap)
+    canvas.drawColor(surfaceColor)
+
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val primaryGlow = android.graphics.Color.argb(
+        180,
+        android.graphics.Color.red(primaryColor),
+        android.graphics.Color.green(primaryColor),
+        android.graphics.Color.blue(primaryColor),
+    )
+    val tertiaryGlow = android.graphics.Color.argb(
+        165,
+        android.graphics.Color.red(tertiaryColor),
+        android.graphics.Color.green(tertiaryColor),
+        android.graphics.Color.blue(tertiaryColor),
+    )
+
+    paint.shader = RadialGradient(
+        w * 0.25f,
+        h * 0.22f,
+        maxOf(w, h) * 0.72f,
+        primaryGlow,
+        android.graphics.Color.TRANSPARENT,
+        Shader.TileMode.CLAMP,
+    )
+    canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+
+    paint.shader = RadialGradient(
+        w * 0.82f,
+        h * 0.76f,
+        maxOf(w, h) * 0.68f,
+        tertiaryGlow,
+        android.graphics.Color.TRANSPARENT,
+        Shader.TileMode.CLAMP,
+    )
+    canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+    return bitmap
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
 private suspend fun Bitmap.createBackgroundBlurImage(
     context: Context,
+    settings: AppSettingsRepository,
     viewportSize: IntSize,
     blurRadius: Float,
+    saturation: Float = 1f,
+    grayscale: Boolean = false,
+    filterKey: String = "",
 ): ImageBitmap = withContext(Dispatchers.Default) {
     val cacheFile = backgroundBlurCacheFile(context)
+    val cachedKey = settings.getString("blur_cache_key", null)
 
-    BitmapFactory.decodeFile(cacheFile.absolutePath)?.let { cachedBitmap ->
-        if (
-            cachedBitmap.width == viewportSize.width &&
-            cachedBitmap.height == viewportSize.height
-        ) {
-            return@withContext cachedBitmap.asImageBitmap()
+    if (cachedKey == filterKey && filterKey.isNotEmpty()) {
+        BitmapFactory.decodeFile(cacheFile.absolutePath)?.let { cachedBitmap ->
+            if (
+                cachedBitmap.width == viewportSize.width &&
+                cachedBitmap.height == viewportSize.height
+            ) {
+                return@withContext cachedBitmap.asImageBitmap()
+            }
+
+            cachedBitmap.recycle()
         }
-
-        cachedBitmap.recycle()
     }
 
-    val blurSource = createBackgroundBlurSource(viewportSize)
+    val blurSource = createBackgroundBlurSource(viewportSize, saturation, grayscale)
 
     val blurredBitmap = try {
         blurSource.blurBitmap(blurRadius)
@@ -1936,17 +2161,24 @@ private suspend fun Bitmap.createBackgroundBlurImage(
     }
 
     saveBackgroundBlurCache(cacheFile, blurredBitmap)
+    if (filterKey.isNotEmpty()) {
+        settings.putString("blur_cache_key", filterKey)
+    }
     blurredBitmap.asImageBitmap()
 }
 
-private fun Bitmap.createBackgroundBlurSource(viewportSize: IntSize): Bitmap {
+private fun Bitmap.createBackgroundBlurSource(
+    viewportSize: IntSize,
+    saturation: Float = 1f,
+    grayscale: Boolean = false,
+): Bitmap {
     val targetWidth = viewportSize.width
     val targetHeight = viewportSize.height
 
     if (
         targetWidth <= 0 ||
         targetHeight <= 0 ||
-        (width == targetWidth && height == targetHeight)
+        (width == targetWidth && height == targetHeight && !grayscale && saturation == 1f)
     ) {
         return this
     }
@@ -1960,12 +2192,21 @@ private fun Bitmap.createBackgroundBlurSource(viewportSize: IntSize): Bitmap {
     val left = (targetWidth - scaledWidth) / 2f
     val top = (targetHeight - scaledHeight) / 2f
 
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    if (grayscale || saturation != 1f) {
+        paint.colorFilter = ColorMatrixColorFilter(
+            ColorMatrix().apply {
+                setSaturation(if (grayscale) 0f else saturation)
+            },
+        )
+    }
+
     return createBitmap(targetWidth, targetHeight).also { outputBitmap ->
         Canvas(outputBitmap).drawBitmap(
             this,
             null,
             RectF(left, top, left + scaledWidth, top + scaledHeight),
-            Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG),
+            paint,
         )
     }
 }
@@ -1996,6 +2237,10 @@ private fun BackgroundInitializer(
     themeConfig: ThemeConfig,
     settings: AppSettingsRepository,
     renderState: BackgroundRenderState,
+    extraBlurRadius: Float = 0f,
+    saturation: Float = 1f,
+    grayscale: Boolean = false,
+    mediaRevision: Int = 0,
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -2010,7 +2255,18 @@ private fun BackgroundInitializer(
     val calcedCachedSeedColor =
         settings.getInt("cached_seed_color", dynamicColorFromSystem)
 
-    LaunchedEffect(themeConfig.isEnableBlurExp, renderState.blurViewportSize) {
+    val effectiveBlur = maxOf(BACKGROUND_BLUR_RADIUS, extraBlurRadius * 1.4f)
+    val filterKey = "$uri:$mediaRevision:$extraBlurRadius:$saturation:$grayscale"
+
+    LaunchedEffect(
+        uri,
+        themeConfig.isEnableBlurExp,
+        renderState.blurViewportSize,
+        mediaRevision,
+        extraBlurRadius,
+        saturation,
+        grayscale,
+    ) {
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             themeConfig.isEnableBlurExp &&
@@ -2023,8 +2279,12 @@ private fun BackgroundInitializer(
                 val bitmap = (it.state as AsyncImagePainter.State.Success).result.drawable.toBitmap()
                 renderState.blurImageBitmap = bitmap.createBackgroundBlurImage(
                     context = context,
+                    settings = settings,
                     viewportSize = renderState.blurViewportSize,
-                    blurRadius = BACKGROUND_BLUR_RADIUS,
+                    blurRadius = effectiveBlur,
+                    saturation = saturation,
+                    grayscale = grayscale,
+                    filterKey = filterKey,
                 )
             }
         } else {
@@ -2059,8 +2319,12 @@ private fun BackgroundInitializer(
                 coroutineScope.launch {
                     renderState.blurImageBitmap = bitmap.createBackgroundBlurImage(
                         context = context,
+                        settings = settings,
                         viewportSize = renderState.blurViewportSize,
-                        blurRadius = BACKGROUND_BLUR_RADIUS,
+                        blurRadius = effectiveBlur,
+                        saturation = saturation,
+                        grayscale = grayscale,
+                        filterKey = filterKey,
                     )
                 }
             } else {

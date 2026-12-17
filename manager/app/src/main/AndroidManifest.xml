@@ -197,6 +197,7 @@
             </intent-filter>
             <intent-filter>
                 <action android:name="org.bakasu.bakasu.magica.LAUNCH" />
+                <action android:name="org.uranxsu.manager.magica.LAUNCH" />
             </intent-filter>
         </receiver>
     </application>

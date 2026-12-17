@@ -10,13 +10,20 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,42 +31,28 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.Sort
 import androidx.compose.material.icons.twotone.Add
 import androidx.compose.material.icons.twotone.Check
 import androidx.compose.material.icons.twotone.Download
 import androidx.compose.material.icons.twotone.PlayArrow
+import androidx.compose.material.icons.twotone.Search
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material.icons.twotone.Star
 import androidx.compose.material.icons.twotone.Warning
 import androidx.compose.material.icons.twotone.WebAsset
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -73,15 +66,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -91,6 +80,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.sheet.BottomSheet
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -107,15 +105,22 @@ import org.bakasu.bakasu.ui.activity.PermissionRequestInterface
 import org.bakasu.bakasu.ui.component.CatalogCard
 import org.bakasu.bakasu.ui.component.NetworkRefreshContent
 import org.bakasu.bakasu.ui.component.RepositoryEmptyContent
-import org.bakasu.bakasu.ui.component.SearchAppBar
-import org.bakasu.bakasu.ui.component.SearchBar
-import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
-import org.bakasu.bakasu.ui.component.TopBarIconPill
+import org.bakasu.bakasu.ui.component.coui.CouiCardFrame
+import org.bakasu.bakasu.ui.component.coui.CouiSnackBarHost
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerEmptyState
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarButton
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
+import org.bakasu.bakasu.ui.component.coui.SearchAppBar
+import org.bakasu.bakasu.ui.component.coui.rememberCouiTextStyle
+import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
+import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
+import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
 import org.bakasu.bakasu.ui.component.moduleAssetDetails
 import org.bakasu.bakasu.ui.component.rememberCustomDialog
 import org.bakasu.bakasu.ui.component.rememberRepositoryInstallDialog
-import org.bakasu.bakasu.ui.component.rememberSearchAppBarScrollBehavior
-import org.bakasu.bakasu.ui.component.rememberSearchBarState
 import org.bakasu.bakasu.ui.component.repositoryErrorText
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
@@ -126,12 +131,11 @@ import org.bakasu.bakasu.ui.navigation.Navigator
 import org.bakasu.bakasu.ui.navigation.Route
 import org.bakasu.bakasu.ui.screen.LabelText
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
-import org.bakasu.bakasu.ui.theme.blurSource
-import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
-import org.bakasu.bakasu.ui.util.LocalBackgroundBlurProvided
 import org.bakasu.bakasu.ui.util.LocalPermissionRequestInterface
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appPluralStringResource
+import org.bakasu.bakasu.ui.util.appString
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.CatalogContent
 import org.bakasu.bakasu.ui.viewmodel.ModuleRepoUiAction
 import org.bakasu.bakasu.ui.viewmodel.ModuleRepoUiState
@@ -156,13 +160,12 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val layoutDirection = LocalLayoutDirection.current
     val snackBarHost = LocalSnackbarHost.current
-    val topAppBarState = rememberTopAppBarState()
-    val scrollBehavior = rememberSearchAppBarScrollBehavior(
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState),
-    )
+    val scrollBehavior = rememberManagerTopBarScrollBehavior(sharedSearchSurface = true)
     val moduleListState = key(uiState.repositoryUrl, uiState.sortStargazerCountFirst, uiState.search) {
         rememberLazyListState()
     }
+    val searchListState = rememberLazyListState()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     var showSortDropdown by remember { mutableStateOf(false) }
     val pullRefreshState = rememberPullToRefreshState()
     val refreshModules = { viewModel.dispatch(ModuleRepoUiAction.Refresh) }
@@ -174,30 +177,60 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
     val selectAsset = rememberCustomDialog { dismiss ->
         val module = assetSelection
         if (module != null) {
-            AlertDialog(
+            val backdrop = rememberCouiWindowBackdrop()
+            CouiDialog(
+                visible = true,
                 onDismissRequest = dismiss,
-                title = { Text(stringResource(R.string.repo_select_install_asset)) },
-                text = {
-                    LazyColumn {
-                        items(module.latestAsset?.assets.orEmpty()) { asset ->
-                            TextButton(
-                                onClick = {
-                                    dismiss()
-                                    confirmInstall(module, asset) { viewModel.resolveAsset(module.catalogId, asset) != null }
-                                },
-                                modifier = Modifier.fillMaxWidth(),
+                title = appStringResource(R.string.repo_select_install_asset),
+                dismissAction = CouiDialogAction(
+                    text = appStringResource(R.string.cancel),
+                    onClick = dismiss,
+                ),
+                backdrop = backdrop,
+                material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+                    CouiDialogDefaults.material(CouiTheme.isDark)
+                } else {
+                    null
+                },
+            ) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 360.dp)
+                        .padding(
+                            start = CouiDialogDefaults.contentPadding,
+                            end = CouiDialogDefaults.contentPadding,
+                            top = CouiDialogDefaults.titleBottom,
+                            bottom = CouiDialogDefaults.messageBottom,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(module.latestAsset?.assets.orEmpty()) { asset ->
+                        CouiCardFrame(
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                dismiss()
+                                confirmInstall(module, asset) { viewModel.resolveAsset(module.catalogId, asset) != null }
+                            },
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
                             ) {
-                                Column(Modifier.fillMaxWidth()) {
-                                    Text(asset.name)
-                                    moduleAssetDetails(asset)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                                Text(asset.name, style = MaterialTheme.typography.titleSmall)
+                                moduleAssetDetails(asset)?.let {
+                                    Text(
+                                        it,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                             }
                         }
                     }
-                },
-                confirmButton = {},
-                dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) } },
-            )
+                }
+            }
         }
     }
     val quickInstall: (CatalogModule) -> Unit = { module ->
@@ -208,9 +241,17 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                     val current = viewModel.resolveModuleForInstall(module.catalogId)
                     val assets = current?.latestAsset?.assets.orEmpty()
                     when {
-                        current == null -> Toast.makeText(context, R.string.repo_detail_error, Toast.LENGTH_LONG).show()
+                        current == null -> Toast.makeText(
+                            context,
+                            context.appString(R.string.repo_detail_error),
+                            Toast.LENGTH_LONG,
+                        ).show()
 
-                        assets.isEmpty() -> Toast.makeText(context, R.string.repo_no_releases, Toast.LENGTH_LONG).show()
+                        assets.isEmpty() -> Toast.makeText(
+                            context,
+                            context.appString(R.string.repo_no_releases),
+                            Toast.LENGTH_LONG,
+                        ).show()
 
                         assets.size == 1 -> confirmInstall(current, assets.single()) {
                             viewModel.resolveAsset(current.catalogId, assets.single()) != null
@@ -232,60 +273,127 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
         viewModel.refresh(force = false)
     }
 
-    val searchPlaceholder = stringResource(R.string.search_modules)
-    val searchBarState = rememberSearchBarState(
-        searchText = uiState.search,
-        onSearchTextChange = { query ->
-            viewModel.dispatch(ModuleRepoUiAction.Search(query))
-        },
-        scrollBehavior = scrollBehavior,
-        preserveStateOnNavigation = true,
-        searchContext = uiState.repositoryUrl,
-    )
+    val searchPlaceholder = appStringResource(R.string.search_modules)
+    var localSearchText by remember { mutableStateOf(uiState.search) }
+    LaunchedEffect(uiState.search) {
+        localSearchText = uiState.search
+    }
 
-    Scaffold(
+    ExpressiveScaffold(
         topBar = {
-            Column {
-                SearchAppBar(
-                    title = stringResource(R.string.module_repo),
-                    onBackClick = {
-                        navigator.pop()
-                    },
-                    dropdownContent = {
-                        ModuleRepositorySelector(
-                            sources = uiState.sources,
-                            selectedRepository = uiState.repositoryUrl,
-                            onSelect = viewModel::selectRepository,
-                            onManage = { navigator.push(Route.AddRepository) },
+            SearchAppBar(
+                title = appStringResource(R.string.module_repo),
+                searchText = localSearchText,
+                onSearchTextChange = { query ->
+                    localSearchText = query
+                    viewModel.dispatch(ModuleRepoUiAction.Search(query))
+                },
+                onClearClick = {
+                    localSearchText = ""
+                    viewModel.dispatch(ModuleRepoUiAction.Search(""))
+                },
+                searchPlaceholder = searchPlaceholder,
+                navigationIcon = {
+                    AppBackButton(onClick = { navigator.pop() })
+                },
+                actions = {
+                    ModuleRepositorySelector(
+                        sources = uiState.sources,
+                        selectedRepository = uiState.repositoryUrl,
+                        onSelect = viewModel::selectRepository,
+                        onManage = { navigator.push(Route.AddRepository) },
+                    )
+                    ManagerTopBarMenu(
+                        expanded = showSortDropdown,
+                        onExpandedChange = { showSortDropdown = it },
+                        items = listOf(
+                            CouiMenuItem(
+                                value = "stars",
+                                text = appStringResource(R.string.module_sort_star_first),
+                                checked = uiState.sortStargazerCountFirst,
+                            ),
+                        ),
+                        onItemClick = {
+                            viewModel.dispatch(ModuleRepoUiAction.SetStarsFirst(!uiState.sortStargazerCountFirst))
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.TwoTone.Sort,
+                            contentDescription = appStringResource(R.string.repo_sort),
                         )
-                        Box {
-                            TopBarIconPill(onClick = { showSortDropdown = true }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.TwoTone.Sort,
-                                    contentDescription = stringResource(R.string.repo_sort),
-                                )
-                            }
-                            ModuleRepoSortDropdown(
-                                expanded = showSortDropdown,
-                                onDismissRequest = { showSortDropdown = false },
-                                viewModel = viewModel,
-                                uiState = uiState,
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+                isContentScrolled = { moduleListState.canScrollBackward },
+                defaultContent = { topPadding, bottomPadding, _ ->
+                    LazyColumn(
+                        state = searchListState,
+                        modifier = Modifier.fillMaxSize(),
+                        overscrollEffect = rememberManagerOverscrollEffect(),
+                        contentPadding = PaddingValues(top = topPadding, bottom = 16.dp + bottomPadding),
+                    ) {
+                        item {
+                            ManagerEmptyState(
+                                icon = Icons.TwoTone.Search,
+                                title = searchPlaceholder,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 48.dp),
                             )
                         }
-                    },
-                    state = searchBarState,
-                    searchBarPlaceholder = searchPlaceholder,
-                )
-                SearchBar(state = searchBarState, placeholder = searchPlaceholder)
-            }
+                    }
+                },
+                searchContent = { topPadding, bottomPadding, _ ->
+                    LazyColumn(
+                        state = searchListState,
+                        modifier = Modifier.fillMaxSize(),
+                        overscrollEffect = rememberManagerOverscrollEffect(),
+                        contentPadding = PaddingValues(
+                            start = ScreenEdgePadding,
+                            top = topPadding,
+                            end = ScreenEdgePadding,
+                            bottom = 16.dp + bottomPadding,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (uiState.modules.isEmpty()) {
+                            item {
+                                ManagerEmptyState(
+                                    icon = Icons.TwoTone.Search,
+                                    title = uiState.content.resId?.let { appStringResource(it) } ?: searchPlaceholder,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 48.dp),
+                                )
+                            }
+                        } else {
+                            items(uiState.modules, key = { it.catalogId }) { module ->
+                                OnlineModuleItem(
+                                    module = module,
+                                    onQuickInstall = { quickInstall(module) },
+                                    quickInstallLoading = resolvingModule == module.catalogId,
+                                    quickInstallEnabled = resolvingModule == null,
+                                    onOpen = {
+                                        viewModel.resolveModule(module.catalogId)?.let {
+                                            navigator.push(Route.ModuleRepoDetail(it.moduleId, it.repositoryUrl))
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                },
+            )
         },
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
-        snackbarHost = { SwipeableSnackbarHost(hostState = snackBarHost) },
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        snackbarHost = { CouiSnackBarHost(hostState = snackBarHost) },
+        topBarScrollBehavior = scrollBehavior,
     ) { innerPadding ->
+        val listTopPadding = innerPadding.calculateTopPadding()
         PullToRefreshBox(
-            modifier = Modifier.fillMaxSize().blurSource(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding.withoutTopPadding()),
             state = pullRefreshState,
             isRefreshing = uiState.isPullRefreshing,
             onRefresh = {
@@ -296,7 +404,7 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                     state = pullRefreshState,
                     isRefreshing = uiState.isPullRefreshing,
                     modifier = Modifier
-                        .padding(top = innerPadding.calculateTopPadding())
+                        .padding(top = listTopPadding)
                         .align(Alignment.TopCenter),
                 )
             },
@@ -304,12 +412,15 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
             when (uiState.content) {
                 CatalogContent.MODULES -> LazyColumn(
                     state = moduleListState,
-                    modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    overscrollEffect = rememberManagerOverscrollEffect(),
                     contentPadding = PaddingValues(
                         start = innerPadding.calculateStartPadding(layoutDirection) + ScreenEdgePadding,
-                        top = innerPadding.calculateTopPadding(),
+                        top = listTopPadding,
                         end = innerPadding.calculateEndPadding(layoutDirection) + ScreenEdgePadding,
-                        bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                        bottom = navBarBottom + 16.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -317,7 +428,13 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                         .mapNotNull { uiState.failures[it.url] }.distinct()
                     if (failures.isNotEmpty() && !uiState.isRefreshing) {
                         item {
-                            TextButton(onClick = refreshModules) { Text(failures.map { repositoryErrorText(it) }.joinToString("\n")) }
+                            ManagerActionButton(
+                                onClick = refreshModules,
+                                style = CouiButtonStyle.Secondary,
+                                colors = CouiButtonDefaults.secondaryColors(),
+                            ) {
+                                Text(failures.map { repositoryErrorText(it) }.joinToString("\n"))
+                            }
                         }
                     }
                     items(uiState.modules, key = { it.catalogId }) { module ->
@@ -335,67 +452,80 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                     }
                 }
 
-                CatalogContent.FAILED -> Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
+                CatalogContent.FAILED -> Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(top = listTopPadding, bottom = navBarBottom + 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     val failures = uiState.sources.filter { it.url == uiState.repositoryUrl }
                         .mapNotNull { uiState.failures[it.url] }.distinct()
                     if (failures.all { it.reason == RepositoryError.OFFLINE }) {
                         NetworkRefreshContent(offline = true, onRetry = refreshModules, modifier = Modifier.fillMaxSize())
                     } else {
-                        Column(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
-                                .renderBackgroundBlur(MaterialTheme.colorScheme.surfaceContainer)
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
+                        CouiCardFrame(
+                            modifier = Modifier.padding(horizontal = ScreenEdgePadding),
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(64.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                                contentAlignment = Alignment.Center,
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                Icon(
-                                    imageVector = Icons.TwoTone.Warning,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(32.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                Box(
+                                    modifier = Modifier
+                                        .size(64.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.TwoTone.Warning,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(32.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Spacer(Modifier.height(12.dp))
+
+                                Text(
+                                    text = appStringResource(R.string.internal_server_error),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.titleMediumEmphasized,
                                 )
-                            }
-                            Spacer(Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(1.dp))
 
-                            Text(
-                                text = stringResource(R.string.internal_server_error),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.titleMediumEmphasized,
-                            )
-                            Spacer(modifier = Modifier.height(1.dp))
+                                Text(
+                                    text = failures.map { repositoryErrorText(it) }.joinToString("\n"),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMediumEmphasized,
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
 
-                            Text(
-                                text = failures.map { repositoryErrorText(it) }.joinToString("\n"),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMediumEmphasized,
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            Button(
-                                contentPadding = PaddingValues(horizontal = 50.dp),
-                                onClick = refreshModules,
-                            ) {
-                                Text(text = stringResource(R.string.network_retry))
+                                ManagerActionButton(
+                                    contentPadding = PaddingValues(horizontal = 50.dp, vertical = 10.dp),
+                                    onClick = refreshModules,
+                                    style = CouiButtonStyle.Primary,
+                                    colors = CouiButtonDefaults.primaryColors(),
+                                ) {
+                                    Text(text = appStringResource(R.string.network_retry))
+                                }
                             }
                         }
                     }
                 }
 
-                else -> Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
+                else -> Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(top = listTopPadding, bottom = navBarBottom + 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     if (uiState.content == CatalogContent.LOADING && !uiState.isPullRefreshing) {
                         NetworkRefreshContent(offline = false, onRetry = refreshModules, modifier = Modifier.fillMaxSize())
                     } else if (uiState.content != CatalogContent.LOADING) {
                         val content = uiState.content
                         val title = requireNotNull(content.resId)
                         RepositoryEmptyContent(
-                            title = stringResource(title),
+                            title = appStringResource(title),
                             description = "",
                         )
                     }
@@ -405,7 +535,6 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ModuleRepositorySelector(
     sources: List<RepositorySource>,
@@ -414,101 +543,64 @@ private fun ModuleRepositorySelector(
     onManage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showSheet by rememberSaveable { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    TopBarIconPill(onClick = { showSheet = true }, modifier = modifier) {
-        Icon(Icons.TwoTone.Settings, contentDescription = stringResource(R.string.repo_manage))
+    val showSheet = rememberSaveable { mutableStateOf(false) }
+    ManagerTopBarButton(onClick = { showSheet.value = true }, modifier = modifier) {
+        Icon(Icons.TwoTone.Settings, contentDescription = appStringResource(R.string.repo_manage))
     }
-    if (showSheet) {
-        val sheetState = rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        )
-        ModalBottomSheet(
-            sheetState = sheetState,
-            onDismissRequest = { showSheet = false },
+    BottomSheet(
+        visible = showSheet,
+        onDismissRequest = { showSheet.value = false },
+        scrollableContent = false,
+        titleContent = {
+            Text(
+                text = appStringResource(R.string.repo_select_repository),
+                style = rememberCouiTextStyle(CouiTextKind.SheetTitle),
+            )
+        },
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 360.dp)
+                .selectableGroup(),
+            contentPadding = PaddingValues(vertical = 8.dp),
         ) {
-            CompositionLocalProvider(LocalBackgroundBlurProvided provides true) {
-                Text(
-                    text = stringResource(R.string.repo_select_repository),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp).semantics { heading() },
+            lazySegmentColumn(items = sources, key = { _, source -> source.url }) { _, source ->
+                val selected = source.url == selectedRepository
+                val countDescription = source.moduleCount?.let { appPluralStringResource(R.plurals.repo_module_count, it, it) }
+                SettingsBaseWidget(
+                    modifier = Modifier.semantics {
+                        role = Role.RadioButton
+                        this.selected = selected
+                    },
+                    title = source.displayName,
+                    description = countDescription ?: source.shortUrl(),
+                    selected = selected,
+                    iconPlaceholder = false,
+                    isOnBackground = false,
+                    onClick = {
+                        onSelect(source.url)
+                        showSheet.value = false
+                    },
+                    trailingContent = {
+                        if (selected) Icon(Icons.TwoTone.Check, contentDescription = null)
+                    },
                 )
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
-                        .selectableGroup(),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                ) {
-                    lazySegmentColumn(items = sources, key = { _, source -> source.url }) { _, source ->
-                        val selected = source.url == selectedRepository
-                        val countDescription = source.moduleCount?.let { pluralStringResource(R.plurals.repo_module_count, it, it) }
-                        SettingsBaseWidget(
-                            modifier = Modifier.semantics {
-                                role = Role.RadioButton
-                                this.selected = selected
-                            },
-                            title = source.displayName,
-                            description = countDescription ?: source.shortUrl(),
-                            selected = selected,
-                            iconPlaceholder = false,
-                            isOnBackground = false,
-                            onClick = {
-                                onSelect(source.url)
-                                scope.launch {
-                                    sheetState.hide()
-                                    showSheet = false
-                                }
-                            },
-                            trailingContent = {
-                                if (selected) Icon(Icons.TwoTone.Check, contentDescription = null)
-                            },
-                        )
-                    }
-                }
-                SegmentedColumn(modifier = Modifier.padding(bottom = 16.dp)) {
-                    item {
-                        SettingsJumpPageWidget(
-                            icon = Icons.TwoTone.Add,
-                            title = stringResource(R.string.repo_add_repository),
-                            description = stringResource(R.string.repo_manage),
-                            renderBackgroundBlur = false,
-                            onClick = {
-                                scope.launch {
-                                    sheetState.hide()
-                                    showSheet = false
-                                    onManage()
-                                }
-                            },
-                        )
-                    }
-                }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun ModuleRepoSortDropdown(
-    expanded: Boolean,
-    onDismissRequest: () -> Unit,
-    viewModel: ModuleRepoViewModel,
-    uiState: ModuleRepoUiState,
-) {
-    DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismissRequest) {
-        DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
-            CheckableDropdownMenuItem(
-                checked = uiState.sortStargazerCountFirst,
-                onCheckedChange = {
-                    viewModel.dispatch(ModuleRepoUiAction.SetStarsFirst(it))
-                    onDismissRequest()
-                },
-                text = { Text(stringResource(R.string.module_sort_star_first)) },
-                shapes = MenuDefaults.itemShape(
-                    index = 0,
-                    count = 1,
-                ),
-            )
+        SegmentedColumn(modifier = Modifier.padding(bottom = 16.dp)) {
+            item {
+                SettingsJumpPageWidget(
+                    icon = Icons.TwoTone.Add,
+                    title = appStringResource(R.string.repo_add_repository),
+                    description = appStringResource(R.string.repo_manage),
+                    renderBackgroundBlur = false,
+                    onClick = {
+                        showSheet.value = false
+                        onManage()
+                    },
+                )
+            }
         }
     }
 }
@@ -535,7 +627,7 @@ fun OnlineModuleItem(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(
                         imageVector = Icons.TwoTone.Star,
-                        contentDescription = stringResource(R.string.repo_stars),
+                        contentDescription = appStringResource(R.string.repo_stars),
                         tint = metadataColor,
                         modifier = Modifier.size(16.dp),
                     )
@@ -544,11 +636,11 @@ fun OnlineModuleItem(
             }
         }
         Text(
-            text = stringResource(R.string.repo_module_version_value, module.latestRelease, module.latestVersionCode),
+            text = appStringResource(R.string.repo_module_version_value, module.latestRelease, module.latestVersionCode),
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
-            text = stringResource(R.string.repo_module_author_value, module.authors),
+            text = appStringResource(R.string.repo_module_author_value, module.authors),
             style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.height(12.dp))
@@ -567,10 +659,10 @@ fun OnlineModuleItem(
         ) {
             LabelText(label = module.moduleId, containerColor = MaterialTheme.colorScheme.primary)
             if (module.metamodule) {
-                LabelText(label = stringResource(R.string.module_meta_label), containerColor = MaterialTheme.colorScheme.tertiary)
+                LabelText(label = appStringResource(R.string.module_meta_label), containerColor = MaterialTheme.colorScheme.tertiary)
             }
             if (module.isScript) {
-                LabelText(label = stringResource(R.string.module_repo_script_badge), containerColor = MaterialTheme.colorScheme.tertiary)
+                LabelText(label = appStringResource(R.string.module_repo_script_badge), containerColor = MaterialTheme.colorScheme.tertiary)
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -580,12 +672,14 @@ fun OnlineModuleItem(
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledTonalButton(
+            ManagerActionButton(
                 onClick = onOpen,
                 modifier = Modifier.defaultMinSize(minWidth = 52.dp, minHeight = 32.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+                style = CouiButtonStyle.Secondary,
+                colors = CouiButtonDefaults.secondaryColors(),
             ) {
-                Icon(Icons.TwoTone.WebAsset, contentDescription = stringResource(R.string.learn_more), modifier = Modifier.size(20.dp))
+                Icon(Icons.TwoTone.WebAsset, contentDescription = appStringResource(R.string.learn_more), modifier = Modifier.size(20.dp))
             }
             if (onQuickInstall != null && (!module.detailLoaded || module.latestAsset?.assets?.isNotEmpty() == true)) {
                 key(module.latestAsset?.assets) {
@@ -617,15 +711,17 @@ private fun QuickInstallButton(module: CatalogModule, loading: Boolean, enabled:
     val downloading = download != null
     val progress = (download?.progress ?: 0).coerceIn(0, 100)
     val description = if (downloading) {
-        stringResource(R.string.repo_download_progress, download?.fileName.orEmpty(), progress)
+        appStringResource(R.string.repo_download_progress, download?.fileName.orEmpty(), progress)
     } else {
-        stringResource(if (module.isScript) R.string.script_run else R.string.repo_install_latest)
+        appStringResource(if (module.isScript) R.string.script_run else R.string.repo_install_latest)
     }
-    FilledTonalButton(
+    ManagerActionButton(
         onClick = onClick,
         enabled = enabled && !loading && !downloading,
         modifier = Modifier.defaultMinSize(minWidth = 52.dp, minHeight = 32.dp).semantics { contentDescription = description },
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+        style = CouiButtonStyle.Secondary,
+        colors = CouiButtonDefaults.secondaryColors(),
     ) {
         when {
             loading -> LoadingIndicator(modifier = Modifier.size(24.dp))

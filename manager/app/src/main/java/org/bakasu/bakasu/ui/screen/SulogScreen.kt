@@ -1,45 +1,42 @@
 package org.bakasu.bakasu.ui.screen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.DeleteSweep
 import androidx.compose.material.icons.twotone.FilterList
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material.icons.twotone.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -50,12 +47,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -66,35 +60,44 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
-import kotlinx.coroutines.launch
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.theme.CouiTheme
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.SulogEntry
 import org.bakasu.bakasu.domain.model.SulogEventFilter
 import org.bakasu.bakasu.domain.model.SulogEventType
 import org.bakasu.bakasu.domain.model.SulogFile
 import org.bakasu.bakasu.domain.model.toSulogDisplayName
-import org.bakasu.bakasu.ui.component.SearchAppBar
-import org.bakasu.bakasu.ui.component.SearchBar
-import org.bakasu.bakasu.ui.component.TopBarIconPill
 import org.bakasu.bakasu.ui.component.WarningCard
-import org.bakasu.bakasu.ui.component.rememberSearchAppBarScrollBehavior
-import org.bakasu.bakasu.ui.component.rememberSearchBarState
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedColumn
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedDropdownItem
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerEmptyState
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarButton
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
+import org.bakasu.bakasu.ui.component.coui.SearchAppBar
+import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
+import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
+import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
+import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
-import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
-import org.bakasu.bakasu.ui.theme.CardConfig
-import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
-import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
 import org.bakasu.bakasu.ui.util.LocalBlurState
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.SulogActions
 import org.bakasu.bakasu.ui.viewmodel.SulogFileSelector
 import org.bakasu.bakasu.ui.viewmodel.SulogScreenState
 import org.bakasu.bakasu.ui.viewmodel.SulogUiAction
 import org.bakasu.bakasu.ui.viewmodel.SulogViewModel
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
@@ -143,19 +146,16 @@ private fun SulogScreenContent(
     state: SulogScreenState,
     actions: SulogActions,
 ) {
-    val cardConfig: CardConfig = koinInject()
-    val scrollBehavior = rememberSearchAppBarScrollBehavior(
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState()),
-    )
+    val scrollBehavior = rememberManagerTopBarScrollBehavior(sharedSearchSurface = true)
     val pullToRefreshState = rememberPullToRefreshState()
     val listState = rememberLazyListState()
     val searchListState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
     val fileSelector = buildSulogFileSelector(state.files, state.selectedFilePath)
     var selectedEntry by remember { mutableStateOf<SulogEntry?>(null) }
     var showFilterMenu by remember { mutableStateOf(false) }
     var localSearchText by remember { mutableStateOf(state.searchText) }
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     LaunchedEffect(state.searchText) {
         localSearchText = state.searchText
@@ -168,90 +168,123 @@ private fun SulogScreenContent(
         )
     }
 
-    val searchPlaceholder = stringResource(R.string.sulog_search_placeholder)
-    val searchBarState = rememberSearchBarState(
-        searchText = localSearchText,
-        onSearchTextChange = {
-            actions.onSearchTextChange(it)
-            scope.launch { searchListState.scrollToItem(0) }
-        },
-        scrollBehavior = scrollBehavior,
-        contentScrolled = {
-            val list = if (state.searchText.isEmpty()) listState else searchListState
-            list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0
-        },
-    )
+    val searchPlaceholder = appStringResource(R.string.sulog_search_placeholder)
 
-    Scaffold(
+    ExpressiveScaffold(
         topBar = {
-            Column {
-                SearchAppBar(
-                    title = stringResource(R.string.settings_sulog),
-                    onBackClick = actions.onBack,
-                    dropdownContent = {
-                        TopBarIconPill(onClick = actions.onCleanFile) {
-                            Icon(
-                                imageVector = Icons.TwoTone.DeleteSweep,
-                                contentDescription = stringResource(R.string.sulog_clean_title),
+            SearchAppBar(
+                title = appStringResource(R.string.settings_sulog),
+                searchText = localSearchText,
+                onSearchTextChange = {
+                    localSearchText = it
+                    actions.onSearchTextChange(it)
+                },
+                onClearClick = {
+                    localSearchText = ""
+                    actions.onSearchTextChange("")
+                },
+                searchPlaceholder = searchPlaceholder,
+                navigationIcon = {
+                    AppBackButton(onClick = actions.onBack)
+                },
+                actions = {
+                    ManagerTopBarButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                            actions.onCleanFile()
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.TwoTone.DeleteSweep,
+                            contentDescription = appStringResource(R.string.sulog_clean_title),
+                        )
+                    }
+
+                    val filterItems = SulogEventFilter.entries.map { filter ->
+                        CouiMenuItem(
+                            value = filter,
+                            text = sulogFilterLabel(filter),
+                            checked = filter in state.selectedFilters,
+                        )
+                    }
+                    ManagerTopBarMenu(
+                        expanded = showFilterMenu,
+                        onExpandedChange = { showFilterMenu = it },
+                        items = filterItems,
+                        onItemClick = { filter ->
+                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                            actions.onToggleFilter(filter)
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.TwoTone.FilterList,
+                            contentDescription = appStringResource(R.string.sulog_filter_title),
+                        )
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+                isContentScrolled = { listState.canScrollBackward },
+                defaultContent = { topPadding, bottomPadding, _ ->
+                    LazyColumn(
+                        state = searchListState,
+                        modifier = Modifier.fillMaxSize(),
+                        overscrollEffect = rememberManagerOverscrollEffect(),
+                        contentPadding = PaddingValues(
+                            top = topPadding,
+                            bottom = 16.dp + bottomPadding,
+                        ),
+                    ) {
+                        item {
+                            ManagerEmptyState(
+                                icon = Icons.TwoTone.Search,
+                                title = searchPlaceholder,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 48.dp),
                             )
                         }
-                        TopBarIconPill(onClick = { showFilterMenu = true }) {
-                            Icon(
-                                imageVector = Icons.TwoTone.FilterList,
-                                contentDescription = stringResource(R.string.sulog_filter_title),
-                            )
-
-                            DropdownMenuPopup(
-                                expanded = showFilterMenu,
-                                onDismissRequest = { showFilterMenu = false },
-                            ) {
-                                DropdownMenuGroup(
-                                    shapes = MenuDefaults.groupShapes(),
-                                ) {
-                                    Spacer(modifier = Modifier.height(2.dp))
-
-                                    SulogEventFilter.entries.forEachIndexed { index, filter ->
-                                        SelectableDropdownMenuItem(
-                                            selected = filter in state.selectedFilters,
-                                            onClick = {
-                                                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                                actions.onToggleFilter(filter)
-                                            },
-                                            text = { Text(sulogFilterLabel(filter)) },
-                                            shapes = MenuDefaults.itemShape(
-                                                index = index,
-                                                count = SulogEventFilter.entries.size,
-                                            ),
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    state = searchBarState,
-                    searchBarPlaceholder = searchPlaceholder,
-                )
-                SearchBar(state = searchBarState, placeholder = searchPlaceholder)
-            }
+                    }
+                },
+                searchContent = { topPadding, bottomPadding, closeSearch ->
+                    LazyColumn(
+                        state = searchListState,
+                        modifier = Modifier.fillMaxSize(),
+                        overscrollEffect = rememberManagerOverscrollEffect(),
+                        contentPadding = PaddingValues(
+                            top = topPadding,
+                            bottom = 16.dp + bottomPadding,
+                        ),
+                    ) {
+                        sulogEntriesSection(
+                            entries = state.visibleEntries,
+                            errorMessage = state.errorMessage,
+                            onEntryClick = {
+                                closeSearch()
+                                selectedEntry = it
+                            },
+                        )
+                    }
+                },
+            )
         },
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        topBarScrollBehavior = scrollBehavior,
     ) { innerPadding ->
+        val listTopPadding = innerPadding.calculateTopPadding()
         PullToRefreshBox(
             state = pullToRefreshState,
             modifier = Modifier
                 .fillMaxSize()
-                .blurSource(),
+                .padding(innerPadding.withoutTopPadding()),
             isRefreshing = state.isRefreshing,
             onRefresh = {
+                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
                 actions.onRefresh()
             },
             indicator = {
                 PullToRefreshDefaults.LoadingIndicator(
                     modifier = Modifier
-                        .padding(top = innerPadding.calculateTopPadding())
+                        .padding(top = listTopPadding)
                         .align(Alignment.TopCenter),
                     state = pullToRefreshState,
                     isRefreshing = state.isRefreshing,
@@ -262,7 +295,7 @@ private fun SulogScreenContent(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding),
+                        .padding(top = listTopPadding),
                     contentAlignment = Alignment.Center,
                 ) {
                     LoadingIndicator()
@@ -273,42 +306,32 @@ private fun SulogScreenContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    overscrollEffect = rememberManagerOverscrollEffect(),
+                    contentPadding = PaddingValues(
+                        top = listTopPadding,
+                        bottom = navBarBottom + 16.dp,
+                    ),
                 ) {
-                    item {
-                        Spacer(modifier = Modifier.height(innerPadding.calculateTopPadding()))
-                    }
-
                     item {
                         SulogStatusSection(state, actions)
                     }
 
                     item {
-                        Box(
-                            modifier = Modifier
-                                .padding(bottom = 16.dp)
-                                .padding(horizontal = ScreenEdgePadding),
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(
-                                        MaterialTheme.colorScheme.surfaceBright.copy(
-                                            alpha = cardConfig.cardAlpha,
-                                        ),
-                                    ),
-                            ) {
-                                SettingsChooseWidget(
-                                    iconPlaceholder = false,
-                                    title = stringResource(R.string.sulog_log_files),
-                                    items = fileSelector.items,
-                                    enabled = fileSelector.items.isNotEmpty(),
-                                    selectedIndex = fileSelector.selectedIndex,
-                                    onSelectedIndexChange = { index ->
-                                        state.files.getOrNull(index)?.let { file ->
-                                            actions.onSelectFile(file.path)
-                                        }
-                                    },
-                                )
+                        Box(modifier = Modifier.padding(horizontal = ScreenEdgePadding, vertical = 4.dp)) {
+                            CouiSegmentedColumn {
+                                item {
+                                    CouiSegmentedDropdownItem(
+                                        title = appStringResource(R.string.sulog_log_files),
+                                        items = fileSelector.items,
+                                        enabled = fileSelector.items.isNotEmpty(),
+                                        selectedIndex = fileSelector.selectedIndex,
+                                        onItemSelected = { index ->
+                                            state.files.getOrNull(index)?.let { file ->
+                                                actions.onSelectFile(file.path)
+                                            }
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
@@ -318,12 +341,6 @@ private fun SulogScreenContent(
                         errorMessage = state.errorMessage,
                         onEntryClick = { selectedEntry = it },
                     )
-
-                    item {
-                        Spacer(
-                            Modifier.height(innerPadding.calculateBottomPadding() + 16.dp),
-                        )
-                    }
                 }
             }
         }
@@ -604,7 +621,7 @@ private fun LazyListScope.sulogEntriesSection(
         errorMessage != null -> item {
             SulogMessageCard(
                 modifier = Modifier.fillParentMaxSize(),
-                title = stringResource(R.string.sulog_failed_to_load),
+                title = appStringResource(R.string.sulog_failed_to_load),
                 summary = errorMessage,
             )
         }
@@ -668,36 +685,37 @@ private fun SulogStatusSection(
     ) {
         when (state.sulogStatus) {
             "unsupported" -> {
-                WarningCard(message = stringResource(R.string.sulog_unsupported_title))
+                WarningCard(message = appStringResource(R.string.sulog_unsupported_title))
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
             "managed" -> {
-                WarningCard(message = stringResource(R.string.feature_status_managed_summary))
+                WarningCard(message = appStringResource(R.string.feature_status_managed_summary))
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
             "forced" -> {
-                WarningCard(message = stringResource(R.string.feature_status_forced_summary))
+                WarningCard(message = appStringResource(R.string.feature_status_forced_summary))
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
             "supported" if !state.isSulogEnabled -> {
                 WarningCard(
-                    message = stringResource(R.string.sulog_disabled_title),
+                    message = appStringResource(R.string.sulog_disabled_title),
                     content = {
-                        Button(
+                        ManagerActionButton(
                             onClick = actions.onEnableSulog,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.error,
-                                contentColor = MaterialTheme.colorScheme.onError,
+                            style = CouiButtonStyle.Primary,
+                            colors = CouiButtonDefaults.primaryColors(
+                                surface = MaterialTheme.colorScheme.error,
+                                content = MaterialTheme.colorScheme.onError,
                             ),
                         ) {
-                            Text(stringResource(R.string.sulog_enable_action))
+                            Text(appStringResource(R.string.sulog_enable_action))
                         }
                     },
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
             else -> Unit
@@ -735,31 +753,48 @@ private fun SulogDetailDialog(
     entry: SulogEntry,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    val backdrop = rememberCouiWindowBackdrop()
+    CouiDialog(
+        visible = true,
         onDismissRequest = onDismiss,
-        title = { Text(sulogEntryTitle(entry)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-            ) {
-                SelectionContainer {
-                    Text(
-                        text = sulogEntryDetailText(entry),
-                        fontFamily = FontFamily.Monospace,
-                    )
-                }
-            }
+        title = sulogEntryTitle(entry),
+        confirmAction = CouiDialogAction(
+            text = appStringResource(android.R.string.ok),
+            onClick = onDismiss,
+            style = CouiButtonStyle.Primary,
+        ),
+        backdrop = backdrop,
+        material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+            CouiDialogDefaults.material(CouiTheme.isDark)
+        } else {
+            null
         },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.ok))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 380.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = CouiDialogDefaults.contentPadding,
+                    end = CouiDialogDefaults.contentPadding,
+                    top = CouiDialogDefaults.titleBottom,
+                    bottom = CouiDialogDefaults.messageBottom,
+                ),
+        ) {
+            SelectionContainer {
+                Text(
+                    text = sulogEntryDetailText(entry),
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
-        },
-    )
+        }
+    }
 }
 
 @Composable
-fun sulogFilterLabel(filter: SulogEventFilter): String = stringResource(filter.resId)
+fun sulogFilterLabel(filter: SulogEventFilter): String = appStringResource(filter.resId)
 
 @Composable
 fun sulogEntryTitle(entry: SulogEntry): String {
@@ -768,7 +803,7 @@ fun sulogEntryTitle(entry: SulogEntry): String {
         SulogEventType.Unknown -> entry.fields["type"]?.replace('_', ' ')?.replaceFirstChar(Char::uppercase)
         else -> null
     }
-    return title ?: stringResource(entry.eventType.resId)
+    return title ?: appStringResource(entry.eventType.resId)
 }
 
 @Composable
@@ -786,16 +821,16 @@ fun sulogEntrySummaryTags(entry: SulogEntry): List<String> {
     return when (entry.eventType) {
         SulogEventType.DaemonEvent -> listOfNotNull(
             entry.fields["restart"]?.let {
-                stringResource(
+                appStringResource(
                     R.string.sulog_daemon_restart_count,
                     it,
                 )
-            } ?: stringResource(R.string.sulog_filter_daemon_restart),
+            } ?: appStringResource(R.string.sulog_filter_daemon_restart),
         )
 
         SulogEventType.Dropped -> listOfNotNull(
             entry.fields["dropped"]?.let {
-                stringResource(
+                appStringResource(
                     R.string.sulog_drop_count,
                     it,
                 )

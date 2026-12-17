@@ -19,18 +19,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.Help
 import androidx.compose.material.icons.twotone.Extension
-import androidx.compose.material.icons.twotone.GetApp
 import androidx.compose.material.icons.twotone.Memory
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,10 +34,15 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.theme.CouiTheme
 import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -60,7 +58,10 @@ import org.bakasu.bakasu.domain.usecase.GetModuleReleaseDetailsUseCase
 import org.bakasu.bakasu.domain.usecase.IsModuleUriAccessibleUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveAssetDownloadUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveDownloadUseCase
+import org.bakasu.bakasu.ui.component.coui.CouiCardFrame
 import org.bakasu.bakasu.ui.util.LocalPermissionRequestInterface
+import org.bakasu.bakasu.ui.util.appString
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.util.downloader.download
 import org.bakasu.bakasu.ui.util.downloader.downloadFailureMessage
 import org.koin.compose.koinInject
@@ -82,9 +83,9 @@ fun rememberRepositoryInstallDialog(): (CatalogModule, ModuleReleaseAsset, () ->
     val scope = rememberCoroutineScope()
     val dialog = rememberConfirmDialog()
     val loading = rememberLoadingDialog()
-    val title = stringResource(R.string.confirm_install_module_title)
-    val downloading = stringResource(R.string.module_downloading)
-    val downloadingScript = stringResource(R.string.script_downloading)
+    val title = appStringResource(R.string.confirm_install_module_title)
+    val downloading = appStringResource(R.string.module_downloading)
+    val downloadingScript = appStringResource(R.string.script_downloading)
     var busy by remember { mutableStateOf(false) }
     fun isDownloading(asset: ModuleReleaseAsset): Boolean = observeAssetDownload.current(asset)?.status.let {
         it == DownloadStatus.PENDING || it == DownloadStatus.DOWNLOADING
@@ -93,7 +94,7 @@ fun rememberRepositoryInstallDialog(): (CatalogModule, ModuleReleaseAsset, () ->
         scope.launch {
             if (busy || !canEnqueue() || isDownloading(asset)) return@launch
             if ((module.isScript || asset.verificationRequired || module.repositoryUrl == RepositorySource.KERNEL_SU_URL) && asset.expected == null) {
-                Toast.makeText(context, R.string.repo_update_unverifiable, Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.appString(R.string.repo_update_unverifiable), Toast.LENGTH_LONG).show()
                 return@launch
             }
             busy = true
@@ -187,7 +188,7 @@ class ZipFileDetector {
                         val props = zip.getInputStream(entry).use(::parseSimpleProps)
 
                         zipInfo = zipInfo.copy(
-                            name = props["name"] ?: context.getString(R.string.unknown_module),
+                            name = props["name"] ?: context.appString(R.string.unknown_module),
                             version = props["version"] ?: "",
                             versionCode = props["versionCode"] ?: "",
                             author = props["author"] ?: "",
@@ -283,88 +284,62 @@ fun InstallConfirmationDialog(
     onDismiss: () -> Unit,
 ) {
     if (show && zipFiles.isNotEmpty()) {
-        AlertDialog(
+        val backdrop = rememberCouiWindowBackdrop()
+        val title = if (zipFiles.size == 1) {
+            appStringResource(R.string.confirm_installation)
+        } else {
+            appStringResource(R.string.confirm_multiple_installation, zipFiles.size)
+        }
+        CouiDialog(
+            visible = true,
             onDismissRequest = onDismiss,
-            title = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(
-                        imageVector = if (zipFiles.any { it.type == ZipType.KERNEL }) {
-                            Icons.TwoTone.Memory
-                        } else {
-                            Icons.TwoTone.Extension
-                        },
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp),
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = if (zipFiles.size == 1) {
-                            stringResource(R.string.confirm_installation)
-                        } else {
-                            stringResource(R.string.confirm_multiple_installation, zipFiles.size)
-                        },
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                }
+            title = title,
+            confirmAction = CouiDialogAction(
+                text = appStringResource(R.string.install_confirm),
+                onClick = { onConfirm(zipFiles) },
+                style = CouiButtonStyle.Primary,
+            ),
+            dismissAction = CouiDialogAction(
+                text = appStringResource(android.R.string.cancel),
+                onClick = onDismiss,
+            ),
+            backdrop = backdrop,
+            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+                CouiDialogDefaults.material(CouiTheme.isDark)
+            } else {
+                null
             },
-            text = {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 400.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(zipFiles.size) { index ->
-                        val zipFile = zipFiles[index]
-                        InstallItemCard(zipFile = zipFile)
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = { onConfirm(zipFiles) },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 380.dp)
+                    .padding(
+                        start = CouiDialogDefaults.contentPadding,
+                        end = CouiDialogDefaults.contentPadding,
+                        top = CouiDialogDefaults.titleBottom,
+                        bottom = CouiDialogDefaults.messageBottom,
                     ),
-                ) {
-                    Icon(
-                        imageVector = Icons.TwoTone.GetApp,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.install_confirm))
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(zipFiles.size) { index ->
+                    InstallItemCard(zipFile = zipFiles[index])
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(
-                        stringResource(android.R.string.cancel),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            },
-            modifier = Modifier.widthIn(min = 320.dp, max = 560.dp),
-        )
+            }
+        }
     }
 }
 
 @Composable
 fun InstallItemCard(zipFile: ZipFileInfo) {
-    ElevatedCard(
+    val containerColor = when (zipFile.type) {
+        ZipType.MODULE -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+        ZipType.KERNEL -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f)
+        else -> MaterialTheme.colorScheme.surfaceBright
+    }
+    CouiCardFrame(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = when (zipFile.type) {
-                ZipType.MODULE -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-                ZipType.KERNEL -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.3f)
-                else -> MaterialTheme.colorScheme.surfaceBright
-            },
-        ),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp),
+        containerColor = containerColor,
     ) {
         Column(
             modifier = Modifier
@@ -393,14 +368,14 @@ fun InstallItemCard(zipFile: ZipFileInfo) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = zipFile.name.ifEmpty {
-                            stringResource(zipFile.type.unknownNameResId)
+                            appStringResource(zipFile.type.unknownNameResId)
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = stringResource(zipFile.type.resId),
+                        text = appStringResource(zipFile.type.resId),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -421,7 +396,7 @@ fun InstallItemCard(zipFile: ZipFileInfo) {
                 // 版本信息
                 if (zipFile.version.isNotEmpty() || zipFile.versionCode.isNotEmpty()) {
                     InfoRow(
-                        label = stringResource(R.string.version),
+                        label = appStringResource(R.string.version),
                         value = if (zipFile.version.isEmpty()) {
                             zipFile.versionCode
                         } else {
@@ -433,7 +408,7 @@ fun InstallItemCard(zipFile: ZipFileInfo) {
                 // 作者信息
                 if (zipFile.author.isNotEmpty()) {
                     InfoRow(
-                        label = stringResource(R.string.author),
+                        label = appStringResource(R.string.author),
                         value = zipFile.author,
                     )
                 }
@@ -441,7 +416,7 @@ fun InstallItemCard(zipFile: ZipFileInfo) {
                 // 描述信息 (仅模块)
                 if (zipFile.description.isNotEmpty() && zipFile.type == ZipType.MODULE) {
                     InfoRow(
-                        label = stringResource(R.string.description),
+                        label = appStringResource(R.string.description),
                         value = zipFile.description,
                     )
                 }
@@ -449,7 +424,7 @@ fun InstallItemCard(zipFile: ZipFileInfo) {
                 // 支持设备 (仅内核)
                 if (zipFile.supported.isNotEmpty() && zipFile.type == ZipType.KERNEL) {
                     InfoRow(
-                        label = stringResource(R.string.supported_devices),
+                        label = appStringResource(R.string.supported_devices),
                         value = zipFile.supported,
                     )
                 }

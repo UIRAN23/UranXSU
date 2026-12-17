@@ -14,22 +14,26 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Android
 import androidx.compose.material.icons.twotone.Animation
@@ -37,9 +41,11 @@ import androidx.compose.material.icons.twotone.Badge
 import androidx.compose.material.icons.twotone.BlurOn
 import androidx.compose.material.icons.twotone.Brush
 import androidx.compose.material.icons.twotone.Check
+import androidx.compose.material.icons.twotone.ChevronRight
 import androidx.compose.material.icons.twotone.ColorLens
 import androidx.compose.material.icons.twotone.Contrast
 import androidx.compose.material.icons.twotone.DarkMode
+import androidx.compose.material.icons.twotone.DashboardCustomize
 import androidx.compose.material.icons.twotone.DesignServices
 import androidx.compose.material.icons.twotone.Dock
 import androidx.compose.material.icons.twotone.Draw
@@ -56,21 +62,16 @@ import androidx.compose.material.icons.twotone.Save
 import androidx.compose.material.icons.twotone.Style
 import androidx.compose.material.icons.twotone.SwapHoriz
 import androidx.compose.material.icons.twotone.Swipe
+import androidx.compose.material.icons.twotone.TextFields
 import androidx.compose.material.icons.twotone.Translate
 import androidx.compose.material.icons.twotone.Tune
 import androidx.compose.material.icons.twotone.ViewCarousel
 import androidx.compose.material.icons.twotone.Wallpaper
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,16 +86,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
-import com.itos.coui.shape.CouiShape
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
@@ -110,21 +112,21 @@ import org.bakasu.bakasu.data.customization.CustomizationState
 import org.bakasu.bakasu.data.customization.LocalThemeMetadata
 import org.bakasu.bakasu.data.customization.ThemePackageRepository
 import org.bakasu.bakasu.domain.model.availablePaletteStyles
-import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.ConfirmResult
 import org.bakasu.bakasu.ui.component.KeyPointSlider
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedColumn
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedColumnScope
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedDropdownItem
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedListItem
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedRadioItem
+import org.bakasu.bakasu.ui.component.coui.CouiSegmentedSwitchItem
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
 import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
-import org.bakasu.bakasu.ui.component.coui.ManagerTextButtonMinWidth
-import org.bakasu.bakasu.ui.component.rememberCollapsedTopAppBarState
+import org.bakasu.bakasu.ui.component.coui.ManagerLargeTopAppBar
+import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
-import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
-import org.bakasu.bakasu.ui.component.settings.SegmentedColumnScope
-import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
-import org.bakasu.bakasu.ui.component.settings.SettingsChooseDialog
-import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
-import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
-import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
 import org.bakasu.bakasu.ui.screen.themeSettings.component.LanguageSelectionDialog
@@ -132,11 +134,11 @@ import org.bakasu.bakasu.ui.screen.themeSettings.component.ThemeSettingsDialogs
 import org.bakasu.bakasu.ui.screen.themeSettings.crop.BackgroundCropActivity
 import org.bakasu.bakasu.ui.theme.BackgroundManager
 import org.bakasu.bakasu.ui.theme.BottomBarStyle
-import org.bakasu.bakasu.ui.theme.CardConfig
+import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.TopBarBlurRadiusRange
-import org.bakasu.bakasu.ui.theme.blurSource
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appString
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.HomeUiAction
 import org.bakasu.bakasu.ui.viewmodel.HomeUiState
 import org.bakasu.bakasu.ui.viewmodel.HomeViewModel
@@ -158,16 +160,14 @@ import org.koin.compose.viewmodel.koinViewModel
     "LocalContextResourcesRead",
     "ObsoleteSdkInt",
 )
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ThemeSettingsScreen(
     settingsViewModel: SettingsViewModel,
 ) {
-    // 顶部滚动行为
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberCollapsedTopAppBarState())
+    val scrollBehavior = rememberManagerTopBarScrollBehavior()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    // 创建设置状态管理器
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
 
     val homeViewModel = koinViewModel<HomeViewModel>()
@@ -181,14 +181,13 @@ fun ThemeSettingsScreen(
     val backgroundManager: BackgroundManager = koinInject()
     val customization by customizationRepo.state.collectAsStateWithLifecycle()
 
-    // Image selection and cropping
     var pendingBackgroundImageUri by remember { mutableStateOf<Uri?>(null) }
     var pendingExternalCropOutputUri by remember { mutableStateOf<Uri?>(null) }
     var showCropMethodDialog by remember { mutableStateOf(false) }
     var showExportThemeDialog by remember { mutableStateOf(false) }
 
-    val externalCropUnavailable = stringResource(R.string.background_external_crop_unavailable)
-    val backgroundCropFailed = stringResource(R.string.background_crop_failed)
+    val externalCropUnavailable = appStringResource(R.string.background_external_crop_unavailable)
+    val backgroundCropFailed = appStringResource(R.string.background_crop_failed)
 
     val uCropLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -300,7 +299,7 @@ fun ThemeSettingsScreen(
             val ok = customizationRepo.saveBackgroundVideo(uri)
             Toast.makeText(
                 context,
-                if (ok) R.string.theme_video_applied else R.string.customization_media_failed,
+                context.appString(if (ok) R.string.theme_video_applied else R.string.customization_media_failed),
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -316,92 +315,83 @@ fun ThemeSettingsScreen(
                 settingsViewModel.dispatch(SettingsUiAction.Initialize)
                 Toast.makeText(
                     context,
-                    context.getString(R.string.theme_import_success, meta.name),
+                    context.appString(R.string.theme_import_success, meta.name),
                     Toast.LENGTH_SHORT,
                 ).show()
             }.onFailure { err ->
                 Toast.makeText(
                     context,
-                    err.message ?: context.getString(R.string.theme_import_failed),
+                    err.message ?: context.appString(R.string.theme_import_failed),
                     Toast.LENGTH_LONG,
                 ).show()
             }
         }
     }
 
-    SettingsChooseDialog(
-        show = showCropMethodDialog,
-        title = stringResource(R.string.background_crop_method_title),
-        items = listOf(
-            stringResource(R.string.background_crop_method_in_app),
-            stringResource(R.string.background_crop_method_external),
-        ),
-        selectedIndex = 0,
-        onDismiss = {
-            showCropMethodDialog = false
-            pendingBackgroundImageUri = null
-        },
-        onSelectedIndexChange = { index ->
-            pendingBackgroundImageUri?.let { sourceUri ->
-                when (index) {
-                    0 -> launchInAppCrop(sourceUri)
-                    1 -> launchExternalCrop(sourceUri)
+    if (showCropMethodDialog) {
+        CropMethodCouiDialog(
+            onDismiss = {
+                showCropMethodDialog = false
+                pendingBackgroundImageUri = null
+            },
+            onSelect = { index ->
+                val src = pendingBackgroundImageUri
+                showCropMethodDialog = false
+                pendingBackgroundImageUri = null
+                if (src != null) {
+                    when (index) {
+                        0 -> launchInAppCrop(src)
+                        1 -> launchExternalCrop(src)
+                    }
                 }
-            }
-        },
-    )
+            },
+        )
+    }
 
-    // 各种设置对话框
     ThemeSettingsDialogs(
         state = settingsState,
         viewModel = settingsViewModel,
     )
 
     val navigator = LocalNavigator.current
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Scaffold(
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    ExpressiveScaffold(
         topBar = {
-            AppTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.theme_settings),
-                    )
-                },
+            ManagerLargeTopAppBar(
+                title = appStringResource(R.string.theme_settings),
                 navigationIcon = {
-                    AppBackButton(
-                        onClick = {
-                            navigator.pop()
-                        },
-                    )
+                    AppBackButton(onClick = { navigator.pop() })
                 },
                 scrollBehavior = scrollBehavior,
             )
         },
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) { paddingValues ->
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        topBarScrollBehavior = scrollBehavior,
+    ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .blurSource(),
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
+            overscrollEffect = rememberManagerOverscrollEffect(),
+            contentPadding = PaddingValues(
+                top = innerPadding.calculateTopPadding(),
+                start = ScreenEdgePadding,
+                end = ScreenEdgePadding,
+                bottom = navBarBottom + 24.dp,
+            ),
         ) {
-            item {
-                Spacer(modifier = Modifier.height(paddingValues.calculateTopPadding()))
-            }
-
-            item {
-                // 外观设置
+            item(key = "appearance") {
                 AppearanceSettings(
                     state = settingsState,
                     viewModel = settingsViewModel,
+                    customization = customization,
+                    customizationRepo = customizationRepo,
                     coroutineScope = coroutineScope,
                 )
             }
 
-            item {
+            item(key = "background") {
                 CustomBackgroundSection(
                     state = settingsState,
                     viewModel = settingsViewModel,
@@ -413,17 +403,16 @@ fun ThemeSettingsScreen(
                 )
             }
 
-            item {
+            item(key = "theme_packages") {
                 LocalThemePackagesSection(
                     onExportClick = { showExportThemeDialog = true },
                     onImportClick = { importThemeLauncher.launch(arrayOf("*/*")) },
                 )
             }
 
-            item {
-                // Predictive Back Settings
-                SegmentedColumn(
-                    title = stringResource(R.string.predictive_back_settings),
+            item(key = "predictive_back") {
+                CouiSegmentedColumn(
+                    title = appStringResource(R.string.predictive_back_settings),
                 ) {
                     item {
                         PredictiveBackAnimationWidget(settingsState) { animation ->
@@ -444,15 +433,15 @@ fun ThemeSettingsScreen(
                 }
             }
 
-            item {
-                SegmentedColumn(
-                    title = stringResource(R.string.settings_pager_gesture_mode),
+            item(key = "pager_gestures") {
+                CouiSegmentedColumn(
+                    title = appStringResource(R.string.settings_pager_gesture_mode),
                 ) {
                     item {
-                        SettingsSwitchWidget(
+                        CouiSegmentedSwitchItem(
                             icon = Icons.TwoTone.Swipe,
-                            title = stringResource(R.string.settings_enable_swipe_dismiss),
-                            description = stringResource(R.string.settings_enable_swipe_dismiss_summary),
+                            title = appStringResource(R.string.settings_enable_swipe_dismiss),
+                            summary = appStringResource(R.string.settings_enable_swipe_dismiss_summary),
                             checked = settingsState.enableSwipeDismiss,
                             onCheckedChange = { enabled ->
                                 settingsViewModel.dispatch(
@@ -462,16 +451,16 @@ fun ThemeSettingsScreen(
                         )
                     }
                     item {
-                        SettingsChooseWidget(
+                        CouiSegmentedDropdownItem(
                             icon = Icons.TwoTone.ViewCarousel,
-                            title = stringResource(R.string.settings_pager_gesture_mode),
+                            title = appStringResource(R.string.settings_pager_gesture_mode),
                             items = listOf(
-                                stringResource(R.string.settings_pager_gesture_native),
-                                stringResource(R.string.settings_pager_gesture_cross_axis),
-                                stringResource(R.string.settings_pager_gesture_ios_like),
+                                appStringResource(R.string.settings_pager_gesture_native),
+                                appStringResource(R.string.settings_pager_gesture_cross_axis),
+                                appStringResource(R.string.settings_pager_gesture_ios_like),
                             ),
                             selectedIndex = settingsState.pagerInterceptionMode.coerceIn(0, 2),
-                            onSelectedIndexChange = { index ->
+                            onItemSelected = { index ->
                                 settingsViewModel.dispatch(
                                     SettingsUiAction.SetPagerInterceptionMode(index),
                                 )
@@ -481,8 +470,7 @@ fun ThemeSettingsScreen(
                 }
             }
 
-            item {
-                // 自定义设置
+            item(key = "customization") {
                 CustomizationSettings(
                     homeUiState = homeUiState,
                     homeViewModel = homeViewModel,
@@ -490,12 +478,9 @@ fun ThemeSettingsScreen(
                     moduleViewModel = moduleViewModel,
                     settingsUiState = settingsState,
                     settingsViewModel = settingsViewModel,
+                    onOpenHomeCustomization = { navigator.push(Route.HomeCustomization) },
+                    onOpenCustomStrings = { navigator.push(Route.CustomStrings) },
                 )
-            }
-
-            item {
-                // 系统导航栏padding计算
-                Spacer(modifier = Modifier.height(paddingValues.calculateBottomPadding()))
             }
         }
     }
@@ -509,19 +494,65 @@ fun ThemeSettingsScreen(
                     themePackageRepo.exportThemeToDownloads(metadata).onSuccess {
                         Toast.makeText(
                             context,
-                            R.string.theme_export_success,
+                            context.appString(R.string.theme_export_success),
                             Toast.LENGTH_LONG,
                         ).show()
                     }.onFailure { err ->
                         Toast.makeText(
                             context,
-                            err.message ?: context.getString(R.string.operation_failed),
+                            err.message ?: context.appString(R.string.operation_failed),
                             Toast.LENGTH_LONG,
                         ).show()
                     }
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun CropMethodCouiDialog(
+    onDismiss: () -> Unit,
+    onSelect: (Int) -> Unit,
+) {
+    var selected by remember { mutableStateOf(0) }
+    val backdrop = rememberCouiWindowBackdrop()
+    CouiDialog(
+        visible = true,
+        onDismissRequest = onDismiss,
+        title = appStringResource(R.string.background_crop_method_title),
+        confirmAction = CouiDialogAction(
+            text = appStringResource(android.R.string.ok),
+            onClick = { onSelect(selected) },
+            style = CouiButtonStyle.Primary,
+        ),
+        dismissAction = CouiDialogAction(
+            text = appStringResource(android.R.string.cancel),
+            onClick = onDismiss,
+        ),
+        backdrop = backdrop,
+        material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+            CouiDialogDefaults.material(CouiTheme.isDark)
+        } else {
+            null
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            CouiSegmentedRadioItem(
+                title = appStringResource(R.string.background_crop_method_in_app),
+                selected = selected == 0,
+                onClick = { selected = 0 },
+            )
+            CouiSegmentedRadioItem(
+                title = appStringResource(R.string.background_crop_method_external),
+                selected = selected == 1,
+                onClick = { selected = 1 },
+            )
+        }
     }
 }
 
@@ -548,13 +579,8 @@ private fun Context.backgroundCropSize(): Pair<Int, Int> {
 }
 
 private fun createBackgroundCropOutputUri(context: Context, prefix: String): Uri {
-    val outputFile = File(context.cacheDir, "${prefix}_${System.currentTimeMillis()}.jpg").apply {
-        parentFile?.mkdirs()
-        delete()
-        createNewFile()
-        deleteOnExit()
-    }
-
+    val outputDir = File(context.cacheDir, "background_crop").apply { mkdirs() }
+    val outputFile = File(outputDir, "${prefix}_${System.currentTimeMillis()}.png")
     return FileProvider.getUriForFile(
         context,
         "${context.packageName}.fileprovider",
@@ -564,15 +590,15 @@ private fun createBackgroundCropOutputUri(context: Context, prefix: String): Uri
 
 @Composable
 fun PredictiveBackAnimationWidget(
-    uiState: SettingsUiState,
+    settingsState: SettingsUiState,
     onSelect: (PredictiveBackAnimation) -> Unit,
 ) {
-    SettingsChooseWidget(
+    CouiSegmentedDropdownItem(
         icon = Icons.TwoTone.Animation,
-        title = stringResource(R.string.predictive_back_animation),
-        items = PredictiveBackAnimation.entries.map { stringResource(it.resId) },
-        selectedIndex = uiState.predictiveBackAnimation.ordinal,
-        onSelectedIndexChange = { index ->
+        title = appStringResource(R.string.predictive_back_animation),
+        items = PredictiveBackAnimation.entries.map { appStringResource(it.resId) },
+        selectedIndex = settingsState.predictiveBackAnimation.ordinal,
+        onItemSelected = { index ->
             PredictiveBackAnimation.entries.getOrNull(index)?.let(onSelect)
         },
     )
@@ -580,94 +606,81 @@ fun PredictiveBackAnimationWidget(
 
 @Composable
 fun PredictiveBackAnimationDirectionWidget(
-    uiState: SettingsUiState,
+    settingsState: SettingsUiState,
     onSelect: (PredictiveBackExitDirection) -> Unit,
 ) {
-    SettingsChooseWidget(
+    CouiSegmentedDropdownItem(
         icon = Icons.TwoTone.SwapHoriz,
-        title = stringResource(R.string.predictive_back_exit_direction),
-        items = PredictiveBackExitDirection.entries.map { stringResource(it.resId) },
-        selectedIndex = uiState.predictiveBackExitDirection.ordinal,
-        onSelectedIndexChange = { index ->
+        title = appStringResource(R.string.predictive_back_exit_direction),
+        items = PredictiveBackExitDirection.entries.map { appStringResource(it.resId) },
+        selectedIndex = settingsState.predictiveBackExitDirection.ordinal,
+        onItemSelected = { index ->
             PredictiveBackExitDirection.entries.getOrNull(index)?.let(onSelect)
         },
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AppearanceSettings(
     state: SettingsUiState,
     viewModel: SettingsViewModel,
+    customization: CustomizationState,
+    customizationRepo: CustomizationRepository,
     coroutineScope: CoroutineScope,
 ) {
     val themeConfig: ThemeConfig = koinInject()
-    val cardConfig: CardConfig = koinInject()
     val backgroundManager: BackgroundManager = koinInject()
-    val customizationRepo: CustomizationRepository = koinInject()
-    val customization by customizationRepo.state.collectAsStateWithLifecycle()
-    val navigator = LocalNavigator.current
-    val paletteStyles = state.dynamicColorSpec.availablePaletteStyles()
     val configuration = LocalConfiguration.current
-    val isPortrait = configuration.screenWidthDp < configuration.screenHeightDp ||
-        (configuration.screenHeightDp.toFloat() / configuration.screenWidthDp > 1.4f)
-    SegmentedColumn(title = stringResource(R.string.appearance_settings)) {
+    val isPortrait = configuration.screenWidthDp < configuration.screenHeightDp
+    val paletteStyles = state.dynamicColorSpec.availablePaletteStyles()
+
+    CouiSegmentedColumn(title = appStringResource(R.string.appearance_settings)) {
         item {
-            SettingsJumpPageWidget(
-                icon = Icons.TwoTone.Tune,
-                title = stringResource(R.string.home_customization_title),
-                description = stringResource(R.string.home_customization_summary),
-                onClick = { navigator.push(Route.HomeCustomization) },
+            LanguageSetting(state, viewModel)
+        }
+
+        item {
+            val modeItems = listOf(
+                appStringResource(R.string.theme_mode_system),
+                appStringResource(R.string.theme_mode_light),
+                appStringResource(R.string.theme_mode_dark),
             )
-        }
-
-        item {
-            // 语言设置
-            LanguageSetting(state = state, viewModel = viewModel)
-        }
-
-        item {
-            // 主题模式
-            SettingsChooseWidget(
+            CouiSegmentedDropdownItem(
                 icon = Icons.TwoTone.DarkMode,
-                title = stringResource(R.string.theme_mode),
-                items = state.themeOptions.map { stringResource(it) },
-                selectedIndex = state.themeMode,
-                onSelectedIndexChange = { index ->
+                title = appStringResource(R.string.theme_mode),
+                summary = appStringResource(R.string.theme_mode_summary),
+                items = modeItems,
+                selectedIndex = state.currentThemeMode,
+                onItemSelected = { index ->
                     viewModel.dispatch(SettingsUiAction.SetThemeMode(index))
                 },
             )
         }
 
-        expandableItem(
-            expanded = !state.useDynamicColor,
-            topContent = {
-                SettingsSwitchWidget(
-                    icon = Icons.TwoTone.ColorLens,
-                    title = stringResource(R.string.dynamic_color_title),
-                    description = stringResource(R.string.dynamic_color_summary),
-                    checked = state.useDynamicColor,
-                    onCheckedChange = { enabled ->
-                        viewModel.dispatch(SettingsUiAction.SetDynamicColor(enabled))
-                    },
-                )
-            },
-        ) {
-            item(
-                visible = !state.useDynamicColor,
-                topPadding = 1.dp,
-            ) {
-                // 主题色选择
-                ThemeColorSelection(viewModel = viewModel)
-            }
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            CouiSegmentedSwitchItem(
+                icon = Icons.TwoTone.ColorLens,
+                title = appStringResource(R.string.dynamic_color_title),
+                summary = appStringResource(R.string.dynamic_color_summary),
+                checked = state.useDynamicColor,
+                onCheckedChange = { enabled ->
+                    viewModel.dispatch(SettingsUiAction.SetDynamicColor(enabled))
+                },
+            )
+        }
+
+        item(visible = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !state.useDynamicColor) {
+            ThemeColorSelection(viewModel)
         }
 
         item {
-            SettingsChooseWidget(
+            CouiSegmentedDropdownItem(
                 icon = Icons.TwoTone.Style,
-                title = stringResource(R.string.dynamic_palette_style),
+                title = appStringResource(R.string.theme_palette_style),
                 items = paletteStyles.map { it.displayName() },
                 selectedIndex = paletteStyles.indexOf(state.dynamicPaletteStyle).coerceAtLeast(0),
-                onSelectedIndexChange = { index ->
+                onItemSelected = { index ->
                     viewModel.dispatch(
                         SettingsUiAction.SetDynamicPaletteStyle(
                             paletteStyles.getOrElse(index) { PaletteStyle.TonalSpot },
@@ -678,12 +691,12 @@ private fun AppearanceSettings(
         }
 
         item {
-            SettingsChooseWidget(
-                icon = Icons.TwoTone.DesignServices,
-                title = stringResource(R.string.dynamic_color_spec),
+            CouiSegmentedDropdownItem(
+                icon = Icons.TwoTone.Tune,
+                title = appStringResource(R.string.theme_color_spec),
                 items = ColorSpec.SpecVersion.entries.map { it.displayName() },
                 selectedIndex = ColorSpec.SpecVersion.entries.indexOf(state.dynamicColorSpec),
-                onSelectedIndexChange = { index ->
+                onItemSelected = { index ->
                     viewModel.dispatch(
                         SettingsUiAction.SetDynamicColorSpec(
                             ColorSpec.SpecVersion.entries.getOrElse(index) {
@@ -695,53 +708,31 @@ private fun AppearanceSettings(
             )
         }
 
-        item(
-            forceFlatBottom = true,
-        ) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.FormatSize,
-                title = stringResource(R.string.app_dpi_title),
-                description = stringResource(R.string.app_dpi_summary),
-                onClick = {},
-            ) {
-                Text(
-                    text = stringResource(dpiFriendlyNameRes(state.tempDpi)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
-
-        item(
-            topPadding = 1.dp,
-            forceFlatTop = true,
-        ) { shape ->
-            Surface(
-                modifier = Modifier
-                    .clip(shape),
-                color = if (themeConfig.isEnableBlurExp) {
-                    Color.Transparent
-                } else {
-                    MaterialTheme.colorScheme.surfaceBright.copy(
-                        alpha = cardConfig.cardAlpha,
-                    )
+        item {
+            CouiSegmentedListItem(
+                leadingContent = { Icon(Icons.TwoTone.DesignServices, contentDescription = null) },
+                headlineContent = { Text(appStringResource(R.string.app_dpi_adjustment)) },
+                supportingContent = {
+                    Column(modifier = Modifier.padding(top = 6.dp)) {
+                        Text(
+                            text = "${appStringResource(R.string.current_dpi)}: ${state.currentDpi}",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        DpiSliderControls(
+                            state = state,
+                            viewModel = viewModel,
+                            coroutineScope = coroutineScope,
+                        )
+                    }
                 },
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    DpiSliderControls(
-                        state = state,
-                        viewModel = viewModel,
-                        coroutineScope = coroutineScope,
-                    )
-                }
-            }
+            )
         }
 
         item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.BlurOn,
-                title = stringResource(id = R.string.settings_config_enable_blur),
-                description = stringResource(id = R.string.settings_config_enable_blur_summary),
+                title = appStringResource(R.string.settings_config_enable_blur),
+                summary = appStringResource(R.string.settings_config_enable_blur_summary),
                 checked = themeConfig.isEnableBlur,
                 onCheckedChange = { isChecked ->
                     backgroundManager.saveEnableBlur(isChecked)
@@ -752,11 +743,24 @@ private fun AppearanceSettings(
             )
         }
 
+        // BakaSU experimental real-time blur under COUI surfaces: works both with & without custom wallpaper!
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && themeConfig.isEnableBlur) {
+            CouiSegmentedSwitchItem(
+                icon = Icons.TwoTone.Draw,
+                title = appStringResource(R.string.settings_exp_draw_background_to_blur),
+                summary = appStringResource(R.string.settings_exp_draw_background_to_blur_description),
+                checked = themeConfig.isEnableBlurExp,
+                onCheckedChange = { isChecked ->
+                    backgroundManager.saveEnableBlurExp(isChecked)
+                },
+            )
+        }
+
         item(visible = isPortrait) {
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.Dock,
-                title = stringResource(R.string.enable_floating_bottom_bar),
-                description = stringResource(R.string.enable_floating_bottom_bar_summary),
+                title = appStringResource(R.string.enable_floating_bottom_bar),
+                summary = appStringResource(R.string.enable_floating_bottom_bar_summary),
                 checked = themeConfig.bottomBarStyle == BottomBarStyle.FLOATING,
                 onCheckedChange = { enabled ->
                     val style = if (enabled) BottomBarStyle.FLOATING else BottomBarStyle.MATERIAL3_EXPRESSIVE
@@ -766,21 +770,20 @@ private fun AppearanceSettings(
         }
 
         item {
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.Brush,
-                title = stringResource(R.string.settings_show_nav_labels),
-                description = stringResource(R.string.settings_show_nav_labels_summary),
+                title = appStringResource(R.string.settings_show_nav_labels),
+                summary = appStringResource(R.string.settings_show_nav_labels_summary),
                 checked = customization.showNavBarLabels,
                 onCheckedChange = customizationRepo::setShowNavBarLabels,
             )
         }
 
         item {
-            // 刷写/输出界面卡片背景。启用自定义背景后强制开启，避免日志文字压在背景图上。
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.Wallpaper,
-                title = stringResource(id = R.string.settings_flash_card_background),
-                description = stringResource(id = R.string.settings_flash_card_background_summary),
+                title = appStringResource(R.string.settings_flash_card_background),
+                summary = appStringResource(R.string.settings_flash_card_background_summary),
                 enabled = !state.isCustomBackgroundEnabled,
                 checked = state.isCustomBackgroundEnabled || state.isFlashCardBackgroundEnabled,
                 onCheckedChange = { isChecked ->
@@ -791,6 +794,7 @@ private fun AppearanceSettings(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CustomBackgroundSection(
     state: SettingsUiState,
@@ -804,32 +808,33 @@ private fun CustomBackgroundSection(
     val themeConfig: ThemeConfig = koinInject()
     val backgroundManager: BackgroundManager = koinInject()
     val hasMediaFiltersVisible = state.isCustomBackgroundEnabled || customization.backgroundVideoEnabled
-    SegmentedColumn(title = stringResource(R.string.settings_custom_background)) {
-        expandableItem(
-            expanded = state.isCustomBackgroundEnabled,
-            topContent = {
-                CustomBackgroundSettings(
-                    state = state,
-                    viewModel = viewModel,
-                    pickImageLauncher = pickImageLauncher,
-                )
-            },
-            bottomContent = {
-                backgroundAdjustmentControls(
-                    state,
-                    viewModel,
-                    coroutineScope,
-                    themeConfig,
-                    backgroundManager,
-                )
-            },
-        )
+    val showCardOpacityControls = hasMediaFiltersVisible || themeConfig.isEnableBlurExp
+
+    CouiSegmentedColumn(title = appStringResource(R.string.settings_custom_background)) {
+        item {
+            CustomBackgroundSettings(
+                state = state,
+                viewModel = viewModel,
+                pickImageLauncher = pickImageLauncher,
+            )
+        }
+
+        if (showCardOpacityControls) {
+            backgroundAdjustmentControls(
+                state = state,
+                viewModel = viewModel,
+                coroutineScope = coroutineScope,
+                themeConfig = themeConfig,
+                backgroundManager = backgroundManager,
+                hasMedia = hasMediaFiltersVisible,
+            )
+        }
 
         item {
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.PlayArrow,
-                title = stringResource(R.string.theme_video_background),
-                description = stringResource(R.string.theme_video_background_summary),
+                title = appStringResource(R.string.theme_video_background),
+                summary = appStringResource(R.string.theme_video_background_summary),
                 checked = customization.backgroundVideoEnabled,
                 onCheckedChange = { enabled ->
                     if (enabled) {
@@ -842,20 +847,20 @@ private fun CustomBackgroundSection(
         }
 
         item(visible = customization.backgroundVideoEnabled) {
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.Tune,
-                title = stringResource(R.string.theme_video_mute),
-                description = stringResource(R.string.theme_video_mute_summary),
+                title = appStringResource(R.string.theme_video_mute),
+                summary = appStringResource(R.string.theme_video_mute_summary),
                 checked = customization.backgroundVideoMuted,
                 onCheckedChange = customizationRepo::setBackgroundVideoMuted,
             )
         }
 
         item(visible = hasMediaFiltersVisible) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.BlurOn,
-                title = stringResource(R.string.theme_bg_blur_radius),
-                descriptionColumnContent = {
+            CouiSegmentedListItem(
+                leadingContent = { Icon(Icons.TwoTone.BlurOn, contentDescription = null) },
+                headlineContent = { Text(appStringResource(R.string.theme_bg_blur_radius)) },
+                supportingContent = {
                     Slider(
                         value = customization.backgroundBlurRadius,
                         onValueChange = {
@@ -864,19 +869,20 @@ private fun CustomBackgroundSection(
                         valueRange = 0f..35f,
                     )
                 },
-            ) {
-                Text(
-                    text = "${customization.backgroundBlurRadius.roundToInt()} dp",
-                    style = MaterialTheme.typography.labelMediumEmphasized,
-                )
-            }
+                trailingContent = {
+                    Text(
+                        text = "${customization.backgroundBlurRadius.roundToInt()} dp",
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                    )
+                },
+            )
         }
 
         item(visible = hasMediaFiltersVisible) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Palette,
-                title = stringResource(R.string.theme_bg_saturation),
-                descriptionColumnContent = {
+            CouiSegmentedListItem(
+                leadingContent = { Icon(Icons.TwoTone.Palette, contentDescription = null) },
+                headlineContent = { Text(appStringResource(R.string.theme_bg_saturation)) },
+                supportingContent = {
                     Slider(
                         value = customization.backgroundSaturation,
                         onValueChange = {
@@ -885,19 +891,20 @@ private fun CustomBackgroundSection(
                         valueRange = 0f..2f,
                     )
                 },
-            ) {
-                Text(
-                    text = "${(customization.backgroundSaturation * 100).roundToInt()}%",
-                    style = MaterialTheme.typography.labelMediumEmphasized,
-                )
-            }
+                trailingContent = {
+                    Text(
+                        text = "${(customization.backgroundSaturation * 100).roundToInt()}%",
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                    )
+                },
+            )
         }
 
         item(visible = hasMediaFiltersVisible) {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Contrast,
-                title = stringResource(R.string.theme_bg_vignette),
-                descriptionColumnContent = {
+            CouiSegmentedListItem(
+                leadingContent = { Icon(Icons.TwoTone.Contrast, contentDescription = null) },
+                headlineContent = { Text(appStringResource(R.string.theme_bg_vignette)) },
+                supportingContent = {
                     Slider(
                         value = customization.backgroundVignette,
                         onValueChange = {
@@ -906,19 +913,20 @@ private fun CustomBackgroundSection(
                         valueRange = 0f..1f,
                     )
                 },
-            ) {
-                Text(
-                    text = "${(customization.backgroundVignette * 100).roundToInt()}%",
-                    style = MaterialTheme.typography.labelMediumEmphasized,
-                )
-            }
+                trailingContent = {
+                    Text(
+                        text = "${(customization.backgroundVignette * 100).roundToInt()}%",
+                        style = MaterialTheme.typography.labelMediumEmphasized,
+                    )
+                },
+            )
         }
 
         item(visible = hasMediaFiltersVisible) {
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.Contrast,
-                title = stringResource(R.string.theme_bg_grayscale),
-                description = stringResource(R.string.theme_bg_grayscale_summary),
+                title = appStringResource(R.string.theme_bg_grayscale),
+                summary = appStringResource(R.string.theme_bg_grayscale_summary),
                 checked = customization.backgroundGrayscale,
                 onCheckedChange = { enabled ->
                     customizationRepo.setBackgroundFilters(grayscale = enabled)
@@ -926,19 +934,11 @@ private fun CustomBackgroundSection(
             )
         }
 
-        item(visible = state.isCustomBackgroundEnabled) {
-            SettingsSwitchWidget(
+        item(visible = state.isCustomBackgroundEnabled || themeConfig.isEnableBlurExp) {
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.BlurOn,
-                title = stringResource(R.string.settings_enable_glass_top_app_bar),
-                description = stringResource(R.string.settings_enable_glass_top_app_bar_summary),
-                descriptionColumnContent = {
-                    Text(
-                        text = stringResource(R.string.settings_enable_glass_top_app_bar_warning),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.alpha(if (themeConfig.canEnableGlassTopAppBar) 1f else 0.38f),
-                    )
-                },
+                title = appStringResource(R.string.settings_enable_glass_top_app_bar),
+                summary = appStringResource(R.string.settings_enable_glass_top_app_bar_warning),
                 enabled = themeConfig.canEnableGlassTopAppBar,
                 checked = themeConfig.isGlassTopAppBarEnabled,
                 onCheckedChange = backgroundManager::saveGlassTopAppBarEnabled,
@@ -951,10 +951,10 @@ private fun CustomBackgroundSection(
                 targetValue = radius.toFloat(),
                 label = "Progressive Blur Radius Slider Animation",
             )
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.BlurOn,
-                title = stringResource(R.string.settings_top_bar_blur_radius),
-                descriptionColumnContent = {
+            CouiSegmentedListItem(
+                leadingContent = { Icon(Icons.TwoTone.BlurOn, contentDescription = null) },
+                headlineContent = { Text(appStringResource(R.string.settings_top_bar_blur_radius)) },
+                supportingContent = {
                     KeyPointSlider(
                         value = radiusSliderValue,
                         onValueChange = { backgroundManager.updateTopBarBlurRadius(it.roundToInt()) },
@@ -963,22 +963,23 @@ private fun CustomBackgroundSection(
                         keyPoints = listOf(15f, 30f, 45f),
                     )
                 },
-            ) {
-                Box(contentAlignment = Alignment.CenterEnd) {
-                    Text( // Reserve max label width so the slider does not jump as digits change
-                        text = stringResource(
-                            R.string.settings_top_bar_blur_radius_value,
-                            TopBarBlurRadiusRange.last,
-                        ),
-                        style = MaterialTheme.typography.labelMediumEmphasized,
-                        modifier = Modifier.alpha(0f),
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_top_bar_blur_radius_value, radius),
-                        style = MaterialTheme.typography.labelMediumEmphasized,
-                    )
-                }
-            }
+                trailingContent = {
+                    Box(contentAlignment = Alignment.CenterEnd) {
+                        Text(
+                            text = appStringResource(
+                                R.string.settings_top_bar_blur_radius_value,
+                                TopBarBlurRadiusRange.last,
+                            ),
+                            style = MaterialTheme.typography.labelMediumEmphasized,
+                            modifier = Modifier.alpha(0f),
+                        )
+                        Text(
+                            text = appStringResource(R.string.settings_top_bar_blur_radius_value, radius),
+                            style = MaterialTheme.typography.labelMediumEmphasized,
+                        )
+                    }
+                },
+            )
         }
     }
 }
@@ -988,21 +989,29 @@ private fun LocalThemePackagesSection(
     onExportClick: () -> Unit,
     onImportClick: () -> Unit,
 ) {
-    SegmentedColumn(title = stringResource(R.string.theme_packages_section)) {
+    CouiSegmentedColumn(title = appStringResource(R.string.theme_packages_section)) {
         item {
-            SettingsBaseWidget(
-                icon = Icons.TwoTone.Save,
-                title = stringResource(R.string.theme_export_title),
-                description = stringResource(R.string.theme_export_summary),
-                onClick = { _ -> onExportClick() },
+            CouiSegmentedListItem(
+                leadingContent = { Icon(Icons.TwoTone.Save, contentDescription = null) },
+                headlineContent = { Text(appStringResource(R.string.theme_export_title)) },
+                supportingContent = { Text(appStringResource(R.string.theme_export_summary)) },
+                onClick = onExportClick,
             )
         }
         item {
-            SettingsJumpPageWidget(
-                icon = Icons.TwoTone.FileOpen,
-                title = stringResource(R.string.theme_import_title),
-                description = stringResource(R.string.theme_import_summary),
-                onClick = { _ -> onImportClick() },
+            CouiSegmentedListItem(
+                leadingContent = { Icon(Icons.TwoTone.FileOpen, contentDescription = null) },
+                headlineContent = { Text(appStringResource(R.string.theme_import_title)) },
+                supportingContent = { Text(appStringResource(R.string.theme_import_summary)) },
+                trailingContent = {
+                    Icon(
+                        imageVector = Icons.TwoTone.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+                onClick = onImportClick,
             )
         }
     }
@@ -1016,79 +1025,68 @@ private fun LocalThemeExportDialog(
     var name by remember { mutableStateOf("UranXSU Theme") }
     var author by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    val backdrop = rememberCouiWindowBackdrop()
 
-    Dialog(
+    CouiDialog(
+        visible = true,
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        title = appStringResource(R.string.theme_export_title),
+        confirmAction = CouiDialogAction(
+            text = appStringResource(R.string.theme_export_action),
+            onClick = {
+                onExport(
+                    LocalThemeMetadata(
+                        name = name.trim().ifBlank { "UranXSU Theme" },
+                        author = author.trim(),
+                        description = description.trim(),
+                    ),
+                )
+            },
+            style = CouiButtonStyle.Primary,
+        ),
+        dismissAction = CouiDialogAction(
+            text = appStringResource(android.R.string.cancel),
+            onClick = onDismiss,
+        ),
+        backdrop = backdrop,
+        material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+            CouiDialogDefaults.material(CouiTheme.isDark)
+        } else {
+            null
+        },
     ) {
-        Surface(
+        Column(
             modifier = Modifier
-                .sizeIn(minWidth = 290.dp, maxWidth = 520.dp)
-                .padding(horizontal = 24.dp),
-            shape = CouiShape(24.dp),
-            color = CouiTheme.colorScheme.card,
+                .fillMaxWidth()
+                .padding(
+                    start = CouiDialogDefaults.contentPadding,
+                    end = CouiDialogDefaults.contentPadding,
+                    top = CouiDialogDefaults.titleBottom,
+                    bottom = CouiDialogDefaults.messageBottom,
+                ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(22.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.theme_export_title),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.theme_export_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = author,
-                    onValueChange = { author = it },
-                    label = { Text(stringResource(R.string.theme_export_author)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = { Text(stringResource(R.string.theme_export_desc)) },
-                    maxLines = 3,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    ManagerActionButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.sizeIn(minWidth = ManagerTextButtonMinWidth),
-                        style = CouiButtonStyle.Secondary,
-                        colors = CouiButtonDefaults.secondaryColors(),
-                    ) {
-                        Text(stringResource(android.R.string.cancel))
-                    }
-                    ManagerActionButton(
-                        onClick = {
-                            onExport(
-                                LocalThemeMetadata(
-                                    name = name.trim().ifBlank { "UranXSU Theme" },
-                                    author = author.trim(),
-                                    description = description.trim(),
-                                ),
-                            )
-                        },
-                        modifier = Modifier.sizeIn(minWidth = ManagerTextButtonMinWidth),
-                        style = CouiButtonStyle.Primary,
-                        colors = CouiButtonDefaults.primaryColors(),
-                    ) {
-                        Text(stringResource(R.string.theme_export_action))
-                    }
-                }
-            }
+            UnderlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                title = appStringResource(R.string.theme_export_name),
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
+            )
+            UnderlinedTextField(
+                value = author,
+                onValueChange = { author = it },
+                title = appStringResource(R.string.theme_export_author),
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
+            )
+            UnderlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                title = appStringResource(R.string.theme_export_desc),
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 10.dp),
+            )
         }
     }
 }
@@ -1101,14 +1099,49 @@ private fun CustomizationSettings(
     settingsViewModel: SettingsViewModel,
     homeViewModel: HomeViewModel,
     moduleViewModel: ModuleViewModel,
+    onOpenHomeCustomization: () -> Unit,
+    onOpenCustomStrings: () -> Unit,
 ) {
-    SegmentedColumn(title = stringResource(R.string.custom_settings)) {
+    CouiSegmentedColumn(title = appStringResource(R.string.custom_settings)) {
         item {
-            // 图标切换
-            SettingsSwitchWidget(
+            CouiSegmentedListItem(
+                leadingContent = { Icon(Icons.TwoTone.DashboardCustomize, contentDescription = null) },
+                headlineContent = { Text(appStringResource(R.string.home_customization_title)) },
+                supportingContent = { Text(appStringResource(R.string.home_customization_summary)) },
+                trailingContent = {
+                    Icon(
+                        imageVector = Icons.TwoTone.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+                onClick = onOpenHomeCustomization,
+            )
+        }
+
+        item {
+            CouiSegmentedListItem(
+                leadingContent = { Icon(Icons.TwoTone.TextFields, contentDescription = null) },
+                headlineContent = { Text(appStringResource(R.string.custom_strings_title)) },
+                supportingContent = { Text(appStringResource(R.string.custom_strings_summary)) },
+                trailingContent = {
+                    Icon(
+                        imageVector = Icons.TwoTone.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+                onClick = onOpenCustomStrings,
+            )
+        }
+
+        item {
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.Android,
-                title = stringResource(R.string.icon_switch_title),
-                description = stringResource(R.string.icon_switch_summary),
+                title = appStringResource(R.string.icon_switch_title),
+                summary = appStringResource(R.string.icon_switch_summary),
                 checked = settingsUiState.useAltIcon,
                 onCheckedChange = { enabled ->
                     settingsViewModel.dispatch(SettingsUiAction.SetAlternateIcon(enabled))
@@ -1117,11 +1150,10 @@ private fun CustomizationSettings(
         }
 
         item {
-            // 显示更多模块信息
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.Info,
-                title = stringResource(R.string.show_more_module_info),
-                description = stringResource(R.string.show_more_module_info_summary),
+                title = appStringResource(R.string.show_more_module_info),
+                summary = appStringResource(R.string.show_more_module_info_summary),
                 checked = moduleUiState.showMoreModuleInfo,
                 onCheckedChange = { enabled ->
                     moduleViewModel.dispatch(ModuleUiAction.SetShowMoreInfo(enabled))
@@ -1130,22 +1162,20 @@ private fun CustomizationSettings(
         }
 
         item {
-            // 使用内置Mono字体开关
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.FormatSize,
-                title = stringResource(R.string.settings_custom_monospace_font),
-                description = stringResource(R.string.settings_custom_monospace_font_summary),
+                title = appStringResource(R.string.settings_custom_monospace_font),
+                summary = appStringResource(R.string.settings_custom_monospace_font_summary),
                 checked = settingsUiState.useBuiltinMonoFont,
                 onCheckedChange = { settingsViewModel.handleBuiltinMonospaceFontChange(it) },
             )
         }
 
         item {
-            // 简洁模式开关
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.Brush,
-                title = stringResource(R.string.simple_mode),
-                description = stringResource(R.string.simple_mode_summary),
+                title = appStringResource(R.string.simple_mode),
+                summary = appStringResource(R.string.simple_mode_summary),
                 checked = homeUiState.isSimpleMode,
                 onCheckedChange = { enabled ->
                     homeViewModel.dispatch(HomeUiAction.SetSimpleMode(enabled))
@@ -1154,10 +1184,10 @@ private fun CustomizationSettings(
         }
 
         item {
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.Pin,
-                title = stringResource(R.string.navigation_bar_badge),
-                description = stringResource(R.string.navigation_bar_badge_summary),
+                title = appStringResource(R.string.navigation_bar_badge),
+                summary = appStringResource(R.string.navigation_bar_badge_summary),
                 checked = homeUiState.showNavigationBarBadge,
                 onCheckedChange = { enabled ->
                     homeViewModel.dispatch(HomeUiAction.SetNavigationBarBadge(enabled))
@@ -1166,10 +1196,10 @@ private fun CustomizationSettings(
         }
 
         item {
-            SettingsSwitchWidget(
+            CouiSegmentedSwitchItem(
                 icon = Icons.TwoTone.Badge,
-                title = stringResource(R.string.home_card_icons),
-                description = stringResource(R.string.home_card_icons_summary),
+                title = appStringResource(R.string.home_card_icons),
+                summary = appStringResource(R.string.home_card_icons_summary),
                 checked = homeUiState.showHomeCardIcons,
                 onCheckedChange = { enabled ->
                     homeViewModel.dispatch(HomeUiAction.SetHomeCardIcons(enabled))
@@ -1182,21 +1212,22 @@ private fun CustomizationSettings(
 @Composable
 private fun ThemeColorSelection(viewModel: SettingsViewModel) {
     val themeConfig: ThemeConfig = koinInject()
-    SettingsBaseWidget(
-        icon = Icons.TwoTone.Palette,
-        title = stringResource(R.string.theme_color),
-        description = themeConfig.seedColor.toSeedColorHex(),
+    CouiSegmentedListItem(
+        leadingContent = { Icon(Icons.TwoTone.Palette, contentDescription = null) },
+        headlineContent = { Text(appStringResource(R.string.theme_color)) },
+        supportingContent = { Text(themeConfig.seedColor.toSeedColorHex()) },
+        trailingContent = {
+            Box(
+                modifier = Modifier
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .background(Color(themeConfig.seedColor)),
+            )
+        },
         onClick = {
             viewModel.dispatch(SettingsUiAction.SetThemeColorDialogVisible(true))
         },
-    ) {
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .clip(CircleShape)
-                .background(Color(themeConfig.seedColor)),
-        )
-    }
+    )
 }
 
 private fun Int.toSeedColorHex(): String = "#%06X".format(this and 0x00FFFFFF)
@@ -1208,11 +1239,11 @@ private fun DpiSliderControls(
     coroutineScope: CoroutineScope,
 ) {
     val confirmDialog = rememberConfirmDialog()
-    val dpiConfirmTitle = stringResource(R.string.dpi_confirm_title)
+    val dpiConfirmTitle = appStringResource(R.string.dpi_confirm_title)
     val dpiConfirmMessage =
-        stringResource(R.string.dpi_confirm_message, state.currentDpi, state.tempDpi)
-    val confirmText = stringResource(R.string.confirm)
-    val cancelText = stringResource(R.string.cancel)
+        appStringResource(R.string.dpi_confirm_message, state.currentDpi, state.tempDpi)
+    val confirmText = appStringResource(R.string.confirm)
+    val cancelText = appStringResource(R.string.cancel)
 
     val sliderValue by animateFloatAsState(
         targetValue = state.tempDpi.toFloat(),
@@ -1229,40 +1260,35 @@ private fun DpiSliderControls(
         keyPoints = state.dpiPresets.map { (_, dpi) -> dpi.toFloat() },
     )
 
-    // DPI 预设按钮行
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         state.dpiPresets.forEach { (nameResource, dpi) ->
             val isSelected = state.tempDpi == dpi
-            val buttonColor = if (isSelected) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceBright
-            }
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 2.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(buttonColor)
-                    .clickable {
-                        viewModel.dispatch(SettingsUiAction.SetTempDpi(dpi))
-                    }
-                    .padding(vertical = 8.dp, horizontal = 4.dp),
-                contentAlignment = Alignment.Center,
+            val scheme = CouiTheme.colorScheme
+            ManagerActionButton(
+                onClick = { viewModel.dispatch(SettingsUiAction.SetTempDpi(dpi)) },
+                modifier = Modifier.weight(1f),
+                style = if (isSelected) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
+                colors = if (isSelected) {
+                    CouiButtonDefaults.primaryColors(
+                        surface = scheme.controlAccent,
+                        content = scheme.onAccent,
+                    )
+                } else {
+                    CouiButtonDefaults.secondaryColors(
+                        surface = scheme.fillSecondary,
+                        content = scheme.onSurface,
+                    )
+                },
+                contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp),
             ) {
                 Text(
-                    text = stringResource(nameResource),
+                    text = appStringResource(nameResource),
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1272,15 +1298,15 @@ private fun DpiSliderControls(
 
     Text(
         text = if (state.isDpiCustom) {
-            "${stringResource(R.string.dpi_size_custom)}: ${state.tempDpi}"
+            "${appStringResource(R.string.dpi_size_custom)}: ${state.tempDpi}"
         } else {
-            "${stringResource(dpiFriendlyNameRes(state.tempDpi))}: ${state.tempDpi}"
+            "${appStringResource(dpiFriendlyNameRes(state.tempDpi))}: ${state.tempDpi}"
         },
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(top = 8.dp),
     )
 
-    Button(
+    ManagerActionButton(
         onClick = {
             coroutineScope.launch {
                 val confirmResult = confirmDialog.awaitConfirm(
@@ -1299,6 +1325,11 @@ private fun DpiSliderControls(
             .fillMaxWidth()
             .padding(top = 8.dp),
         enabled = state.tempDpi != state.currentDpi,
+        style = CouiButtonStyle.Primary,
+        colors = CouiButtonDefaults.primaryColors(
+            surface = CouiTheme.colorScheme.controlAccent,
+            content = CouiTheme.colorScheme.onAccent,
+        ),
     ) {
         Icon(
             Icons.TwoTone.Check,
@@ -1306,7 +1337,7 @@ private fun DpiSliderControls(
             modifier = Modifier.size(16.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(stringResource(R.string.dpi_apply_settings))
+        Text(appStringResource(R.string.dpi_apply_settings))
     }
 }
 
@@ -1316,12 +1347,10 @@ private fun CustomBackgroundSettings(
     viewModel: SettingsViewModel,
     pickImageLauncher: ManagedActivityResultLauncher<String, Uri?>,
 ) {
-    // TODO Portrait/Landscape wallpaper split
-
-    SettingsSwitchWidget(
+    CouiSegmentedSwitchItem(
         icon = Icons.TwoTone.Wallpaper,
-        title = stringResource(id = R.string.settings_custom_background),
-        description = stringResource(id = R.string.settings_custom_background_summary),
+        title = appStringResource(R.string.settings_custom_background),
+        summary = appStringResource(R.string.settings_custom_background_summary),
         checked = state.isCustomBackgroundEnabled,
         onCheckedChange = { isChecked ->
             if (isChecked) {
@@ -1333,16 +1362,15 @@ private fun CustomBackgroundSettings(
     )
 }
 
-private fun SegmentedColumnScope.backgroundAdjustmentControls(
+private fun CouiSegmentedColumnScope.backgroundAdjustmentControls(
     state: SettingsUiState,
     viewModel: SettingsViewModel,
     coroutineScope: CoroutineScope,
     themeConfig: ThemeConfig,
     backgroundManager: BackgroundManager,
+    hasMedia: Boolean,
 ) {
-    item(
-        topPadding = 1.dp,
-    ) {
+    item {
         AlphaSlider(
             state = state,
             viewModel = viewModel,
@@ -1350,37 +1378,21 @@ private fun SegmentedColumnScope.backgroundAdjustmentControls(
         )
     }
 
-    item(
-        topPadding = 1.dp,
-    ) {
-        DimSlider(
-            state = state,
-            viewModel = viewModel,
-            coroutineScope = coroutineScope,
-        )
+    if (hasMedia) {
+        item {
+            DimSlider(
+                state = state,
+                viewModel = viewModel,
+                coroutineScope = coroutineScope,
+            )
+        }
     }
 
-    item(visible = themeConfig.isEnableBlur, topPadding = 1.dp) {
-        SettingsSwitchWidget(
-            icon = Icons.TwoTone.Draw,
-            title = stringResource(id = R.string.settings_exp_draw_background_to_blur),
-            description = stringResource(id = R.string.settings_exp_draw_background_to_blur_description),
-            isError = true,
-            checked = themeConfig.isEnableBlurExp,
-            onCheckedChange = { isChecked ->
-                backgroundManager.saveEnableBlurExp(isChecked)
-            },
-        )
-    }
-
-    item(
-        visible = state.useDynamicColor,
-        topPadding = 1.dp,
-    ) {
-        SettingsSwitchWidget(
+    item(visible = state.isCustomBackgroundEnabled && state.useDynamicColor) {
+        CouiSegmentedSwitchItem(
             icon = Icons.TwoTone.FormatColorFill,
-            title = stringResource(id = R.string.settings_config_use_custom_background_seed_color),
-            description = stringResource(id = R.string.settings_config_use_custom_background_seed_color_summary),
+            title = appStringResource(R.string.background_seed_color_title),
+            summary = appStringResource(R.string.background_seed_color_summary),
             checked = themeConfig.isUseBackgroundSeedColor,
             onCheckedChange = { isChecked ->
                 backgroundManager.saveUseBackgroundSeedColor(isChecked)
@@ -1388,14 +1400,11 @@ private fun SegmentedColumnScope.backgroundAdjustmentControls(
         )
     }
 
-    item(
-        visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
-        topPadding = 1.dp,
-    ) {
-        SettingsSwitchWidget(
+    item {
+        CouiSegmentedSwitchItem(
             icon = Icons.TwoTone.Contrast,
-            title = stringResource(id = R.string.settings_custom_enable_high_contrast),
-            description = stringResource(id = R.string.settings_custom_enable_high_contrast_summary),
+            title = appStringResource(R.string.settings_enable_high_contrast_mode),
+            summary = appStringResource(R.string.settings_enable_high_contrast_mode_summary),
             checked = themeConfig.isHighContrastMode,
             onCheckedChange = { isChecked ->
                 backgroundManager.saveEnableHighContrastMode(isChecked)
@@ -1404,21 +1413,21 @@ private fun SegmentedColumnScope.backgroundAdjustmentControls(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AlphaSlider(
     state: SettingsUiState,
     viewModel: SettingsViewModel,
     coroutineScope: CoroutineScope,
 ) {
-    SettingsBaseWidget(
-        icon = Icons.TwoTone.Opacity,
-        title = stringResource(R.string.settings_card_alpha),
-        descriptionColumnContent = {
-            val alphaSliderValue by animateFloatAsState(
-                targetValue = state.cardAlpha,
-                label = "Alpha Slider Animation",
-            )
-
+    val alphaSliderValue by animateFloatAsState(
+        targetValue = state.cardAlpha,
+        label = "Alpha Slider Animation",
+    )
+    CouiSegmentedListItem(
+        leadingContent = { Icon(Icons.TwoTone.Opacity, contentDescription = null) },
+        headlineContent = { Text(appStringResource(R.string.settings_card_alpha)) },
+        supportingContent = {
             KeyPointSlider(
                 value = alphaSliderValue,
                 onValueChange = { newValue ->
@@ -1433,36 +1442,37 @@ private fun AlphaSlider(
                 keyPoints = listOf(0.25f, 0.5f, 0.75f),
             )
         },
-    ) {
-        Box(contentAlignment = Alignment.CenterEnd) {
-            Text( // Some stupid way to solve measure problem
-                text = "100%",
-                style = MaterialTheme.typography.labelMediumEmphasized,
-                modifier = Modifier.alpha(0f),
-            )
-            Text(
-                text = "${(state.cardAlpha * 100).roundToInt()}%",
-                style = MaterialTheme.typography.labelMediumEmphasized,
-            )
-        }
-    }
+        trailingContent = {
+            Box(contentAlignment = Alignment.CenterEnd) {
+                Text(
+                    text = "100%",
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                    modifier = Modifier.alpha(0f),
+                )
+                Text(
+                    text = "${(state.cardAlpha * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                )
+            }
+        },
+    )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DimSlider(
     state: SettingsUiState,
     viewModel: SettingsViewModel,
     coroutineScope: CoroutineScope,
 ) {
-    SettingsBaseWidget(
-        icon = Icons.TwoTone.LightMode,
-        title = stringResource(R.string.settings_background_dim),
-        descriptionColumnContent = {
-            val dimSliderValue by animateFloatAsState(
-                targetValue = state.backgroundDim,
-                label = "Dim Slider Animation",
-            )
-
+    val dimSliderValue by animateFloatAsState(
+        targetValue = state.backgroundDim,
+        label = "Dim Slider Animation",
+    )
+    CouiSegmentedListItem(
+        leadingContent = { Icon(Icons.TwoTone.LightMode, contentDescription = null) },
+        headlineContent = { Text(appStringResource(R.string.settings_background_dim)) },
+        supportingContent = {
             KeyPointSlider(
                 value = dimSliderValue,
                 onValueChange = { newValue ->
@@ -1477,29 +1487,28 @@ private fun DimSlider(
                 keyPoints = listOf(0.25f, 0.5f, 0.75f),
             )
         },
-    ) {
-        Box(contentAlignment = Alignment.CenterEnd) {
-            Text( // Some stupid way to solve measure problem
-                text = "100%",
-                style = MaterialTheme.typography.labelMediumEmphasized,
-                modifier = Modifier.alpha(0f),
-            )
-
-            Text(
-                text = "${(state.backgroundDim * 100).roundToInt()}%",
-                style = MaterialTheme.typography.labelMediumEmphasized,
-            )
-        }
-    }
+        trailingContent = {
+            Box(contentAlignment = Alignment.CenterEnd) {
+                Text(
+                    text = "100%",
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                    modifier = Modifier.alpha(0f),
+                )
+                Text(
+                    text = "${(state.backgroundDim * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                )
+            }
+        },
+    )
 }
 
 @Composable
 private fun LanguageSetting(state: SettingsUiState, viewModel: SettingsViewModel) {
-    val language = stringResource(id = R.string.settings_language)
-    val languageSystemDefault = stringResource(R.string.language_system_default)
+    val language = appStringResource(R.string.settings_language)
+    val languageSystemDefault = appStringResource(R.string.language_system_default)
 
-    // Compute display name based on current app locale
-    val currentLanguageDisplay = remember(state.currentAppLocale) {
+    val currentLanguageDisplay = remember(state.currentAppLocale, languageSystemDefault) {
         val locale = state.currentAppLocale
         if (locale != null) {
             locale.getDisplayName(locale)
@@ -1508,25 +1517,30 @@ private fun LanguageSetting(state: SettingsUiState, viewModel: SettingsViewModel
         }
     }
 
-    SettingsJumpPageWidget(
-        icon = Icons.TwoTone.Translate,
-        title = language,
-        description = currentLanguageDisplay,
+    CouiSegmentedListItem(
+        leadingContent = { Icon(Icons.TwoTone.Translate, contentDescription = null) },
+        headlineContent = { Text(language) },
+        supportingContent = { Text(currentLanguageDisplay) },
+        trailingContent = {
+            Icon(
+                imageVector = Icons.TwoTone.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        },
         onClick = {
             viewModel.dispatch(SettingsUiAction.SetLanguageDialogVisible(true))
         },
     )
 
-    // Language Selection Dialog
     if (state.showLanguageDialog) {
         LanguageSelectionDialog(
             currentLocale = state.currentAppLocale?.let { locale ->
                 if (locale.country.isEmpty()) locale.language else "${locale.language}_${locale.country}"
             } ?: "system",
             onLanguageSelected = { localeTag ->
-                // Update local state immediately
                 viewModel.dispatch(SettingsUiAction.SetLanguage(localeTag))
-                // Apply locale change immediately for Android < 13
                 viewModel.dispatch(SettingsUiAction.RestartActivity)
             },
             onDismiss = {

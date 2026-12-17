@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import org.bakasu.bakasu.BuildConfig
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.data.download.DownloadService
+import org.bakasu.bakasu.ui.util.appString
 
 /**
  * Bridge exposed to the WebUI as `ksu_download`.
@@ -75,7 +76,7 @@ class WebUIDownloadInterface(private val state: WebUIState) {
             val decoded = runCatching { Base64.decode(base64, Base64.DEFAULT) }.getOrElse {
                 Log.e(TAG, "Failed to decode $displayName", it)
                 notificationManager.notify(downloadId, buildFailureNotification(context, displayName))
-                postToast(context.getString(R.string.download_failed_content, displayName))
+                postToast(context.appString(R.string.download_failed_content, displayName))
                 return@launch
             }
 
@@ -104,7 +105,7 @@ class WebUIDownloadInterface(private val state: WebUIState) {
                 }
                 Log.e(TAG, "Failed to save $displayName", throwable)
                 notificationManager.notify(downloadId, buildFailureNotification(context, displayName))
-                postToast(context.getString(R.string.download_failed_content, displayName))
+                postToast(context.appString(R.string.download_failed_content, displayName))
                 null
             }
 
@@ -113,7 +114,7 @@ class WebUIDownloadInterface(private val state: WebUIState) {
                     downloadId,
                     buildCompletionNotification(context, downloadId, displayName, savedUri, mimeType),
                 )
-                postToast(context.getString(R.string.download_complete_content, displayName))
+                postToast(context.appString(R.string.download_complete_content, displayName))
             }
         }
     }
@@ -224,7 +225,7 @@ class WebUIDownloadInterface(private val state: WebUIState) {
         notificationManager.createNotificationChannel(
             NotificationChannel(
                 DownloadService.CHANNEL_ID,
-                context.getString(R.string.download_channel_name),
+                context.appString(R.string.download_channel_name),
                 NotificationManager.IMPORTANCE_LOW,
             ),
         )
@@ -235,7 +236,7 @@ class WebUIDownloadInterface(private val state: WebUIState) {
         fileName: String,
         progress: Int,
     ) = NotificationCompat.Builder(context, DownloadService.CHANNEL_ID)
-        .setContentTitle(context.getString(R.string.download_progress_title, fileName))
+        .setContentTitle(context.appString(R.string.download_progress_title, fileName))
         .setContentText("$progress%")
         .setSmallIcon(android.R.drawable.stat_sys_download)
         .setProgress(100, progress, progress == 0)
@@ -255,7 +256,7 @@ class WebUIDownloadInterface(private val state: WebUIState) {
                 setDataAndType(contentUri, mimeType)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             },
-            context.getString(R.string.open),
+            context.appString(R.string.open),
         ).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -266,12 +267,12 @@ class WebUIDownloadInterface(private val state: WebUIState) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(context, DownloadService.CHANNEL_ID)
-            .setContentTitle(context.getString(R.string.download_complete_title))
-            .setContentText(context.getString(R.string.download_complete_content, fileName))
+            .setContentTitle(context.appString(R.string.download_complete_title))
+            .setContentText(context.appString(R.string.download_complete_content, fileName))
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .addAction(android.R.drawable.ic_menu_view, context.getString(R.string.open), pendingIntent)
+            .addAction(android.R.drawable.ic_menu_view, context.appString(R.string.open), pendingIntent)
             .build()
     }
 
@@ -279,8 +280,8 @@ class WebUIDownloadInterface(private val state: WebUIState) {
         context: Context,
         fileName: String,
     ) = NotificationCompat.Builder(context, DownloadService.CHANNEL_ID)
-        .setContentTitle(context.getString(R.string.download_failed_title))
-        .setContentText(context.getString(R.string.download_failed_content, fileName))
+        .setContentTitle(context.appString(R.string.download_failed_title))
+        .setContentText(context.appString(R.string.download_failed_content, fileName))
         .setSmallIcon(android.R.drawable.stat_notify_error)
         .setAutoCancel(true)
         .build()

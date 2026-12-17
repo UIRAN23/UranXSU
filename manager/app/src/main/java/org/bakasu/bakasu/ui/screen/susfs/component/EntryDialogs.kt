@@ -6,34 +6,38 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.UploadFile
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumnScope
 import org.bakasu.bakasu.ui.component.settings.SettingsDropdownWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 
 /**
@@ -54,48 +58,56 @@ fun EntryDetailDialog(
     onDelete: () -> Unit,
 ) {
     if (showDialog) {
-        AlertDialog(
+        val backdrop = rememberCouiWindowBackdrop()
+        CouiDialog(
+            visible = true,
             onDismissRequest = onDismiss,
-            title = { Text(title) },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    fields.forEach { (label, value) ->
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = value,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
+            title = title,
+            confirmAction = CouiDialogAction(
+                text = appStringResource(R.string.delete),
+                onClick = onDelete,
+                style = CouiButtonStyle.Primary,
+            ),
+            dismissAction = CouiDialogAction(
+                text = appStringResource(R.string.cancel),
+                onClick = onDismiss,
+            ),
+            backdrop = backdrop,
+            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+                CouiDialogDefaults.material(CouiTheme.isDark)
+            } else {
+                null
+            },
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 380.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = CouiDialogDefaults.contentPadding,
+                        end = CouiDialogDefaults.contentPadding,
+                        top = CouiDialogDefaults.titleBottom,
+                        bottom = CouiDialogDefaults.messageBottom,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                fields.forEach { (label, value) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = value,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
-            },
-            confirmButton = {
-                Button(
-                    onClick = onDelete,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) {
-                    Text(stringResource(R.string.delete))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        )
+            }
+        }
     }
 }
 
@@ -133,9 +145,9 @@ fun ManualAddDialog(
     val scope = rememberCoroutineScope()
     val onImportFromFileState by rememberUpdatedState(onImportFromFile)
 
-    val fileReadFailedMsg = stringResource(R.string.susfs_entry_import_file_failed)
-    val fileNotTextMsg = stringResource(R.string.susfs_entry_import_file_not_text)
-    val importFromFileLabel = stringResource(R.string.susfs_entry_import_from_file)
+    val fileReadFailedMsg = appStringResource(R.string.susfs_entry_import_file_failed)
+    val fileNotTextMsg = appStringResource(R.string.susfs_entry_import_file_not_text)
+    val importFromFileLabel = appStringResource(R.string.susfs_entry_import_from_file)
 
     val pickFileLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -166,57 +178,68 @@ fun ManualAddDialog(
     }
 
     if (showDialog) {
-        AlertDialog(
+        val backdrop = rememberCouiWindowBackdrop()
+        CouiDialog(
+            visible = true,
             onDismissRequest = onDismiss,
-            title = { Text(title) },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    SegmentedColumn(contentPadding = PaddingValues(0.dp)) {
-                        if (subtypes.size > 1) {
-                            item {
-                                SettingsDropdownWidget(
-                                    title = stringResource(R.string.susfs_entry_select_subtype),
-                                    description = selectedSubtype,
-                                    iconPlaceholder = false,
-                                    choice = subtypes.indexOf(selectedSubtype).coerceAtLeast(0),
-                                    data = subtypes,
-                                    renderBackgroundBlur = false,
-                                    onChoiceChange = { index -> onSubtypeChange(subtypes[index]) },
-                                )
-                            }
+            title = title,
+            confirmAction = CouiDialogAction(
+                text = appStringResource(R.string.add),
+                onClick = onConfirm,
+                style = CouiButtonStyle.Primary,
+            ),
+            dismissAction = CouiDialogAction(
+                text = appStringResource(R.string.cancel),
+                onClick = onDismiss,
+            ),
+            backdrop = backdrop,
+            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+                CouiDialogDefaults.material(CouiTheme.isDark)
+            } else {
+                null
+            },
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 380.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = CouiDialogDefaults.contentPadding,
+                        end = CouiDialogDefaults.contentPadding,
+                        top = CouiDialogDefaults.titleBottom,
+                        bottom = CouiDialogDefaults.messageBottom,
+                    ),
+            ) {
+                SegmentedColumn(contentPadding = PaddingValues(0.dp)) {
+                    if (subtypes.size > 1) {
+                        item {
+                            SettingsDropdownWidget(
+                                title = appStringResource(R.string.susfs_entry_select_subtype),
+                                description = selectedSubtype,
+                                iconPlaceholder = false,
+                                choice = subtypes.indexOf(selectedSubtype).coerceAtLeast(0),
+                                data = subtypes,
+                                renderBackgroundBlur = false,
+                                onChoiceChange = { index -> onSubtypeChange(subtypes[index]) },
+                            )
                         }
-                        formContent()
-                        if (showImportFromFile) {
-                            item {
-                                SettingsJumpPageWidget(
-                                    icon = Icons.Default.UploadFile,
-                                    title = importFromFileLabel,
-                                    description = stringResource(R.string.susfs_entry_import_hint),
-                                    renderBackgroundBlur = false,
-                                    onClick = { pickFileLauncher.launch(arrayOf("*/*")) },
-                                )
-                            }
+                    }
+                    formContent()
+                    if (showImportFromFile) {
+                        item {
+                            SettingsJumpPageWidget(
+                                icon = Icons.Default.UploadFile,
+                                title = importFromFileLabel,
+                                description = appStringResource(R.string.susfs_entry_import_hint),
+                                renderBackgroundBlur = false,
+                                onClick = { pickFileLauncher.launch(arrayOf("*/*")) },
+                            )
                         }
                     }
                 }
-            },
-            confirmButton = {
-                Button(
-                    onClick = onConfirm,
-                ) {
-                    Text(stringResource(R.string.add))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        )
+            }
+        }
     }
 }
 

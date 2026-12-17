@@ -2,9 +2,18 @@ package org.bakasu.bakasu.ui.screen
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -12,13 +21,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.DeleteForever
 import androidx.compose.material.icons.twotone.Save
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,14 +33,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -46,17 +50,20 @@ import org.bakasu.bakasu.domain.model.AppProfile
 import org.bakasu.bakasu.domain.model.ProfileTemplate
 import org.bakasu.bakasu.toRawFlags
 import org.bakasu.bakasu.toRootProfileFlags
-import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.NetworkRefreshContent
-import org.bakasu.bakasu.ui.component.TopBarIconPill
+import org.bakasu.bakasu.ui.component.coui.ExpressiveScaffold
+import org.bakasu.bakasu.ui.component.coui.ManagerLargeTopAppBar
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarButton
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarScrollBehavior
+import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
+import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
+import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
 import org.bakasu.bakasu.ui.component.profile.rootProfileConfig
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
-import org.bakasu.bakasu.ui.theme.blurEffect
-import org.bakasu.bakasu.ui.theme.blurSource
-import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
+import org.bakasu.bakasu.ui.util.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.TemplateEditorUiAction
 import org.bakasu.bakasu.ui.viewmodel.TemplateEditorUiEvent
 import org.bakasu.bakasu.ui.viewmodel.TemplateEditorViewModel
@@ -67,7 +74,7 @@ import org.koin.core.parameter.parametersOf
  * @author weishu
  * @date 2023/10/20.
  */
-@OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TemplateEditorScreen(
     templateId: String,
@@ -82,13 +89,10 @@ fun TemplateEditorScreen(
     val template = state.template
     val autoSave = !isCreation && !readOnly
     val context = LocalContext.current
-    val saveTemplateFailed = stringResource(id = R.string.app_profile_template_save_failed)
+    val saveTemplateFailed = appStringResource(id = R.string.app_profile_template_save_failed)
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val scrollBehavior = rememberManagerTopBarScrollBehavior()
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
-    LaunchedEffect(Unit) {
-        scrollBehavior.state.heightOffset = scrollBehavior.state.heightOffsetLimit
-    }
     LaunchedEffect(viewModel) {
         viewModel.events.collectLatest { event ->
             when (event) {
@@ -105,12 +109,12 @@ fun TemplateEditorScreen(
         }
     }
 
-    Scaffold(
+    ExpressiveScaffold(
         topBar = {
             val author =
                 if (template.author.isNotEmpty()) "@${template.author}" else ""
             val readOnlyHint = if (readOnly) {
-                " - ${stringResource(id = R.string.app_profile_template_readonly)}"
+                " - ${appStringResource(id = R.string.app_profile_template_readonly)}"
             } else {
                 ""
             }
@@ -118,11 +122,11 @@ fun TemplateEditorScreen(
 
             TopBar(
                 title = if (isCreation) {
-                    stringResource(R.string.app_profile_template_create)
+                    appStringResource(R.string.app_profile_template_create)
                 } else if (readOnly) {
-                    stringResource(R.string.app_profile_template_view)
+                    appStringResource(R.string.app_profile_template_view)
                 } else {
-                    stringResource(R.string.app_profile_template_edit)
+                    appStringResource(R.string.app_profile_template_edit)
                 },
                 readOnly = readOnly,
                 summary = titleSummary,
@@ -138,22 +142,24 @@ fun TemplateEditorScreen(
                 scrollBehavior = scrollBehavior,
             )
         },
-        contentWindowInsets = adaptiveScaffoldWindowInsets(),
-        containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        topBarScrollBehavior = scrollBehavior,
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding.withoutTopPadding())
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                 .pointerInteropFilter {
                     // disable click and ripple if readOnly
                     readOnly
-                }
-                .blurSource(),
+                },
+            overscrollEffect = rememberManagerOverscrollEffect(),
+            contentPadding = PaddingValues(
+                top = innerPadding.calculateTopPadding(),
+                bottom = navBarBottom + 16.dp,
+            ),
         ) {
-            item {
-                Spacer(modifier = Modifier.height(innerPadding.calculateTopPadding()))
-            }
-
             when {
                 state.loading -> item {
                     Box(
@@ -184,9 +190,9 @@ fun TemplateEditorScreen(
                                     mutableStateOf("")
                                 }
                                 val idInvalidError =
-                                    stringResource(id = R.string.app_profile_template_id_invalid)
+                                    appStringResource(id = R.string.app_profile_template_id_invalid)
                                 TextEdit(
-                                    label = stringResource(id = R.string.app_profile_template_id),
+                                    label = appStringResource(id = R.string.app_profile_template_id),
                                     text = template.id,
                                     errorHint = errorHint,
                                 ) { value ->
@@ -204,7 +210,7 @@ fun TemplateEditorScreen(
 
                         item {
                             TextEdit(
-                                label = stringResource(id = R.string.app_profile_template_name),
+                                label = appStringResource(id = R.string.app_profile_template_name),
                                 text = template.name,
                             ) { value ->
                                 viewModel.dispatch(
@@ -218,7 +224,7 @@ fun TemplateEditorScreen(
 
                         item {
                             TextEdit(
-                                label = stringResource(id = R.string.app_profile_template_description),
+                                label = appStringResource(id = R.string.app_profile_template_description),
                                 text = template.description,
                             ) { value ->
                                 viewModel.dispatch(
@@ -253,10 +259,6 @@ fun TemplateEditorScreen(
                     }
                 }
             }
-
-            item {
-                Spacer(modifier = Modifier.height(innerPadding.calculateBottomPadding()))
-            }
         }
     }
 }
@@ -282,7 +284,6 @@ fun toAppProfile(templateInfo: ProfileTemplate): AppProfile {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TopBar(
     title: String,
@@ -291,19 +292,26 @@ private fun TopBar(
     onBack: () -> Unit,
     onDelete: () -> Unit = {},
     onSave: () -> Unit = {},
-    scrollBehavior: TopAppBarScrollBehavior,
+    scrollBehavior: ManagerTopBarScrollBehavior,
 ) {
-    AppTopAppBar(
-        containerColor = Color.Transparent,
+    ManagerLargeTopAppBar(
         title = {
-            Text(
-                text = title,
-            )
-        },
-        subtitle = if (summary.isNotEmpty()) {
-            { Text(summary) }
-        } else {
-            null
+            Column {
+                Text(
+                    text = title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (summary.isNotEmpty()) {
+                    Text(
+                        text = summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         },
         navigationIcon = {
             AppBackButton(
@@ -311,20 +319,19 @@ private fun TopBar(
             )
         },
         actions = {
-            if (readOnly) {
-                return@AppTopAppBar
-            }
-            TopBarIconPill(onClick = onDelete) {
-                Icon(
-                    Icons.TwoTone.DeleteForever,
-                    contentDescription = stringResource(id = R.string.app_profile_template_delete),
-                )
-            }
-            TopBarIconPill(onClick = onSave) {
-                Icon(
-                    imageVector = Icons.TwoTone.Save,
-                    contentDescription = stringResource(id = R.string.app_profile_template_save),
-                )
+            if (!readOnly) {
+                ManagerTopBarButton(onClick = onDelete) {
+                    Icon(
+                        Icons.TwoTone.DeleteForever,
+                        contentDescription = appStringResource(id = R.string.app_profile_template_delete),
+                    )
+                }
+                ManagerTopBarButton(onClick = onSave) {
+                    Icon(
+                        imageVector = Icons.TwoTone.Save,
+                        contentDescription = appStringResource(id = R.string.app_profile_template_save),
+                    )
+                }
             }
         },
         scrollBehavior = scrollBehavior,

@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -68,6 +67,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
@@ -95,16 +95,16 @@ fun DynamicManagerScreen() {
     var isUserRefreshing by remember { mutableStateOf(false) }
     val confirmDialog = rememberConfirmDialog()
 
-    val grantConfirmTitle = stringResource(R.string.dynamic_manager_grant_confirm_title)
-    val grantConfirmMessage = stringResource(R.string.dynamic_manager_grant_confirm_message)
-    val clearConfirmTitle = stringResource(R.string.dynamic_manager_clear_confirm_title)
-    val clearConfirmMessage = stringResource(R.string.dynamic_manager_clear_confirm_message)
-    val setSuccess = stringResource(R.string.dynamic_manager_set_success)
-    val setFailed = stringResource(R.string.dynamic_manager_set_failed)
-    val clearSuccess = stringResource(R.string.dynamic_manager_disabled_success)
-    val clearFailed = stringResource(R.string.dynamic_manager_clear_failed)
-    val confirmText = stringResource(R.string.confirm)
-    val manageManagers = stringResource(R.string.manage_managers)
+    val grantConfirmTitle = appStringResource(R.string.dynamic_manager_grant_confirm_title)
+    val grantConfirmMessage = appStringResource(R.string.dynamic_manager_grant_confirm_message)
+    val clearConfirmTitle = appStringResource(R.string.dynamic_manager_clear_confirm_title)
+    val clearConfirmMessage = appStringResource(R.string.dynamic_manager_clear_confirm_message)
+    val setSuccess = appStringResource(R.string.dynamic_manager_set_success)
+    val setFailed = appStringResource(R.string.dynamic_manager_set_failed)
+    val clearSuccess = appStringResource(R.string.dynamic_manager_disabled_success)
+    val clearFailed = appStringResource(R.string.dynamic_manager_clear_failed)
+    val confirmText = appStringResource(R.string.confirm)
+    val manageManagers = appStringResource(R.string.manage_managers)
 
     suspend fun confirmPrivilegeGrant(): Boolean {
         val first = confirmDialog.awaitConfirm(
@@ -156,7 +156,7 @@ fun DynamicManagerScreen() {
         viewModel.dispatch(DynamicManagerUiAction.Refresh)
     }
 
-    val searchPlaceholder = stringResource(R.string.search_apps)
+    val searchPlaceholder = appStringResource(R.string.search_apps)
     val searchBarState = rememberSearchBarState(
         searchText = uiState.search,
         onSearchTextChange = { viewModel.dispatch(DynamicManagerUiAction.Search(it)) },
@@ -168,7 +168,7 @@ fun DynamicManagerScreen() {
         topBar = {
             Column {
                 SearchAppBar(
-                    title = stringResource(R.string.dynamic_manager_title),
+                    title = appStringResource(R.string.dynamic_manager_title),
                     onBackClick = { navigator.pop() },
                     state = searchBarState,
                     searchBarPlaceholder = searchPlaceholder,
@@ -301,18 +301,18 @@ private fun DynamicManagerStatusSection(
     onClearConfig: () -> Unit,
 ) {
     val currentStatus = if (config?.isValid == true) {
-        stringResource(R.string.dynamic_manager_enabled_summary, config.size.toString())
+        appStringResource(R.string.dynamic_manager_enabled_summary, config.size.toString())
     } else {
-        stringResource(R.string.dynamic_manager_disabled)
+        appStringResource(R.string.dynamic_manager_disabled)
     }
 
     SegmentedColumn(
-        title = stringResource(R.string.dynamic_manager_title),
+        title = appStringResource(R.string.dynamic_manager_title),
     ) {
         item {
             SettingsBaseWidget(
                 icon = Icons.TwoTone.Security,
-                title = stringResource(R.string.dynamic_manager_current_status),
+                title = appStringResource(R.string.dynamic_manager_current_status),
                 description = currentStatus,
                 onClick = {},
             )
@@ -321,7 +321,7 @@ private fun DynamicManagerStatusSection(
         item(visible = config?.isValid == true) {
             SettingsBaseWidget(
                 icon = Icons.TwoTone.Security,
-                title = stringResource(R.string.signature_hash),
+                title = appStringResource(R.string.signature_hash),
                 description = config?.hash.orEmpty(),
                 onClick = {},
             )
@@ -330,8 +330,8 @@ private fun DynamicManagerStatusSection(
         item {
             SettingsBaseWidget(
                 icon = Icons.TwoTone.Edit,
-                title = stringResource(R.string.dynamic_manager_manual_config),
-                description = stringResource(R.string.dynamic_manager_manual_config_summary),
+                title = appStringResource(R.string.dynamic_manager_manual_config),
+                description = appStringResource(R.string.dynamic_manager_manual_config_summary),
                 enabled = enabled,
                 onClick = { onManualConfig() },
             )
@@ -340,8 +340,8 @@ private fun DynamicManagerStatusSection(
         item {
             SettingsBaseWidget(
                 icon = Icons.TwoTone.Delete,
-                title = stringResource(R.string.dynamic_manager_clear_config),
-                description = stringResource(R.string.dynamic_manager_clear_config_summary),
+                title = appStringResource(R.string.dynamic_manager_clear_config),
+                description = appStringResource(R.string.dynamic_manager_clear_config_summary),
                 enabled = enabled,
                 onClick = { onClearConfig() },
             )
@@ -361,7 +361,7 @@ private fun DynamicManagerAppItem(
         },
         title = app.label,
         description = if (!app.isChangeable) {
-            stringResource(
+            appStringResource(
                 R.string.dynamic_manager_fixed_manager_summary,
                 app.packageName,
                 if ((app.managerSignatureIndex ?: 0) == 254) {
@@ -425,7 +425,7 @@ private fun DynamicManagerManualDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dynamic_manager_manual_config)) },
+        title = { Text(appStringResource(R.string.dynamic_manager_manual_config)) },
         text = {
             SegmentedColumn {
                 item {
@@ -433,7 +433,7 @@ private fun DynamicManagerManualDialog(
                         modifier = Modifier.fillMaxWidth(),
                         renderBackgroundBlur = false,
                         state = sizeState,
-                        title = stringResource(R.string.signature_size),
+                        title = appStringResource(R.string.signature_size),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         lineLimits = TextFieldLineLimits.SingleLine,
                     )
@@ -444,9 +444,9 @@ private fun DynamicManagerManualDialog(
                         modifier = Modifier.fillMaxWidth(),
                         renderBackgroundBlur = false,
                         state = hashState,
-                        title = stringResource(R.string.signature_hash),
+                        title = appStringResource(R.string.signature_hash),
                         error = if (hash.isNotEmpty() && !hashValid) {
-                            stringResource(R.string.hash_must_be_64_chars)
+                            appStringResource(R.string.hash_must_be_64_chars)
                         } else {
                             ""
                         },
@@ -462,12 +462,12 @@ private fun DynamicManagerManualDialog(
                     onConfirm(sizeValue ?: return@TextButton, hash)
                 },
             ) {
-                Text(stringResource(android.R.string.ok))
+                Text(appStringResource(android.R.string.ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
+                Text(appStringResource(android.R.string.cancel))
             }
         },
     )

@@ -40,6 +40,7 @@ import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.usecase.IsSystemLanguageSettingsUseCase
 import org.bakasu.bakasu.domain.usecase.LaunchSystemLanguageSettingsUseCase
 import org.bakasu.bakasu.ui.component.settings.SettingsChooseDialog
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.viewmodel.SettingsUiAction
 import org.bakasu.bakasu.ui.viewmodel.SettingsUiState
@@ -78,7 +79,7 @@ fun LanguageSelectionDialog(
     val launchSystemLanguageSettingsUseCase =
         koinInject<LaunchSystemLanguageSettingsUseCase>()
     val context = LocalContext.current
-    val languageUseSystemDefault = stringResource(R.string.language_system_default)
+    val languageUseSystemDefault = appStringResource(R.string.language_system_default)
     val systemLanguage = stringResource(R.string.settings_language)
 
     if (isSystemLanguageSettingsUseCase()) {
@@ -154,7 +155,7 @@ fun LanguageSelectionDialog(
 
         SettingsChooseDialog(
             show = true,
-            title = stringResource(R.string.settings_language),
+            title = appStringResource(R.string.settings_language),
             items = allOptions.map { (_, displayName) -> displayName },
             selectedIndex = selectedIndex,
             onDismiss = onDismiss,
@@ -185,7 +186,7 @@ fun ThemeColorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.choose_theme_color)) },
+        title = { Text(appStringResource(R.string.choose_theme_color)) },
         text = {
             ColorPicker(
                 color = Color(selectedColor),
@@ -205,12 +206,12 @@ fun ThemeColorDialog(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.size(8.dp))
-                Text(stringResource(R.string.confirm))
+                Text(appStringResource(R.string.confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
+                Text(appStringResource(R.string.cancel))
             }
         },
     )

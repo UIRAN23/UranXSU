@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,6 +26,7 @@ import com.itos.coui.theme.CouiTheme
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.ModuleReleaseAsset
 import org.bakasu.bakasu.ui.component.coui.couiCardSurface
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.viewmodel.formatFileSize
 
 @Composable
@@ -78,9 +78,9 @@ fun CatalogCardHeading(title: String, leadingContent: @Composable () -> Unit = {
 fun moduleAssetDetails(asset: ModuleReleaseAsset, format: Int = R.string.assert_support_content): String? {
     val size = asset.size?.let(::formatFileSize)
     return when {
-        size != null && asset.downloadCount != null -> stringResource(format, size, asset.downloadCount)
+        size != null && asset.downloadCount != null -> appStringResource(format, size, asset.downloadCount)
         size != null -> size
-        asset.downloadCount != null -> stringResource(R.string.repo_download_count, asset.downloadCount)
+        asset.downloadCount != null -> appStringResource(R.string.repo_download_count, asset.downloadCount)
         else -> null
     }
 }

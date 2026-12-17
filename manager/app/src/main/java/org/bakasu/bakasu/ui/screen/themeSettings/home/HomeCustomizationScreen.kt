@@ -66,7 +66,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -113,6 +112,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.screen.themeSettings.crop.BackgroundCropActivity
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.theme.coui.contrastRatio
@@ -140,21 +140,21 @@ fun HomeCustomizationScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberCollapsedTopAppBarState())
     val confirmDialog = rememberConfirmDialog()
 
-    val bannerSavedMsg = stringResource(R.string.home_custom_banner_saved)
-    val bannerRemovedMsg = stringResource(R.string.home_custom_banner_removed)
-    val titleSavedMsg = stringResource(R.string.home_custom_title_image_saved)
-    val titleRemovedMsg = stringResource(R.string.home_custom_title_image_removed)
-    val resetDoneMsg = stringResource(R.string.home_custom_reset_done)
-    val cropFailedMsg = stringResource(R.string.background_crop_failed)
-    val mediaUnsupportedMsg = stringResource(R.string.home_custom_media_unsupported)
-    val resetConfirmTitle = stringResource(R.string.home_custom_reset_confirm_title)
-    val resetConfirmMessage = stringResource(R.string.home_custom_reset_confirm_message)
-    val confirmLabel = stringResource(R.string.confirm)
-    val cancelLabel = stringResource(R.string.cancel)
+    val bannerSavedMsg = appStringResource(R.string.home_custom_banner_saved)
+    val bannerRemovedMsg = appStringResource(R.string.home_custom_banner_removed)
+    val titleSavedMsg = appStringResource(R.string.home_custom_title_image_saved)
+    val titleRemovedMsg = appStringResource(R.string.home_custom_title_image_removed)
+    val resetDoneMsg = appStringResource(R.string.home_custom_reset_done)
+    val cropFailedMsg = appStringResource(R.string.background_crop_failed)
+    val mediaUnsupportedMsg = appStringResource(R.string.home_custom_media_unsupported)
+    val resetConfirmTitle = appStringResource(R.string.home_custom_reset_confirm_title)
+    val resetConfirmMessage = appStringResource(R.string.home_custom_reset_confirm_message)
+    val confirmLabel = appStringResource(R.string.confirm)
+    val cancelLabel = appStringResource(R.string.cancel)
 
     // Hoisted titles for non-@Composable lazySegmentColumn
-    val cardOrderSectionTitle = stringResource(R.string.home_custom_card_order_section)
-    val infoRowsSectionTitle = stringResource(R.string.home_custom_info_rows_section)
+    val cardOrderSectionTitle = appStringResource(R.string.home_custom_card_order_section)
+    val infoRowsSectionTitle = appStringResource(R.string.home_custom_info_rows_section)
 
     val bannerCropLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -236,11 +236,11 @@ fun HomeCustomizationScreen(
     textEditTarget?.let { target ->
         val isTitle = target == BannerTextEditTarget.TITLE
         BannerTextEditDialog(
-            title = stringResource(
+            title = appStringResource(
                 if (isTitle) R.string.home_custom_banner_custom_title else R.string.home_custom_banner_custom_subtitle,
             ),
             initialText = if (isTitle) uiState.banner.customTitle else uiState.banner.customSubtitle,
-            placeholder = stringResource(R.string.home_custom_leave_blank_default),
+            placeholder = appStringResource(R.string.home_custom_leave_blank_default),
             onDismiss = { textEditTarget = null },
             onSave = { value ->
                 if (isTitle) {
@@ -270,14 +270,14 @@ fun HomeCustomizationScreen(
     }
 
     val bannerStyleLabels = listOf(
-        stringResource(R.string.home_custom_style_classic),
-        stringResource(R.string.home_custom_style_hero),
-        stringResource(R.string.home_custom_style_grid_split),
-        stringResource(R.string.home_custom_style_immersive_pill),
+        appStringResource(R.string.home_custom_style_classic),
+        appStringResource(R.string.home_custom_style_hero),
+        appStringResource(R.string.home_custom_style_grid_split),
+        appStringResource(R.string.home_custom_style_immersive_pill),
     )
     val alignmentLabels = listOf(
-        stringResource(R.string.home_custom_align_start),
-        stringResource(R.string.home_custom_align_end),
+        appStringResource(R.string.home_custom_align_start),
+        appStringResource(R.string.home_custom_align_end),
     )
 
     Scaffold(
@@ -285,7 +285,7 @@ fun HomeCustomizationScreen(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             AppTopAppBar(
-                title = { Text(stringResource(R.string.home_custom_screen_title)) },
+                title = { Text(appStringResource(R.string.home_custom_screen_title)) },
                 navigationIcon = {
                     AppBackButton(onClick = { navigator.pop() })
                 },
@@ -307,7 +307,7 @@ fun HomeCustomizationScreen(
                     ) {
                         Icon(
                             imageVector = Icons.TwoTone.RestartAlt,
-                            contentDescription = stringResource(R.string.home_custom_reset_all),
+                            contentDescription = appStringResource(R.string.home_custom_reset_all),
                         )
                     }
                 },
@@ -337,7 +337,7 @@ fun HomeCustomizationScreen(
                 ) {
                     val groupColors = CouiPageDefaults.themeColors(CouiTheme.isDark)
                     Text(
-                        text = stringResource(R.string.home_custom_live_preview),
+                        text = appStringResource(R.string.home_custom_live_preview),
                         style = rememberCouiTextStyle(CouiTextKind.GroupTitle),
                         color = groupColors.summary,
                         modifier = Modifier.padding(horizontal = CouiPageDefaults.rowPadding),
@@ -351,7 +351,7 @@ fun HomeCustomizationScreen(
                             ) {
                                 HomeTitleImageHeader(
                                     header = header,
-                                    fallbackTitle = stringResource(R.string.app_name),
+                                    fallbackTitle = appStringResource(R.string.app_name),
                                 )
                             }
                         }
@@ -366,20 +366,20 @@ fun HomeCustomizationScreen(
             // Section 1: Top Bar Title Image / GIF
             item(key = "section_top_bar_title") {
                 val hasTitleImage = !header.titleImageUri.isNullOrBlank()
-                SegmentedColumn(title = stringResource(R.string.home_custom_title_section)) {
+                SegmentedColumn(title = appStringResource(R.string.home_custom_title_section)) {
                     item(key = "pick_title_image") {
                         SettingsBaseWidget(
                             icon = Icons.TwoTone.Wallpaper,
-                            title = stringResource(R.string.home_custom_pick_title_image),
-                            description = stringResource(R.string.home_custom_pick_title_image_summary),
+                            title = appStringResource(R.string.home_custom_pick_title_image),
+                            description = appStringResource(R.string.home_custom_pick_title_image_summary),
                             onClick = { pickTitleImageLauncher.launch("image/*") },
                         )
                     }
                     item(key = "toggle_title_image", visible = hasTitleImage) {
                         SettingsSwitchWidget(
                             icon = Icons.TwoTone.FormatSize,
-                            title = stringResource(R.string.home_custom_use_title_image),
-                            description = stringResource(R.string.home_custom_use_title_image_summary),
+                            title = appStringResource(R.string.home_custom_use_title_image),
+                            description = appStringResource(R.string.home_custom_use_title_image_summary),
                             checked = header.useTitleImage,
                             onCheckedChange = viewModel::setUseTitleImage,
                         )
@@ -387,7 +387,7 @@ fun HomeCustomizationScreen(
                     item(key = "remove_title_image", visible = hasTitleImage) {
                         SettingsBaseWidget(
                             icon = Icons.TwoTone.Delete,
-                            title = stringResource(R.string.home_custom_remove_title_image),
+                            title = appStringResource(R.string.home_custom_remove_title_image),
                             isError = true,
                             onClick = { viewModel.removeTitleImage() },
                         )
@@ -395,7 +395,7 @@ fun HomeCustomizationScreen(
                     item(key = "title_height", visible = header.hasActiveTitleImage) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.FormatSize,
-                            title = stringResource(R.string.home_custom_title_height),
+                            title = appStringResource(R.string.home_custom_title_height),
                             value = header.titleHeightDp.toFloat(),
                             valueRange = HomeHeaderConfig.MIN_TITLE_HEIGHT_DP.toFloat()..HomeHeaderConfig.MAX_TITLE_HEIGHT_DP.toFloat(),
                             keyPoints = listOf(32f, 36f, 42f),
@@ -407,7 +407,7 @@ fun HomeCustomizationScreen(
                     item(key = "title_day_opacity", visible = header.hasActiveTitleImage) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.LightMode,
-                            title = stringResource(R.string.home_custom_day_opacity),
+                            title = appStringResource(R.string.home_custom_day_opacity),
                             value = header.titleDayOpacity,
                             valueRange = 0f..1f,
                             keyPoints = listOf(0.25f, 0.5f, 0.75f, 1f),
@@ -419,7 +419,7 @@ fun HomeCustomizationScreen(
                     item(key = "title_night_opacity", visible = header.hasActiveTitleImage) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.DarkMode,
-                            title = stringResource(R.string.home_custom_night_opacity),
+                            title = appStringResource(R.string.home_custom_night_opacity),
                             value = header.titleNightOpacity,
                             valueRange = 0f..1f,
                             keyPoints = listOf(0.25f, 0.5f, 0.75f, 1f),
@@ -431,7 +431,7 @@ fun HomeCustomizationScreen(
                     item(key = "title_dim", visible = header.hasActiveTitleImage) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.Opacity,
-                            title = stringResource(R.string.home_custom_title_dim),
+                            title = appStringResource(R.string.home_custom_title_dim),
                             value = header.titleDim,
                             valueRange = 0f..1f,
                             keyPoints = listOf(0f, 0.25f, 0.5f, 0.75f),
@@ -443,7 +443,7 @@ fun HomeCustomizationScreen(
                     item(key = "title_offset_x", visible = header.hasActiveTitleImage) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.SwapHoriz,
-                            title = stringResource(R.string.home_custom_title_offset_x),
+                            title = appStringResource(R.string.home_custom_title_offset_x),
                             value = header.titleOffsetX,
                             valueRange = -1f..1f,
                             keyPoints = listOf(-0.5f, 0f, 0.5f),
@@ -461,11 +461,11 @@ fun HomeCustomizationScreen(
                 val showHeightControl = banner.style != HomeStatusBannerStyle.CLASSIC || banner.hasActiveBannerImage
                 val isImmersive = banner.style == HomeStatusBannerStyle.IMMERSIVE_PILL
 
-                SegmentedColumn(title = stringResource(R.string.home_custom_banner_section)) {
+                SegmentedColumn(title = appStringResource(R.string.home_custom_banner_section)) {
                     item(key = "banner_style") {
                         SettingsChooseWidget(
                             icon = Icons.TwoTone.Style,
-                            title = stringResource(R.string.home_custom_banner_style),
+                            title = appStringResource(R.string.home_custom_banner_style),
                             items = bannerStyleLabels,
                             selectedIndex = banner.style.ordinal,
                             onSelectedIndexChange = { index ->
@@ -476,15 +476,15 @@ fun HomeCustomizationScreen(
                     item(key = "pick_banner_image") {
                         SettingsBaseWidget(
                             icon = Icons.TwoTone.Wallpaper,
-                            title = stringResource(R.string.home_custom_pick_banner_image),
-                            description = stringResource(R.string.home_custom_pick_banner_image_summary),
+                            title = appStringResource(R.string.home_custom_pick_banner_image),
+                            description = appStringResource(R.string.home_custom_pick_banner_image_summary),
                             onClick = { pickBannerImageLauncher.launch("image/*") },
                         )
                     }
                     item(key = "toggle_banner_image", visible = hasBannerImage) {
                         SettingsSwitchWidget(
                             icon = Icons.TwoTone.Wallpaper,
-                            title = stringResource(R.string.home_custom_enable_banner_image),
+                            title = appStringResource(R.string.home_custom_enable_banner_image),
                             checked = banner.bannerImageEnabled,
                             onCheckedChange = viewModel::setBannerImageEnabled,
                         )
@@ -492,7 +492,7 @@ fun HomeCustomizationScreen(
                     item(key = "remove_banner_image", visible = hasBannerImage) {
                         SettingsBaseWidget(
                             icon = Icons.TwoTone.Delete,
-                            title = stringResource(R.string.home_custom_remove_banner_image),
+                            title = appStringResource(R.string.home_custom_remove_banner_image),
                             isError = true,
                             onClick = { viewModel.removeBannerImage() },
                         )
@@ -500,7 +500,7 @@ fun HomeCustomizationScreen(
                     item(key = "banner_height", visible = showHeightControl) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.DesignServices,
-                            title = stringResource(R.string.home_custom_banner_height),
+                            title = appStringResource(R.string.home_custom_banner_height),
                             value = banner.heightDp.toFloat(),
                             valueRange = HomeBannerConfig.MIN_BANNER_HEIGHT_DP.toFloat()..HomeBannerConfig.MAX_BANNER_HEIGHT_DP.toFloat(),
                             keyPoints = listOf(120f, 148f, 180f, 200f),
@@ -512,8 +512,8 @@ fun HomeCustomizationScreen(
                     item(key = "banner_dual_opacity", visible = banner.hasActiveBannerImage) {
                         SettingsSwitchWidget(
                             icon = Icons.TwoTone.Opacity,
-                            title = stringResource(R.string.home_custom_banner_dual_opacity),
-                            description = stringResource(R.string.home_custom_banner_dual_opacity_summary),
+                            title = appStringResource(R.string.home_custom_banner_dual_opacity),
+                            description = appStringResource(R.string.home_custom_banner_dual_opacity_summary),
                             checked = banner.dualOpacity,
                             onCheckedChange = viewModel::setBannerDualOpacity,
                         )
@@ -521,7 +521,7 @@ fun HomeCustomizationScreen(
                     item(key = "banner_opacity_single", visible = banner.hasActiveBannerImage && !banner.dualOpacity) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.Opacity,
-                            title = stringResource(R.string.home_custom_banner_opacity),
+                            title = appStringResource(R.string.home_custom_banner_opacity),
                             value = banner.opacity,
                             valueRange = 0f..1f,
                             keyPoints = listOf(0.25f, 0.5f, 0.75f, 1f),
@@ -533,7 +533,7 @@ fun HomeCustomizationScreen(
                     item(key = "banner_opacity_day", visible = banner.hasActiveBannerImage && banner.dualOpacity) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.LightMode,
-                            title = stringResource(R.string.home_custom_day_opacity),
+                            title = appStringResource(R.string.home_custom_day_opacity),
                             value = banner.dayOpacity,
                             valueRange = 0f..1f,
                             keyPoints = listOf(0.25f, 0.5f, 0.75f, 1f),
@@ -545,7 +545,7 @@ fun HomeCustomizationScreen(
                     item(key = "banner_opacity_night", visible = banner.hasActiveBannerImage && banner.dualOpacity) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.DarkMode,
-                            title = stringResource(R.string.home_custom_night_opacity),
+                            title = appStringResource(R.string.home_custom_night_opacity),
                             value = banner.nightOpacity,
                             valueRange = 0f..1f,
                             keyPoints = listOf(0.25f, 0.5f, 0.75f, 1f),
@@ -557,7 +557,7 @@ fun HomeCustomizationScreen(
                     item(key = "banner_dim", visible = banner.hasActiveBannerImage) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.LightMode,
-                            title = stringResource(R.string.home_custom_banner_dim),
+                            title = appStringResource(R.string.home_custom_banner_dim),
                             value = banner.dim,
                             valueRange = 0f..1f,
                             keyPoints = listOf(0f, 0.25f, 0.5f, 0.75f),
@@ -569,9 +569,9 @@ fun HomeCustomizationScreen(
                     item(key = "banner_custom_title") {
                         SettingsBaseWidget(
                             icon = Icons.TwoTone.Edit,
-                            title = stringResource(R.string.home_custom_banner_custom_title),
+                            title = appStringResource(R.string.home_custom_banner_custom_title),
                             description = banner.customTitle.ifBlank {
-                                stringResource(R.string.home_custom_using_default)
+                                appStringResource(R.string.home_custom_using_default)
                             },
                             onClick = { textEditTarget = BannerTextEditTarget.TITLE },
                         )
@@ -579,9 +579,9 @@ fun HomeCustomizationScreen(
                     item(key = "banner_custom_subtitle") {
                         SettingsBaseWidget(
                             icon = Icons.TwoTone.Edit,
-                            title = stringResource(R.string.home_custom_banner_custom_subtitle),
+                            title = appStringResource(R.string.home_custom_banner_custom_subtitle),
                             description = banner.customSubtitle.ifBlank {
-                                stringResource(R.string.home_custom_using_default)
+                                appStringResource(R.string.home_custom_using_default)
                             },
                             onClick = { textEditTarget = BannerTextEditTarget.SUBTITLE },
                         )
@@ -589,7 +589,7 @@ fun HomeCustomizationScreen(
                     item(key = "banner_hide_icon") {
                         SettingsSwitchWidget(
                             icon = Icons.TwoTone.Brush,
-                            title = stringResource(R.string.home_custom_banner_hide_icon),
+                            title = appStringResource(R.string.home_custom_banner_hide_icon),
                             checked = banner.hideIcon,
                             onCheckedChange = viewModel::setBannerHideIcon,
                         )
@@ -597,7 +597,7 @@ fun HomeCustomizationScreen(
                     item(key = "banner_hide_text") {
                         SettingsSwitchWidget(
                             icon = Icons.TwoTone.FormatSize,
-                            title = stringResource(R.string.home_custom_banner_hide_text),
+                            title = appStringResource(R.string.home_custom_banner_hide_text),
                             checked = banner.hideText,
                             onCheckedChange = viewModel::setBannerHideText,
                         )
@@ -605,7 +605,7 @@ fun HomeCustomizationScreen(
                     item(key = "banner_hide_badges") {
                         SettingsSwitchWidget(
                             icon = Icons.TwoTone.Badge,
-                            title = stringResource(R.string.home_custom_banner_hide_badges),
+                            title = appStringResource(R.string.home_custom_banner_hide_badges),
                             checked = banner.hideModeBadges,
                             onCheckedChange = viewModel::setBannerHideModeBadges,
                         )
@@ -613,7 +613,7 @@ fun HomeCustomizationScreen(
                     item(key = "immersive_pill_align", visible = isImmersive) {
                         SettingsDropdownWidget(
                             icon = Icons.TwoTone.SwapHoriz,
-                            title = stringResource(R.string.home_custom_pill_alignment),
+                            title = appStringResource(R.string.home_custom_pill_alignment),
                             choice = banner.pillAlignment.ordinal,
                             data = alignmentLabels,
                             onChoiceChange = { idx ->
@@ -624,7 +624,7 @@ fun HomeCustomizationScreen(
                     item(key = "immersive_pill_scale", visible = isImmersive) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.Tune,
-                            title = stringResource(R.string.home_custom_pill_scale),
+                            title = appStringResource(R.string.home_custom_pill_scale),
                             value = banner.pillScale,
                             valueRange = HomeBannerConfig.MIN_PILL_SCALE..HomeBannerConfig.MAX_PILL_SCALE,
                             keyPoints = listOf(0.85f, 1f, 1.2f),
@@ -636,7 +636,7 @@ fun HomeCustomizationScreen(
                     item(key = "immersive_width_fraction", visible = isImmersive) {
                         LabeledSliderRow(
                             icon = Icons.TwoTone.ViewCarousel,
-                            title = stringResource(R.string.home_custom_banner_width_fraction),
+                            title = appStringResource(R.string.home_custom_banner_width_fraction),
                             value = banner.bannerWidthFraction,
                             valueRange = HomeBannerConfig.MIN_BANNER_WIDTH_FRACTION..1f,
                             keyPoints = listOf(0.6f, 0.75f, 0.9f, 1f),
@@ -664,9 +664,9 @@ fun HomeCustomizationScreen(
 
                 SettingsBaseWidget(
                     icon = Icons.TwoTone.Layers,
-                    title = stringResource(cardTitleRes(cardId)),
+                    title = appStringResource(cardTitleRes(cardId)),
                     description = if (isPinnedVisible) {
-                        stringResource(R.string.home_custom_card_always_visible)
+                        appStringResource(R.string.home_custom_card_always_visible)
                     } else {
                         null
                     },
@@ -694,7 +694,7 @@ fun HomeCustomizationScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.TwoTone.ExpandLess,
-                                contentDescription = stringResource(R.string.home_custom_move_up),
+                                contentDescription = appStringResource(R.string.home_custom_move_up),
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -707,7 +707,7 @@ fun HomeCustomizationScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.TwoTone.ExpandMore,
-                                contentDescription = stringResource(R.string.home_custom_move_down),
+                                contentDescription = appStringResource(R.string.home_custom_move_down),
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -739,7 +739,7 @@ fun HomeCustomizationScreen(
                 key = { _, rowId -> "home_info_row_${rowId.name}" },
             ) { _, rowId ->
                 SettingsSwitchWidget(
-                    title = stringResource(infoRowTitleRes(rowId)),
+                    title = appStringResource(infoRowTitleRes(rowId)),
                     iconPlaceholder = false,
                     checked = layout.isInfoRowVisible(rowId),
                     onCheckedChange = { visible ->
@@ -817,12 +817,12 @@ private fun BannerTextEditDialog(
         onDismissRequest = onDismiss,
         title = title,
         confirmAction = CouiDialogAction(
-            text = stringResource(R.string.confirm),
+            text = appStringResource(R.string.confirm),
             onClick = { onSave(draft) },
             style = CouiButtonStyle.Primary,
         ),
         dismissAction = CouiDialogAction(
-            text = stringResource(R.string.cancel),
+            text = appStringResource(R.string.cancel),
             onClick = onDismiss,
         ),
         backdrop = backdrop,

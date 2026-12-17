@@ -59,8 +59,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,6 +88,8 @@ import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SettingsDropdownWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.strings.appPluralStringResource
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurEffect
@@ -118,7 +118,7 @@ fun AddRepositoryScreen() {
         ),
     )
     val apiTypes = listOf(RepositoryApiType.KERNEL_SU, RepositoryApiType.MMRL)
-    val apiTypeLabels = apiTypes.map { stringResource(it.resId) }
+    val apiTypeLabels = apiTypes.map { appStringResource(it.resId) }
     val addForm = rememberCustomDialog { dismiss ->
         val urlField = rememberTextFieldState(initialText = state.url)
         LaunchedEffect(urlField) {
@@ -134,7 +134,7 @@ fun AddRepositoryScreen() {
         }
         AlertDialog(
             onDismissRequest = dismissAddForm,
-            title = { Text(stringResource(R.string.repo_add_repository)) },
+            title = { Text(appStringResource(R.string.repo_add_repository)) },
             text = {
                 CompositionLocalProvider(LocalBackgroundBlurProvided provides true) {
                     SegmentedColumn(
@@ -143,7 +143,7 @@ fun AddRepositoryScreen() {
                     ) {
                         item {
                             SettingsDropdownWidget(
-                                title = stringResource(R.string.repo_api_type),
+                                title = appStringResource(R.string.repo_api_type),
                                 description = apiTypeLabels[apiTypes.indexOf(state.apiType)],
                                 iconPlaceholder = false,
                                 enabled = !state.busy,
@@ -156,7 +156,7 @@ fun AddRepositoryScreen() {
                         item {
                             SettingsTextFieldWidget(
                                 state = urlField,
-                                title = stringResource(R.string.repo_server_url),
+                                title = appStringResource(R.string.repo_server_url),
                                 error = state.error?.let { repositoryErrorText(it) }.orEmpty(),
                                 enabled = !state.busy,
                                 renderBackgroundBlur = false,
@@ -174,7 +174,7 @@ fun AddRepositoryScreen() {
                 val loading = state.addingUrl == state.url
                 FilledTonalButton(onClick = { viewModel.add() }, modifier = Modifier, enabled = state.url.isNotBlank() && !state.busy && !loading) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text(text = stringResource(R.string.add), modifier = Modifier.alpha(if (loading) 0f else 1f))
+                        Text(text = appStringResource(R.string.add), modifier = Modifier.alpha(if (loading) 0f else 1f))
                         if (loading) {
                             Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
                                 LoadingIndicator(Modifier.size(20.dp))
@@ -185,7 +185,7 @@ fun AddRepositoryScreen() {
             },
             dismissButton = {
                 TextButton(onClick = dismissAddForm, enabled = !state.busy) {
-                    Text(stringResource(R.string.cancel))
+                    Text(appStringResource(R.string.cancel))
                 }
             },
         )
@@ -215,7 +215,7 @@ fun AddRepositoryScreen() {
                 modifier = Modifier.blurEffect(),
                 title = {
                     Text(
-                        text = stringResource(R.string.repo_configure),
+                        text = appStringResource(R.string.repo_configure),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -264,7 +264,7 @@ fun AddRepositoryScreen() {
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(Icons.TwoTone.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Text(stringResource(R.string.repo_add_repository), modifier = Modifier.padding(start = 8.dp))
+                    Text(appStringResource(R.string.repo_add_repository), modifier = Modifier.padding(start = 8.dp))
                 }
             }
             items(state.sources, key = { it.url }) { source ->
@@ -317,7 +317,7 @@ internal fun RepositorySourceItem(
         }
         if (failed) {
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.repo_refresh_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text(appStringResource(R.string.repo_refresh_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         if (source.moduleCount != null || source.isBuiltIn) {
             Spacer(Modifier.height(8.dp))
@@ -330,7 +330,7 @@ internal fun RepositorySourceItem(
                 Column(Modifier.weight(1f)) {
                     source.moduleCount?.let { count ->
                         Text(
-                            pluralStringResource(R.plurals.repo_module_count, count, count),
+                            appPluralStringResource(R.plurals.repo_module_count, count, count),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -338,7 +338,7 @@ internal fun RepositorySourceItem(
                 }
                 if (source.isBuiltIn) {
                     Text(
-                        stringResource(R.string.repo_built_in),
+                        appStringResource(R.string.repo_built_in),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -359,28 +359,28 @@ private fun RepositoryActions(
     var expanded by remember { mutableStateOf(false) }
     val confirm = rememberConfirmDialog()
     val scope = rememberCoroutineScope()
-    val removeTitle = stringResource(R.string.repo_remove)
-    val removeMessage = stringResource(R.string.repo_remove_message, source.displayName) + "\n\n" + source.url
-    val removeAction = stringResource(R.string.repo_remove_action)
-    val cancel = stringResource(R.string.cancel)
+    val removeTitle = appStringResource(R.string.repo_remove)
+    val removeMessage = appStringResource(R.string.repo_remove_message, source.displayName) + "\n\n" + source.url
+    val removeAction = appStringResource(R.string.repo_remove_action)
+    val cancel = appStringResource(R.string.cancel)
     var name by rememberSaveable(source.url) { mutableStateOf(source.displayName) }
     val edit = rememberCustomDialog { dismiss ->
         AlertDialog(
             onDismissRequest = { if (!busy) dismiss() },
-            title = { Text(stringResource(R.string.repo_edit_name)) },
+            title = { Text(appStringResource(R.string.repo_edit_name)) },
             text = {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(100) },
-                    label = { Text(stringResource(R.string.repo_display_name)) },
-                    supportingText = { Text(stringResource(R.string.repo_display_name_hint)) },
+                    label = { Text(appStringResource(R.string.repo_display_name)) },
+                    supportingText = { Text(appStringResource(R.string.repo_display_name_hint)) },
                     singleLine = true,
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
-                TextButton(onClick = { onRename(name, dismiss) }, enabled = !busy) { Text(stringResource(R.string.repo_save_name)) }
+                TextButton(onClick = { onRename(name, dismiss) }, enabled = !busy) { Text(appStringResource(R.string.repo_save_name)) }
             },
             dismissButton = {
                 TextButton(onClick = dismiss, enabled = !busy) { Text(cancel) }
@@ -388,10 +388,10 @@ private fun RepositoryActions(
         )
     }
     val anchor = rememberCouiMenuAnchor()
-    val editLabel = stringResource(R.string.repo_edit_name)
+    val editLabel = appStringResource(R.string.repo_edit_name)
     Box(modifier = Modifier.couiMenuAnchor(anchor)) {
         IconButton(onClick = { expanded = true }, enabled = !busy, modifier = Modifier.size(48.dp)) {
-            ManagerMoreIcon(contentDescription = stringResource(R.string.repo_actions))
+            ManagerMoreIcon(contentDescription = appStringResource(R.string.repo_actions))
         }
         CouiMenu(
             anchor = anchor,

@@ -45,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.itos.coui.button.CouiButtonStyle
@@ -70,6 +69,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
@@ -93,15 +93,15 @@ fun NomountScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val pullRefreshState = rememberPullToRefreshState()
 
-    val modeChangedMessage = stringResource(R.string.mount_mode_changed_reboot)
-    val injectSuccessFormat = stringResource(R.string.nomount_inject_success)
-    val clearSuccessMessage = stringResource(R.string.nomount_clear_success)
-    val clearConfirmTitle = stringResource(R.string.nomount_clear_confirm_title)
-    val clearConfirmMessage = stringResource(R.string.nomount_clear_confirm_message)
-    val hotLoadFormat = stringResource(R.string.nomount_hot_load_success)
-    val hotUnloadFormat = stringResource(R.string.nomount_hot_unload_success)
-    val confirmLabel = stringResource(android.R.string.ok)
-    val cancelLabel = stringResource(android.R.string.cancel)
+    val modeChangedMessage = appStringResource(R.string.mount_mode_changed_reboot)
+    val injectSuccessFormat = appStringResource(R.string.nomount_inject_success)
+    val clearSuccessMessage = appStringResource(R.string.nomount_clear_success)
+    val clearConfirmTitle = appStringResource(R.string.nomount_clear_confirm_title)
+    val clearConfirmMessage = appStringResource(R.string.nomount_clear_confirm_message)
+    val hotLoadFormat = appStringResource(R.string.nomount_hot_load_success)
+    val hotUnloadFormat = appStringResource(R.string.nomount_hot_unload_success)
+    val confirmLabel = appStringResource(android.R.string.ok)
+    val cancelLabel = appStringResource(android.R.string.cancel)
 
     LaunchedEffect(Unit) {
         viewModel.refresh(showIndicator = false)
@@ -123,7 +123,7 @@ fun NomountScreen(
     Scaffold(
         topBar = {
             AppTopAppBar(
-                title = { Text(stringResource(R.string.nomount_title)) },
+                title = { Text(appStringResource(R.string.nomount_title)) },
                 navigationIcon = {
                     AppBackButton(onClick = { navigator.pop() })
                 },
@@ -131,7 +131,7 @@ fun NomountScreen(
                     TopBarIconPill(onClick = { viewModel.refresh(showIndicator = true) }) {
                         Icon(
                             imageVector = Icons.TwoTone.Refresh,
-                            contentDescription = stringResource(R.string.nomount_refresh),
+                            contentDescription = appStringResource(R.string.nomount_refresh),
                         )
                     }
                 },
@@ -157,17 +157,17 @@ fun NomountScreen(
             val mount = uiState.mountStatus
             val nomount = uiState.nomountStatus
             val driverStateLabel = when (nomount.driverState) {
-                NomountDriverState.READY -> stringResource(R.string.nomount_driver_ready)
-                NomountDriverState.OUTDATED -> stringResource(R.string.nomount_driver_outdated)
-                NomountDriverState.ABSENT -> stringResource(R.string.nomount_driver_absent)
-                NomountDriverState.UNKNOWN -> stringResource(R.string.nomount_driver_unknown)
+                NomountDriverState.READY -> appStringResource(R.string.nomount_driver_ready)
+                NomountDriverState.OUTDATED -> appStringResource(R.string.nomount_driver_outdated)
+                NomountDriverState.ABSENT -> appStringResource(R.string.nomount_driver_absent)
+                NomountDriverState.UNKNOWN -> appStringResource(R.string.nomount_driver_unknown)
             }
             val modeOptions = listOf(
-                stringResource(R.string.mount_mode_builtin_nomount),
-                stringResource(R.string.mount_mode_metamodule),
+                appStringResource(R.string.mount_mode_builtin_nomount),
+                appStringResource(R.string.mount_mode_metamodule),
             )
             val selectedModeIndex = if (mount.configuredMode == MountBackendMode.NOMOUNT) 0 else 1
-            val nomountModulesTitle = stringResource(R.string.nomount_modules_section)
+            val nomountModulesTitle = appStringResource(R.string.nomount_modules_section)
 
             PullToRefreshBox(
                 state = pullRefreshState,
@@ -228,7 +228,7 @@ fun NomountScreen(
                                     .padding(horizontal = ScreenEdgePadding)
                                     .padding(bottom = 12.dp),
                                 color = MaterialTheme.colorScheme.secondaryContainer,
-                                message = stringResource(R.string.nomount_deferred_notice, nomount.deferredTo),
+                                message = appStringResource(R.string.nomount_deferred_notice, nomount.deferredTo),
                                 icon = {
                                     Icon(
                                         imageVector = Icons.TwoTone.Info,
@@ -242,13 +242,13 @@ fun NomountScreen(
 
                     item {
                         SegmentedColumn(
-                            title = stringResource(R.string.mount_mode_section_title),
+                            title = appStringResource(R.string.mount_mode_section_title),
                             content = {
                                 item {
                                     SettingsDropdownWidget(
                                         icon = Icons.TwoTone.Layers,
-                                        title = stringResource(R.string.mount_mode_title),
-                                        description = stringResource(R.string.mount_mode_summary),
+                                        title = appStringResource(R.string.mount_mode_title),
+                                        description = appStringResource(R.string.mount_mode_summary),
                                         choice = selectedModeIndex,
                                         data = modeOptions,
                                         enabled = !uiState.isOperating,
@@ -267,25 +267,25 @@ fun NomountScreen(
 
                                 item {
                                     val metaSummary = when {
-                                        mount.nomountMetaEmulated -> stringResource(R.string.nomount_virtual_meta_active)
+                                        mount.nomountMetaEmulated -> appStringResource(R.string.nomount_virtual_meta_active)
 
-                                        !mount.metamoduleId.isNullOrBlank() -> stringResource(
+                                        !mount.metamoduleId.isNullOrBlank() -> appStringResource(
                                             R.string.nomount_external_meta_active,
                                             mount.metamoduleId,
                                         )
 
-                                        else -> stringResource(R.string.nomount_no_meta_active)
+                                        else -> appStringResource(R.string.nomount_no_meta_active)
                                     }
                                     SettingsBaseWidget(
                                         icon = Icons.TwoTone.Extension,
-                                        title = stringResource(R.string.nomount_meta_emulation_title),
+                                        title = appStringResource(R.string.nomount_meta_emulation_title),
                                         description = metaSummary,
                                         onClick = {},
                                     )
                                 }
 
                                 item {
-                                    val bootProviderText = mount.bootProvider ?: stringResource(R.string.nomount_none)
+                                    val bootProviderText = mount.bootProvider ?: appStringResource(R.string.nomount_none)
                                     val bootSummary = if (mount.targetCount != null) {
                                         "$bootProviderText · ${mount.bootResult} (${mount.targetCount})"
                                     } else {
@@ -293,7 +293,7 @@ fun NomountScreen(
                                     }
                                     SettingsBaseWidget(
                                         icon = Icons.TwoTone.Storage,
-                                        title = stringResource(R.string.nomount_boot_status_title),
+                                        title = appStringResource(R.string.nomount_boot_status_title),
                                         description = bootSummary,
                                         onClick = {},
                                     )
@@ -305,20 +305,20 @@ fun NomountScreen(
                     item {
                         Spacer(Modifier.height(12.dp))
                         SegmentedColumn(
-                            title = stringResource(R.string.nomount_driver_section),
+                            title = appStringResource(R.string.nomount_driver_section),
                             content = {
                                 item {
                                     val versionPart = nomount.driverVersion?.let { " ($it)" }.orEmpty()
                                     val kindPart = nomount.driverKind?.let { " · $it" }.orEmpty()
                                     SettingsBaseWidget(
                                         icon = Icons.TwoTone.Memory,
-                                        title = stringResource(R.string.nomount_driver_state_title),
+                                        title = appStringResource(R.string.nomount_driver_state_title),
                                         description = "$driverStateLabel$versionPart$kindPart",
                                         onClick = {},
                                     ) {
                                         StatusTagCoui(
                                             label = if (nomount.apiOk) {
-                                                stringResource(R.string.nomount_api_ok)
+                                                appStringResource(R.string.nomount_api_ok)
                                             } else {
                                                 driverStateLabel
                                             },
@@ -340,8 +340,8 @@ fun NomountScreen(
                                     val kernelText = nomount.kernelRules?.let { " · kernel: $it" }.orEmpty()
                                     SettingsBaseWidget(
                                         icon = Icons.TwoTone.Rule,
-                                        title = stringResource(R.string.nomount_rules_title),
-                                        description = stringResource(
+                                        title = appStringResource(R.string.nomount_rules_title),
+                                        description = appStringResource(
                                             R.string.nomount_rules_summary,
                                             nomount.rulesApplied,
                                             nomount.rulesExpected,
@@ -353,14 +353,14 @@ fun NomountScreen(
                                 item {
                                     val excludedCount = nomount.uids.size
                                     val isolatedText = if (nomount.isolatedBlocked) {
-                                        stringResource(R.string.nomount_isolated_blocked_tag)
+                                        appStringResource(R.string.nomount_isolated_blocked_tag)
                                     } else {
-                                        stringResource(R.string.nomount_isolated_allowed_tag)
+                                        appStringResource(R.string.nomount_isolated_allowed_tag)
                                     }
                                     SettingsJumpPageWidget(
                                         icon = Icons.TwoTone.FilterAlt,
-                                        title = stringResource(R.string.nomount_exclusions_title),
-                                        description = stringResource(
+                                        title = appStringResource(R.string.nomount_exclusions_title),
+                                        description = appStringResource(
                                             R.string.nomount_exclusions_summary,
                                             excludedCount,
                                             isolatedText,
@@ -395,7 +395,7 @@ fun NomountScreen(
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp),
                                 )
-                                Text(stringResource(R.string.nomount_inject_action))
+                                Text(appStringResource(R.string.nomount_inject_action))
                             }
 
                             ManagerActionButton(
@@ -421,7 +421,7 @@ fun NomountScreen(
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp),
                                 )
-                                Text(stringResource(R.string.nomount_clear_action))
+                                Text(appStringResource(R.string.nomount_clear_action))
                             }
                         }
                     }
@@ -438,7 +438,7 @@ fun NomountScreen(
                             SettingsBaseWidget(
                                 icon = Icons.TwoTone.Build,
                                 title = entry.id,
-                                description = stringResource(R.string.nomount_module_rules_count, entry.rules),
+                                description = appStringResource(R.string.nomount_module_rules_count, entry.rules),
                                 onClick = {},
                             ) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -451,7 +451,7 @@ fun NomountScreen(
                                             }
                                         },
                                     ) {
-                                        Text(stringResource(R.string.nomount_hot_load))
+                                        Text(appStringResource(R.string.nomount_hot_load))
                                     }
                                     ManagerActionButton(
                                         style = CouiButtonStyle.Transparent,
@@ -462,7 +462,7 @@ fun NomountScreen(
                                             }
                                         },
                                     ) {
-                                        Text(stringResource(R.string.nomount_hot_unload))
+                                        Text(appStringResource(R.string.nomount_hot_unload))
                                     }
                                 }
                             }
@@ -476,11 +476,11 @@ fun NomountScreen(
                                 item {
                                     SettingsBaseWidget(
                                         icon = Icons.TwoTone.Shield,
-                                        title = stringResource(R.string.nomount_assets_title),
+                                        title = appStringResource(R.string.nomount_assets_title),
                                         description = if (mount.nomountAssetsAvailable) {
-                                            stringResource(R.string.nomount_assets_available)
+                                            appStringResource(R.string.nomount_assets_available)
                                         } else {
-                                            stringResource(R.string.nomount_assets_missing)
+                                            appStringResource(R.string.nomount_assets_missing)
                                         },
                                         onClick = {},
                                     )

@@ -49,7 +49,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -78,6 +77,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.ThemeConfig
@@ -118,12 +118,12 @@ fun AppProfileScreen(
     val appGroup = uiState.appGroup
     val appLabel = appGroup?.mainApp?.label ?: packageName
     val isSpecial = appGroup?.isWebViewZygote == true
-    val failToUpdateAppProfile = stringResource(R.string.failed_to_update_app_profile).format(
+    val failToUpdateAppProfile = appStringResource(R.string.failed_to_update_app_profile).format(
         appLabel,
     )
     val failToUpdateSepolicy =
-        stringResource(R.string.failed_to_update_sepolicy).format(appLabel)
-    val suNotAllowed = stringResource(R.string.su_not_allowed).format(appLabel)
+        appStringResource(R.string.failed_to_update_sepolicy).format(appLabel)
+    val suNotAllowed = appStringResource(R.string.su_not_allowed).format(appLabel)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collectLatest { event ->
@@ -247,7 +247,7 @@ private fun AppProfileInner(
     val cardConfig: CardConfig = koinInject()
     val themeConfig: ThemeConfig = koinInject()
     val isRootGranted = !isSpecial && profile.allowSu
-    val affectedApplicationsTitle = stringResource(R.string.affected_applications)
+    val affectedApplicationsTitle = appStringResource(R.string.affected_applications)
     val currentAppIcon by rememberUpdatedState(appIcon)
     val iconContent = remember { movableContentOf { currentAppIcon() } }
 
@@ -278,9 +278,9 @@ private fun AppProfileInner(
                     },
                     choice = -1,
                     data = listOf(
-                        stringResource(id = R.string.launch_app),
-                        stringResource(id = R.string.force_stop_app),
-                        stringResource(id = R.string.restart_app),
+                        appStringResource(id = R.string.launch_app),
+                        appStringResource(id = R.string.force_stop_app),
+                        appStringResource(id = R.string.restart_app),
                     ),
                 ) { choice ->
                     when (choice) {
@@ -308,7 +308,7 @@ private fun AppProfileInner(
                 {
                     SettingsSwitchWidget(
                         icon = Icons.TwoTone.Security,
-                        title = stringResource(id = R.string.superuser),
+                        title = appStringResource(id = R.string.superuser),
                         checked = isRootGranted,
                         onCheckedChange = { onProfileChange(profile.copy(allowSu = it)) },
                     )
@@ -389,8 +389,8 @@ private fun AppProfileInner(
                                             item {
                                                 SettingsJumpPageWidget(
                                                     icon = Icons.TwoTone.Edit,
-                                                    title = stringResource(R.string.manage_app_profile),
-                                                    description = stringResource(R.string.settings_profile_template_summary),
+                                                    title = appStringResource(R.string.manage_app_profile),
+                                                    description = appStringResource(R.string.settings_profile_template_summary),
                                                     onClick = {
                                                         onManageTemplate()
                                                     },
@@ -508,7 +508,7 @@ private enum class Mode(@param:StringRes private val res: Int) {
     ;
 
     val text: String
-        @Composable get() = stringResource(res)
+        @Composable get() = appStringResource(res)
 }
 
 @Composable
@@ -521,7 +521,7 @@ private fun ProfileBox(
         SettingsBaseWidget(
             icon = Icons.TwoTone.AccountCircle,
             iconColor = MaterialTheme.colorScheme.onSurface,
-            title = stringResource(R.string.profile),
+            title = appStringResource(R.string.profile),
             description = mode.text,
             isOnBackground = false,
             containerColor = Color.Transparent,
@@ -539,7 +539,7 @@ private fun ProfileBox(
                 onClick = { onModeChange(Mode.Default) },
                 label = {
                     Text(
-                        text = stringResource(R.string.profile_default),
+                        text = appStringResource(R.string.profile_default),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 },
@@ -552,7 +552,7 @@ private fun ProfileBox(
                     onClick = { onModeChange(Mode.Template) },
                     label = {
                         Text(
-                            text = stringResource(R.string.profile_template),
+                            text = appStringResource(R.string.profile_template),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     },
@@ -565,7 +565,7 @@ private fun ProfileBox(
                 onClick = { onModeChange(Mode.Custom) },
                 label = {
                     Text(
-                        text = stringResource(R.string.profile_custom),
+                        text = appStringResource(R.string.profile_custom),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 },

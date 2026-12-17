@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.mikepenz.aboutlibraries.Libs
@@ -57,6 +56,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.screen.LabelText
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurEffect
@@ -95,7 +95,7 @@ fun OpenSourceLicenseScreen() {
         topBar = {
             AppTopAppBar(
                 title = {
-                    Text(text = stringResource(id = R.string.open_source_license))
+                    Text(text = appStringResource(id = R.string.open_source_license))
                 },
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
@@ -142,7 +142,7 @@ fun OpenSourceLicenseScreen() {
                 onDismissRequest = { selectedLibrary = null },
                 confirmButton = {
                     Button(onClick = { selectedLibrary = null }) {
-                        Text(stringResource(R.string.close))
+                        Text(appStringResource(R.string.close))
                     }
                 },
                 dismissButton = {
@@ -150,7 +150,7 @@ fun OpenSourceLicenseScreen() {
                         OutlinedButton(onClick = {
                             uriHandler.openUri(url!!)
                         }) {
-                            Text(stringResource(R.string.visit_home_page))
+                            Text(appStringResource(R.string.visit_home_page))
                         }
                     }
                 },
@@ -182,7 +182,7 @@ fun OpenSourceLicenseScreen() {
                                     )
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                message = stringResource(
+                                message = appStringResource(
                                     R.string.license,
                                     library.licenses.joinToString(separator = ", ") { it.name },
                                 ),
@@ -219,7 +219,7 @@ fun OpenSourceLicenseScreen() {
 
                                     Text(
                                         text = license.licenseContent
-                                            ?: stringResource(R.string.no_license_text),
+                                            ?: appStringResource(R.string.no_license_text),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

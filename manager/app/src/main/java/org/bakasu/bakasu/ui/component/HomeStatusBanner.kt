@@ -42,7 +42,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,6 +60,7 @@ import org.bakasu.bakasu.ui.component.coui.ManagerActionButton
 import org.bakasu.bakasu.ui.component.coui.StatusTagCoui
 import org.bakasu.bakasu.ui.component.coui.couiCardSurface
 import org.bakasu.bakasu.ui.component.coui.rememberCouiTextStyle
+import org.bakasu.bakasu.ui.strings.appStringResource
 
 @Immutable
 data class HomeStatusBannerData(
@@ -173,7 +173,7 @@ fun HomeQuickStatsRow(
     ) {
         QuickStatTile(
             icon = Icons.TwoTone.AdminPanelSettings,
-            label = stringResource(R.string.superuser),
+            label = appStringResource(R.string.superuser),
             value = superuserCount.toString(),
             isOnBackground = isOnBackground,
             onClick = onClickSuperuser,
@@ -181,7 +181,7 @@ fun HomeQuickStatsRow(
         )
         QuickStatTile(
             icon = Icons.TwoTone.Extension,
-            label = stringResource(R.string.module),
+            label = appStringResource(R.string.module),
             value = moduleCount.toString(),
             isOnBackground = isOnBackground,
             onClick = onClickModules,
@@ -220,11 +220,11 @@ private fun resolveStatusVisuals(
         data.isWorking -> {
             icon = Icons.TwoTone.TaskAlt
             defaultTitle = if (data.isSafeMode) {
-                stringResource(R.string.safe_mode)
+                appStringResource(R.string.safe_mode)
             } else {
-                stringResource(R.string.home_working)
+                appStringResource(R.string.home_working)
             }
-            defaultSubtitle = stringResource(
+            defaultSubtitle = appStringResource(
                 R.string.home_short_info,
                 data.superuserCount,
                 data.moduleCount,
@@ -237,8 +237,8 @@ private fun resolveStatusVisuals(
 
         data.isGkiSupported -> {
             icon = Icons.TwoTone.Warning
-            defaultTitle = stringResource(R.string.home_not_installed)
-            defaultSubtitle = stringResource(R.string.home_click_to_install)
+            defaultTitle = appStringResource(R.string.home_not_installed)
+            defaultSubtitle = appStringResource(R.string.home_click_to_install)
             containerColor = MaterialTheme.colorScheme.errorContainer
             defaultContentColor = MaterialTheme.colorScheme.onErrorContainer
             defaultSecondaryColor = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.80f)
@@ -247,8 +247,8 @@ private fun resolveStatusVisuals(
 
         else -> {
             icon = Icons.TwoTone.Block
-            defaultTitle = stringResource(R.string.home_unsupported)
-            defaultSubtitle = stringResource(R.string.home_unsupported_reason)
+            defaultTitle = appStringResource(R.string.home_unsupported)
+            defaultSubtitle = appStringResource(R.string.home_unsupported_reason)
             containerColor = MaterialTheme.colorScheme.errorContainer
             defaultContentColor = MaterialTheme.colorScheme.onErrorContainer
             defaultSecondaryColor = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.80f)
@@ -260,7 +260,7 @@ private fun resolveStatusVisuals(
         buildList {
             add(if (data.isLkmMode) "LKM" else "Built-in")
             if (data.isLateLoadMode) {
-                add(stringResource(R.string.jailbreak_mode))
+                add(appStringResource(R.string.jailbreak_mode))
             }
             if (data.architecture.isNotBlank() && data.architecture != "aarch64") {
                 add(data.architecture)
@@ -396,7 +396,7 @@ private fun ClassicStatusBanner(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.home_jailbreak),
+                        text = appStringResource(R.string.home_jailbreak),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
@@ -525,7 +525,7 @@ private fun HeroStatusBanner(
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                     ) {
                         Text(
-                            text = stringResource(R.string.home_jailbreak),
+                            text = appStringResource(R.string.home_jailbreak),
                             style = MaterialTheme.typography.labelLarge,
                         )
                     }
@@ -642,7 +642,7 @@ private fun GridSplitStatusBanner(
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                         ) {
                             Text(
-                                text = stringResource(R.string.home_jailbreak),
+                                text = appStringResource(R.string.home_jailbreak),
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         }
@@ -659,7 +659,7 @@ private fun GridSplitStatusBanner(
         ) {
             QuickStatTile(
                 icon = Icons.TwoTone.AdminPanelSettings,
-                label = stringResource(R.string.superuser),
+                label = appStringResource(R.string.superuser),
                 value = data.superuserCount.toString(),
                 isOnBackground = isOnBackground,
                 onClick = onClickSuperuser,
@@ -669,7 +669,7 @@ private fun GridSplitStatusBanner(
             )
             QuickStatTile(
                 icon = Icons.TwoTone.Extension,
-                label = stringResource(R.string.module),
+                label = appStringResource(R.string.module),
                 value = data.moduleCount.toString(),
                 isOnBackground = isOnBackground,
                 onClick = onClickModules,
@@ -762,7 +762,7 @@ private fun ImmersivePillStatusBanner(
                         .padding(12.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.home_jailbreak),
+                        text = appStringResource(R.string.home_jailbreak),
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }

@@ -47,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -69,6 +68,7 @@ import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Navigator
 import org.bakasu.bakasu.ui.navigation.Route
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurEffect
@@ -100,11 +100,11 @@ fun AppProfileTemplateScreen() {
     val context = LocalContext.current
     val clipboardManager = context.getSystemService<ClipboardManager>()
     val appProfileTemplateImportEmpty =
-        stringResource(R.string.app_profile_template_import_empty)
+        appStringResource(R.string.app_profile_template_import_empty)
     val appProfileTemplateImportSuccess =
-        stringResource(R.string.app_profile_template_import_success)
+        appStringResource(R.string.app_profile_template_import_success)
     val appProfileTemplateExportEmpty =
-        stringResource(R.string.app_profile_template_export_empty)
+        appStringResource(R.string.app_profile_template_export_empty)
 
     LaunchedEffect(viewModel, clipboardManager) {
         viewModel.events.collect { event ->
@@ -182,7 +182,7 @@ fun AppProfileTemplateScreen() {
                 modifier = Modifier.padding(WindowInsets.navigationBars.asPaddingValues()),
                 expanded = true,
                 size = 52.dp,
-                label = stringResource(id = R.string.app_profile_template_create),
+                label = appStringResource(id = R.string.app_profile_template_create),
                 onClick = {
                     navigator.navigateForResult(
                         Route.TemplateEditor(
@@ -317,12 +317,12 @@ private fun TemplateItem(
                 )
                 if (template.local) {
                     LabelText(
-                        label = stringResource(R.string.local),
+                        label = appStringResource(R.string.local),
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     )
                 } else {
                     LabelText(
-                        label = stringResource(R.string.remote),
+                        label = appStringResource(R.string.remote),
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     )
                 }
@@ -352,7 +352,7 @@ private fun TopBar(
 ) {
     AppTopAppBar(
         title = {
-            Text(stringResource(R.string.settings_profile_template))
+            Text(appStringResource(R.string.settings_profile_template))
         },
         navigationIcon = {
             AppBackButton(
@@ -363,14 +363,14 @@ private fun TopBar(
             TopBarIconPill(onClick = onSync) {
                 Icon(
                     Icons.TwoTone.Sync,
-                    contentDescription = stringResource(id = R.string.app_profile_template_sync),
+                    contentDescription = appStringResource(id = R.string.app_profile_template_sync),
                 )
             }
 
             var showDropdown by remember { mutableStateOf(false) }
             val items = listOf(
-                CouiMenuItem(value = 0, text = stringResource(id = R.string.app_profile_import_from_clipboard)),
-                CouiMenuItem(value = 1, text = stringResource(id = R.string.app_profile_export_to_clipboard)),
+                CouiMenuItem(value = 0, text = appStringResource(id = R.string.app_profile_import_from_clipboard)),
+                CouiMenuItem(value = 1, text = appStringResource(id = R.string.app_profile_export_to_clipboard)),
             )
             ManagerTopBarMenu(
                 expanded = showDropdown,
@@ -384,7 +384,7 @@ private fun TopBar(
             ) {
                 Icon(
                     imageVector = Icons.TwoTone.ImportExport,
-                    contentDescription = stringResource(id = R.string.app_profile_import_export),
+                    contentDescription = appStringResource(id = R.string.app_profile_import_export),
                 )
             }
         },

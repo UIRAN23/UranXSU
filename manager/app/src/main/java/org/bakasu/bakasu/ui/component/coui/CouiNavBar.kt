@@ -61,7 +61,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -89,6 +88,7 @@ import com.itos.coui.shape.CouiShape
 import com.itos.coui.theme.CouiPresets
 import com.itos.coui.theme.CouiTheme
 import org.bakasu.bakasu.ui.screen.BottomBarDestination
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
@@ -444,7 +444,7 @@ private fun CouiNavRow(
                 Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = if (active) destination.iconSelected else destination.iconNotSelected,
-                        contentDescription = stringResource(destination.label),
+                        contentDescription = appStringResource(destination.label),
                         tint = tint,
                         modifier = Modifier.size(22.dp),
                     )
@@ -458,7 +458,7 @@ private fun CouiNavRow(
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = stringResource(destination.label),
+                    text = appStringResource(destination.label),
                     color = tint,
                     fontSize = 10.sp,
                     lineHeight = 12.sp,
@@ -536,7 +536,7 @@ fun CouiNavigationRail(
                     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = if (selected) destination.iconSelected else destination.iconNotSelected,
-                            contentDescription = stringResource(destination.label),
+                            contentDescription = appStringResource(destination.label),
                             tint = tint,
                             modifier = Modifier.size(22.dp),
                         )
@@ -550,7 +550,7 @@ fun CouiNavigationRail(
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = stringResource(destination.label),
+                        text = appStringResource(destination.label),
                         color = tint,
                         fontSize = 10.sp,
                         lineHeight = 12.sp,

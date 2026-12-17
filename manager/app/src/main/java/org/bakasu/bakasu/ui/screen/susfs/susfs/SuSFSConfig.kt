@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -55,6 +54,7 @@ import org.bakasu.bakasu.ui.screen.susfs.subpages.SusKstatTab
 import org.bakasu.bakasu.ui.screen.susfs.subpages.SusMapTab
 import org.bakasu.bakasu.ui.screen.susfs.subpages.SusPathTab
 import org.bakasu.bakasu.ui.screen.susfs.subpages.SusPathUidFilterTab
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
@@ -82,7 +82,7 @@ fun SuSFSConfigScreen() {
     var isRefreshing by remember { mutableStateOf(false) }
     var configEnabled by remember { mutableStateOf<Boolean?>(null) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val operationFailedMsg = stringResource(R.string.susfs_operation_failed)
+    val operationFailedMsg = appStringResource(R.string.susfs_operation_failed)
     val pullRefreshState = rememberPullToRefreshState()
     val refreshCoordinator = remember(coroutineScope, configHelper) {
         SuSFSRefreshCoordinator(coroutineScope, configHelper)
@@ -131,7 +131,7 @@ fun SuSFSConfigScreen() {
     val subpages = listOf(
         SuSFSConfigSubpage(
             requirePersist = false,
-            title = stringResource(R.string.susfs_tab_status),
+            title = appStringResource(R.string.susfs_tab_status),
         ) { innerPadding, nestedScrollConnection ->
             StatusTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -145,7 +145,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_tab_standard),
+            title = appStringResource(R.string.susfs_tab_standard),
         ) { innerPadding, nestedScrollConnection ->
             StandardFeaturesTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -155,7 +155,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_tab_sus_path),
+            title = appStringResource(R.string.susfs_tab_sus_path),
         ) { innerPadding, nestedScrollConnection ->
             SusPathTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -165,7 +165,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_tab_sus_kstat),
+            title = appStringResource(R.string.susfs_tab_sus_kstat),
         ) { innerPadding, nestedScrollConnection ->
             SusKstatTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -175,7 +175,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_tab_open_redirect),
+            title = appStringResource(R.string.susfs_tab_open_redirect),
         ) { innerPadding, nestedScrollConnection ->
             OpenRedirectTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -185,7 +185,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_tab_sus_map),
+            title = appStringResource(R.string.susfs_tab_sus_map),
         ) { innerPadding, nestedScrollConnection ->
             SusMapTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -195,7 +195,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_priority_uid_filter_title),
+            title = appStringResource(R.string.susfs_priority_uid_filter_title),
         ) { innerPadding, nestedScrollConnection ->
             PriorityUidFilterTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -205,7 +205,7 @@ fun SuSFSConfigScreen() {
         },
         SuSFSConfigSubpage(
             requirePersist = true,
-            title = stringResource(R.string.susfs_sus_path_uid_filter_title),
+            title = appStringResource(R.string.susfs_sus_path_uid_filter_title),
         ) { innerPadding, nestedScrollConnection ->
             SusPathUidFilterTab(
                 nestedScrollConnection = nestedScrollConnection,
@@ -242,7 +242,7 @@ fun SuSFSConfigScreen() {
         topBar = {
             AppTopAppBar(
                 title = {
-                    Text(stringResource(R.string.susfs_config_title))
+                    Text(appStringResource(R.string.susfs_config_title))
                 },
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {

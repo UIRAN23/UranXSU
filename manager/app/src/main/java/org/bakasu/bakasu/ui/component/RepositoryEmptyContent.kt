@@ -14,18 +14,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.RepositoryFailure
+import org.bakasu.bakasu.ui.strings.appStringResource
 
 @Composable
 fun repositoryErrorText(failure: RepositoryFailure): String {
-    val reason = stringResource(
+    val reason = appStringResource(
         failure.reason.error,
     )
-    return failure.httpStatus?.let { stringResource(R.string.repo_error_http, reason, it) } ?: reason
+    return failure.httpStatus?.let { appStringResource(R.string.repo_error_http, reason, it) } ?: reason
 }
 
 @Composable

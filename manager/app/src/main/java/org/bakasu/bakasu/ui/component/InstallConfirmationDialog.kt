@@ -41,7 +41,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -60,6 +59,7 @@ import org.bakasu.bakasu.domain.usecase.GetModuleReleaseDetailsUseCase
 import org.bakasu.bakasu.domain.usecase.IsModuleUriAccessibleUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveAssetDownloadUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveDownloadUseCase
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.LocalPermissionRequestInterface
 import org.bakasu.bakasu.ui.util.downloader.download
 import org.bakasu.bakasu.ui.util.downloader.downloadFailureMessage
@@ -82,9 +82,9 @@ fun rememberRepositoryInstallDialog(): (CatalogModule, ModuleReleaseAsset, () ->
     val scope = rememberCoroutineScope()
     val dialog = rememberConfirmDialog()
     val loading = rememberLoadingDialog()
-    val title = stringResource(R.string.confirm_install_module_title)
-    val downloading = stringResource(R.string.module_downloading)
-    val downloadingScript = stringResource(R.string.script_downloading)
+    val title = appStringResource(R.string.confirm_install_module_title)
+    val downloading = appStringResource(R.string.module_downloading)
+    val downloadingScript = appStringResource(R.string.script_downloading)
     var busy by remember { mutableStateOf(false) }
     fun isDownloading(asset: ModuleReleaseAsset): Boolean = observeAssetDownload.current(asset)?.status.let {
         it == DownloadStatus.PENDING || it == DownloadStatus.DOWNLOADING
@@ -93,7 +93,7 @@ fun rememberRepositoryInstallDialog(): (CatalogModule, ModuleReleaseAsset, () ->
         scope.launch {
             if (busy || !canEnqueue() || isDownloading(asset)) return@launch
             if ((module.isScript || asset.verificationRequired || module.repositoryUrl == RepositorySource.KERNEL_SU_URL) && asset.expected == null) {
-                Toast.makeText(context, R.string.repo_update_unverifiable, Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.appString(R.string.repo_update_unverifiable), Toast.LENGTH_LONG).show()
                 return@launch
             }
             busy = true
@@ -187,7 +187,7 @@ class ZipFileDetector {
                         val props = zip.getInputStream(entry).use(::parseSimpleProps)
 
                         zipInfo = zipInfo.copy(
-                            name = props["name"] ?: context.getString(R.string.unknown_module),
+                            name = props["name"] ?: context.appString(R.string.unknown_module),
                             version = props["version"] ?: "",
                             versionCode = props["versionCode"] ?: "",
                             author = props["author"] ?: "",
@@ -303,9 +303,9 @@ fun InstallConfirmationDialog(
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = if (zipFiles.size == 1) {
-                            stringResource(R.string.confirm_installation)
+                            appStringResource(R.string.confirm_installation)
                         } else {
-                            stringResource(R.string.confirm_multiple_installation, zipFiles.size)
+                            appStringResource(R.string.confirm_multiple_installation, zipFiles.size)
                         },
                         style = MaterialTheme.typography.headlineSmall,
                     )
@@ -337,13 +337,13 @@ fun InstallConfirmationDialog(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.install_confirm))
+                    Text(appStringResource(R.string.install_confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismiss) {
                     Text(
-                        stringResource(android.R.string.cancel),
+                        appStringResource(android.R.string.cancel),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -393,14 +393,14 @@ fun InstallItemCard(zipFile: ZipFileInfo) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = zipFile.name.ifEmpty {
-                            stringResource(zipFile.type.unknownNameResId)
+                            appStringResource(zipFile.type.unknownNameResId)
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = stringResource(zipFile.type.resId),
+                        text = appStringResource(zipFile.type.resId),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -421,7 +421,7 @@ fun InstallItemCard(zipFile: ZipFileInfo) {
                 // 版本信息
                 if (zipFile.version.isNotEmpty() || zipFile.versionCode.isNotEmpty()) {
                     InfoRow(
-                        label = stringResource(R.string.version),
+                        label = appStringResource(R.string.version),
                         value = if (zipFile.version.isEmpty()) {
                             zipFile.versionCode
                         } else {
@@ -433,7 +433,7 @@ fun InstallItemCard(zipFile: ZipFileInfo) {
                 // 作者信息
                 if (zipFile.author.isNotEmpty()) {
                     InfoRow(
-                        label = stringResource(R.string.author),
+                        label = appStringResource(R.string.author),
                         value = zipFile.author,
                     )
                 }
@@ -441,7 +441,7 @@ fun InstallItemCard(zipFile: ZipFileInfo) {
                 // 描述信息 (仅模块)
                 if (zipFile.description.isNotEmpty() && zipFile.type == ZipType.MODULE) {
                     InfoRow(
-                        label = stringResource(R.string.description),
+                        label = appStringResource(R.string.description),
                         value = zipFile.description,
                     )
                 }
@@ -449,7 +449,7 @@ fun InstallItemCard(zipFile: ZipFileInfo) {
                 // 支持设备 (仅内核)
                 if (zipFile.supported.isNotEmpty() && zipFile.type == ZipType.KERNEL) {
                     InfoRow(
-                        label = stringResource(R.string.supported_devices),
+                        label = appStringResource(R.string.supported_devices),
                         value = zipFile.supported,
                     )
                 }

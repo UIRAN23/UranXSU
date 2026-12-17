@@ -33,7 +33,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -54,6 +53,7 @@ import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.blurEffect
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
@@ -82,7 +82,7 @@ fun TemplateEditorScreen(
     val template = state.template
     val autoSave = !isCreation && !readOnly
     val context = LocalContext.current
-    val saveTemplateFailed = stringResource(id = R.string.app_profile_template_save_failed)
+    val saveTemplateFailed = appStringResource(id = R.string.app_profile_template_save_failed)
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
@@ -110,7 +110,7 @@ fun TemplateEditorScreen(
             val author =
                 if (template.author.isNotEmpty()) "@${template.author}" else ""
             val readOnlyHint = if (readOnly) {
-                " - ${stringResource(id = R.string.app_profile_template_readonly)}"
+                " - ${appStringResource(id = R.string.app_profile_template_readonly)}"
             } else {
                 ""
             }
@@ -118,11 +118,11 @@ fun TemplateEditorScreen(
 
             TopBar(
                 title = if (isCreation) {
-                    stringResource(R.string.app_profile_template_create)
+                    appStringResource(R.string.app_profile_template_create)
                 } else if (readOnly) {
-                    stringResource(R.string.app_profile_template_view)
+                    appStringResource(R.string.app_profile_template_view)
                 } else {
-                    stringResource(R.string.app_profile_template_edit)
+                    appStringResource(R.string.app_profile_template_edit)
                 },
                 readOnly = readOnly,
                 summary = titleSummary,
@@ -184,9 +184,9 @@ fun TemplateEditorScreen(
                                     mutableStateOf("")
                                 }
                                 val idInvalidError =
-                                    stringResource(id = R.string.app_profile_template_id_invalid)
+                                    appStringResource(id = R.string.app_profile_template_id_invalid)
                                 TextEdit(
-                                    label = stringResource(id = R.string.app_profile_template_id),
+                                    label = appStringResource(id = R.string.app_profile_template_id),
                                     text = template.id,
                                     errorHint = errorHint,
                                 ) { value ->
@@ -204,7 +204,7 @@ fun TemplateEditorScreen(
 
                         item {
                             TextEdit(
-                                label = stringResource(id = R.string.app_profile_template_name),
+                                label = appStringResource(id = R.string.app_profile_template_name),
                                 text = template.name,
                             ) { value ->
                                 viewModel.dispatch(
@@ -218,7 +218,7 @@ fun TemplateEditorScreen(
 
                         item {
                             TextEdit(
-                                label = stringResource(id = R.string.app_profile_template_description),
+                                label = appStringResource(id = R.string.app_profile_template_description),
                                 text = template.description,
                             ) { value ->
                                 viewModel.dispatch(
@@ -317,13 +317,13 @@ private fun TopBar(
             TopBarIconPill(onClick = onDelete) {
                 Icon(
                     Icons.TwoTone.DeleteForever,
-                    contentDescription = stringResource(id = R.string.app_profile_template_delete),
+                    contentDescription = appStringResource(id = R.string.app_profile_template_delete),
                 )
             }
             TopBarIconPill(onClick = onSave) {
                 Icon(
                     imageVector = Icons.TwoTone.Save,
-                    contentDescription = stringResource(id = R.string.app_profile_template_save),
+                    contentDescription = appStringResource(id = R.string.app_profile_template_save),
                 )
             }
         },

@@ -56,6 +56,7 @@ sealed interface AppearanceSetting {
     data class BackgroundDim(val value: Float) : AppearanceSetting
     data class FlashCardBackground(val enabled: Boolean) : AppearanceSetting
     data object SaveCardConfig : AppearanceSetting
+    data object ResetAllTheme : AppearanceSetting
 }
 
 private val spec2025IncompatiblePaletteStyles = setOf(

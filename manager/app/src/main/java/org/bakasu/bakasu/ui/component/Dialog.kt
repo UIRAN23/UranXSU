@@ -30,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.itos.coui.button.CouiButtonStyle
@@ -58,6 +57,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.parcelize.Parcelize
 import org.bakasu.bakasu.domain.model.DocumentFormat
 import org.bakasu.bakasu.domain.model.ModuleReadme
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.LocalBackgroundBlurProvided
 
 private const val TAG = "DialogComponent"
@@ -458,12 +458,12 @@ private fun ConfirmDialog(visuals: ConfirmDialogVisuals, confirm: () -> Unit, di
         title = visuals.title,
         message = visuals.content.takeUnless { useRichContent },
         confirmAction = CouiDialogAction(
-            text = visuals.confirm ?: stringResource(id = android.R.string.ok),
+            text = visuals.confirm ?: appStringResource(id = android.R.string.ok),
             onClick = confirm,
             style = CouiButtonStyle.Primary,
         ),
         dismissAction = CouiDialogAction(
-            text = visuals.dismiss ?: stringResource(id = android.R.string.cancel),
+            text = visuals.dismiss ?: appStringResource(id = android.R.string.cancel),
             onClick = dismiss,
         ),
         backdrop = backdrop,

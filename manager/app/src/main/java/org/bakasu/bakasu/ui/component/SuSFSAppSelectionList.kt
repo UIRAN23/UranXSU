@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -26,6 +25,7 @@ import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
+import org.bakasu.bakasu.ui.strings.appStringResource
 
 @Composable
 fun SuSFSAppSelectionList(
@@ -60,7 +60,7 @@ fun SuSFSAppSelectionList(
                 item {
                     SettingsTextFieldWidget(
                         state = search,
-                        title = stringResource(R.string.susfs_uid_filter_search),
+                        title = appStringResource(R.string.susfs_uid_filter_search),
                         useLabelAsPlaceholder = true,
                         lineLimits = TextFieldLineLimits.SingleLine,
                     )
@@ -72,7 +72,7 @@ fun SuSFSAppSelectionList(
                 SegmentedColumn {
                     item {
                         SettingsBaseWidget(
-                            title = stringResource(R.string.susfs_uid_filter_loading),
+                            title = appStringResource(R.string.susfs_uid_filter_loading),
                             iconPlaceholder = false,
                         )
                     }

@@ -52,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
@@ -84,6 +83,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurEffect
@@ -109,7 +109,7 @@ fun ScriptRunScreen(route: Route.ScriptRun) {
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
     val snackbar = LocalSnackbarHost.current
-    val savedMessage = stringResource(R.string.log_saved)
+    val savedMessage = appStringResource(R.string.log_saved)
     val running = state.phase == ScriptRunPhase.RUNNING
     val finished = state.phase == ScriptRunPhase.FINISHED
     LaunchedEffect(viewModel) { viewModel.load() }
@@ -126,7 +126,7 @@ fun ScriptRunScreen(route: Route.ScriptRun) {
         ModuleActionOutput(
             output = state.output,
             running = running,
-            title = state.prepared?.manifest?.name ?: stringResource(R.string.script_run_title),
+            title = state.prepared?.manifest?.name ?: appStringResource(R.string.script_run_title),
             onBack = { if (!running) navigator.pop() },
             onSave = {
                 scope.launch {
@@ -136,7 +136,7 @@ fun ScriptRunScreen(route: Route.ScriptRun) {
                 }
             },
             result = if (finished) {
-                stringResource((outcome ?: ScriptOutcome.FAILURE).resId, state.exitCode ?: -1)
+                appStringResource((outcome ?: ScriptOutcome.FAILURE).resId, state.exitCode ?: -1)
             } else {
                 null
             },
@@ -150,9 +150,9 @@ fun ScriptRunScreen(route: Route.ScriptRun) {
     }
 
     val confirm = rememberConfirmDialog(onConfirm = { viewModel.run() })
-    val confirmTitle = stringResource(R.string.script_run_title)
-    val confirmContent = stringResource(R.string.script_run_confirm, state.prepared?.manifest?.name.orEmpty())
-    val confirmButton = stringResource(R.string.script_run)
+    val confirmTitle = appStringResource(R.string.script_run_title)
+    val confirmContent = appStringResource(R.string.script_run_confirm, state.prepared?.manifest?.name.orEmpty())
+    val confirmButton = appStringResource(R.string.script_run)
     val theme = koinInject<ThemeConfig>()
     val cards = koinInject<CardConfig>()
     val layoutDirection = LocalLayoutDirection.current
@@ -161,7 +161,7 @@ fun ScriptRunScreen(route: Route.ScriptRun) {
         topBar = {
             LargeFlexibleTopAppBar(
                 modifier = Modifier.blurEffect(),
-                title = { Text(stringResource(R.string.script_run_title)) },
+                title = { Text(appStringResource(R.string.script_run_title)) },
                 navigationIcon = { AppBackButton(onClick = { navigator.pop() }) },
                 windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = 12.dp)),
                 scrollBehavior = scrollBehavior,
@@ -178,13 +178,13 @@ fun ScriptRunScreen(route: Route.ScriptRun) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LoadingIndicator()
-                    Text(stringResource(R.string.script_preparing), style = MaterialTheme.typography.bodyMedium)
+                    Text(appStringResource(R.string.script_preparing), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         } else {
             val prepared = state.prepared
             val failure = state.failure
-            val paramsTitle = if (prepared?.params?.params.isNullOrEmpty()) null else stringResource(R.string.script_params)
+            val paramsTitle = if (prepared?.params?.params.isNullOrEmpty()) null else appStringResource(R.string.script_params)
             LazyColumn(
                 modifier = Modifier.fillMaxSize().imePadding().nestedScroll(scrollBehavior.nestedScrollConnection).blurSource(),
                 contentPadding = PaddingValues(
@@ -198,7 +198,7 @@ fun ScriptRunScreen(route: Route.ScriptRun) {
                 if (failure != null) {
                     item {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.script_error_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+                            Text(appStringResource(R.string.script_error_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
                             Text(scriptErrorText(failure), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
@@ -209,7 +209,7 @@ fun ScriptRunScreen(route: Route.ScriptRun) {
                             title = manifest.name,
                             description = listOfNotNull(
                                 listOfNotNull(manifest.version.takeIf { it.isNotBlank() }, manifest.versionCode?.let { "($it)" }).joinToString(" ").takeIf { it.isNotBlank() },
-                                manifest.author.takeIf { it.isNotBlank() }?.let { "${stringResource(R.string.module_author)}: $it" },
+                                manifest.author.takeIf { it.isNotBlank() }?.let { "${appStringResource(R.string.module_author)}: $it" },
                                 manifest.description.takeIf { it.isNotBlank() },
                             ).joinToString("\n"),
                             iconPlaceholder = false,
@@ -217,7 +217,7 @@ fun ScriptRunScreen(route: Route.ScriptRun) {
                     }
                     lazySegmentColumn(items = listOf(state.lastRun)) { _, last ->
                         SettingsBaseWidget(
-                            title = stringResource(R.string.script_notice),
+                            title = appStringResource(R.string.script_notice),
                             titleStyle = MaterialTheme.typography.bodyMedium,
                             description = scriptLastRunText(last),
                             iconPlaceholder = false,
@@ -241,9 +241,9 @@ fun ScriptRunScreen(route: Route.ScriptRun) {
                 if (route.offerInstall) {
                     item {
                         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.script_local_notice), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(appStringResource(R.string.script_local_notice), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             OutlinedButton(onClick = { navigator.replace(Route.Flash.modules(listOf(route.uri))) }) {
-                                Text(stringResource(R.string.script_install_anyway))
+                                Text(appStringResource(R.string.script_install_anyway))
                             }
                         }
                     }
@@ -303,12 +303,12 @@ private fun ScriptSource(prepared: PreparedScript) {
             expanded = expanded,
             topContent = {
                 SettingsBaseWidget(
-                    title = stringResource(R.string.script_source),
-                    description = if (prepared.actionSourceTruncated) stringResource(R.string.script_source_truncated) else null,
+                    title = appStringResource(R.string.script_source),
+                    description = if (prepared.actionSourceTruncated) appStringResource(R.string.script_source_truncated) else null,
                     iconPlaceholder = false,
                     onClick = { expanded = !expanded },
                 ) {
-                    Icon(if (expanded) Icons.TwoTone.ExpandLess else Icons.TwoTone.ExpandMore, contentDescription = stringResource(if (expanded) R.string.script_collapse_source else R.string.script_expand_source))
+                    Icon(if (expanded) Icons.TwoTone.ExpandLess else Icons.TwoTone.ExpandMore, contentDescription = appStringResource(if (expanded) R.string.script_collapse_source else R.string.script_expand_source))
                 }
             },
         ) {
@@ -333,23 +333,23 @@ private fun ScriptSource(prepared: PreparedScript) {
 
 @Composable
 private fun paramErrorText(param: ScriptParam, error: ParamError): String = when (error) {
-    ParamError.TOO_LONG -> stringResource(error.resId, (param as? ScriptParam.Text)?.maxLength ?: 0)
-    ParamError.BELOW_MIN -> stringResource(error.resId, (param as? ScriptParam.Integer)?.min ?: 0)
-    ParamError.ABOVE_MAX -> stringResource(error.resId, (param as? ScriptParam.Integer)?.max ?: 0)
-    else -> stringResource(error.resId)
+    ParamError.TOO_LONG -> appStringResource(error.resId, (param as? ScriptParam.Text)?.maxLength ?: 0)
+    ParamError.BELOW_MIN -> appStringResource(error.resId, (param as? ScriptParam.Integer)?.min ?: 0)
+    ParamError.ABOVE_MAX -> appStringResource(error.resId, (param as? ScriptParam.Integer)?.max ?: 0)
+    else -> appStringResource(error.resId)
 }
 
 @Composable
 private fun scriptErrorText(error: Throwable): String = when (error) {
-    is UnverifiedScriptException -> stringResource(R.string.script_error_unverified)
+    is UnverifiedScriptException -> appStringResource(R.string.script_error_unverified)
 
-    is DownloadVerificationException -> stringResource(R.string.script_error_verify_failed)
+    is DownloadVerificationException -> appStringResource(R.string.script_error_verify_failed)
 
     is ScriptPackageException -> if (error.reason == ScriptPackageException.Reason.INVALID_PARAMS) {
-        stringResource(error.reason.resId, error.cause?.message ?: error.message.orEmpty())
+        appStringResource(error.reason.resId, error.cause?.message ?: error.message.orEmpty())
     } else {
-        stringResource(error.reason.resId)
+        appStringResource(error.reason.resId)
     }
 
-    else -> stringResource(R.string.script_error_generic, error.message.orEmpty())
+    else -> appStringResource(R.string.script_error_generic, error.message.orEmpty())
 }

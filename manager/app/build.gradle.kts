@@ -253,6 +253,7 @@ dependencies {
     implementation(libs.dev.rikka.rikkax.parcelablelist)
 
     implementation(libs.io.coil.kt.coil.compose)
+    implementation(libs.io.coil.kt.coil.gif)
     implementation(libs.ucrop)
 
     implementation(libs.kotlinx.coroutines.core)
@@ -269,4 +270,6 @@ dependencies {
     implementation(libs.lsposed.cxx)
 
     implementation(libs.accompanist.drawablepainter)
+
+    testImplementation(libs.junit)
 }

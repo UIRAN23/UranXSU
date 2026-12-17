@@ -10,6 +10,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -25,8 +26,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.paint
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -51,6 +54,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.theme.CouiTheme
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -59,12 +63,16 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.data.theme.ThemeBundleRepository
+import org.bakasu.bakasu.domain.model.BackgroundMediaType
+import org.bakasu.bakasu.domain.model.BackgroundScrimMode
 import org.bakasu.bakasu.domain.model.CatalogModule
 import org.bakasu.bakasu.domain.model.ModuleReleaseAsset
 import org.bakasu.bakasu.domain.usecase.ExtractModuleIdUseCase
 import org.bakasu.bakasu.ui.activity.PermissionRequestInterface
 import org.bakasu.bakasu.ui.animation.predictiveback.installerNavTransition
 import org.bakasu.bakasu.ui.component.LocalRepositoryModuleInstall
+import org.bakasu.bakasu.ui.component.VideoWallpaperLayer
 import org.bakasu.bakasu.ui.navigation.IntentDispatcher
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Navigator
@@ -94,6 +102,9 @@ import org.bakasu.bakasu.ui.screen.nomount.NomountExclusionsScreen
 import org.bakasu.bakasu.ui.screen.nomount.NomountScreen
 import org.bakasu.bakasu.ui.screen.susfs.SuSFSConfigScreen
 import org.bakasu.bakasu.ui.screen.themeSettings.ThemeSettingsScreen
+import org.bakasu.bakasu.ui.screen.themeSettings.home.HomeCustomizationScreen
+import org.bakasu.bakasu.ui.screen.themeSettings.strings.CustomStringsScreen
+import org.bakasu.bakasu.ui.strings.appString
 import org.bakasu.bakasu.ui.theme.BackgroundRenderState
 import org.bakasu.bakasu.ui.theme.LocalBackgroundRenderState
 import org.bakasu.bakasu.ui.theme.ThemeConfig
@@ -152,7 +163,7 @@ fun NavContainer(
                 } else if (!moduleId.isNullOrBlank() && !module.isScript) {
                     navigator.push(Route.Flash.modules(listOf(uri.toString())))
                 } else {
-                    Toast.makeText(context, R.string.repo_error_module_archive, Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.appString(R.string.repo_error_module_archive), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -283,7 +294,7 @@ fun NavContainer(
                 try {
                     uriHandler.openUri(uri)
                 } catch (_: IllegalArgumentException) {
-                    Toast.makeText(context, R.string.external_link_open_failed, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.appString(R.string.external_link_open_failed), Toast.LENGTH_SHORT).show()
                 }
             }
         },
@@ -555,6 +566,28 @@ fun NavContainer(
                     ThemeSettingsScreen(settingsViewModel = settingsViewModel)
                 }
             }
+            entry<Route.HomeCustomization>(swipeDismiss = swipeBackDirection) {
+                ManagerNavEntry(
+                    interceptPredictiveBack = interceptPredictiveBack,
+                    onBack = onBack,
+                    themeConfig = themeConfig,
+                    backgroundRenderState = backgroundRenderState,
+                    useBlur = useBlur,
+                ) {
+                    HomeCustomizationScreen()
+                }
+            }
+            entry<Route.CustomStrings>(swipeDismiss = swipeBackDirection) {
+                ManagerNavEntry(
+                    interceptPredictiveBack = interceptPredictiveBack,
+                    onBack = onBack,
+                    themeConfig = themeConfig,
+                    backgroundRenderState = backgroundRenderState,
+                    useBlur = useBlur,
+                ) {
+                    CustomStringsScreen()
+                }
+            }
             entry<Route.SuSFSConfig>(swipeDismiss = swipeBackDirection) {
                 ManagerNavEntry(
                     interceptPredictiveBack = interceptPredictiveBack,
@@ -657,8 +690,17 @@ private fun ManagerNavEntry(
         mutableStateOf<LayoutCoordinates?>(null)
     }
 
-    LaunchedEffect(backgroundRenderState.imagePainter) {
-        if (backgroundRenderState.imagePainter == null) {
+    val context = LocalContext.current
+    val customBackgroundUri = themeConfig.customBackgroundUri
+    val backgroundMediaType = themeConfig.backgroundMediaType
+    val hasActiveWallpaper = when (backgroundMediaType) {
+        BackgroundMediaType.VIDEO -> customBackgroundUri != null
+        BackgroundMediaType.ANIMATED_IMAGE, BackgroundMediaType.STATIC_IMAGE -> backgroundRenderState.imagePainter != null
+        BackgroundMediaType.NONE -> backgroundRenderState.imagePainter != null
+    }
+
+    LaunchedEffect(hasActiveWallpaper) {
+        if (!hasActiveWallpaper) {
             backgroundBlurAnchorCoordinates = null
         }
     }
@@ -678,7 +720,7 @@ private fun ManagerNavEntry(
                 }
             }
             .then(
-                if (backgroundRenderState.imagePainter == null) {
+                if (!hasActiveWallpaper) {
                     Modifier.background(CouiTheme.colorScheme.background)
                 } else {
                     Modifier
@@ -712,39 +754,111 @@ private fun ManagerNavEntry(
             LocalTopBarHeightState provides topBarHeightState,
             LocalNavigationRailPresentState provides navigationRailPresentState,
         ) {
-            backgroundRenderState.imagePainter?.let { painter ->
-                val backgroundBitmap = backgroundRenderState.imageBitmap
-                val backgroundPainter = remember(backgroundBitmap, painter) {
-                    backgroundBitmap?.let { BitmapPainter(it) } ?: painter
+            if (hasActiveWallpaper) {
+                val effectiveDim = themeConfig.effectiveBackgroundDim(CouiTheme.isDark)
+                val scrimColor = when (themeConfig.backgroundScrimMode) {
+                    BackgroundScrimMode.SURFACE_TINT -> surfaceContainer.copy(alpha = effectiveDim)
+                    BackgroundScrimMode.BLACK_SCRIM -> Color.Black.copy(alpha = effectiveDim)
                 }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && wallpaperBackdrop != null) {
-                                Modifier.couiBackdrop(wallpaperBackdrop)
-                            } else {
-                                Modifier
-                            },
-                        )
-                        .onGloballyPositioned { coordinates ->
-                            backgroundBlurAnchorCoordinates = coordinates.takeIf {
-                                it.isAttached
+                val wallpaperBlurModifier = if (
+                    themeConfig.backgroundBlurDp > 0f &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                ) {
+                    Modifier.blur(themeConfig.backgroundBlurDp.dp)
+                } else {
+                    Modifier
+                }
+                val backdropBoxModifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && wallpaperBackdrop != null) {
+                            Modifier.couiBackdrop(wallpaperBackdrop)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .onGloballyPositioned { coordinates ->
+                        backgroundBlurAnchorCoordinates = coordinates.takeIf {
+                            it.isAttached
+                        }
+                    }
+
+                when (backgroundMediaType) {
+                    BackgroundMediaType.VIDEO -> {
+                        val videoUri = customBackgroundUri
+                        if (videoUri != null) {
+                            val posterFile = remember(context, themeConfig.backgroundRevision) {
+                                File(
+                                    File(context.filesDir, ThemeBundleRepository.BACKGROUNDS_DIR),
+                                    ThemeBundleRepository.WALLPAPER_POSTER_FILE,
+                                ).takeIf { it.isFile }
+                            }
+                            Box(modifier = backdropBoxModifier) {
+                                VideoWallpaperLayer(
+                                    videoUri = videoUri,
+                                    posterFile = posterFile,
+                                    revision = themeConfig.backgroundRevision,
+                                    blurRadiusDp = themeConfig.backgroundBlurDp,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                if (effectiveDim > 0f) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(scrimColor),
+                                    )
+                                }
                             }
                         }
-                        .paint(
-                            painter = backgroundPainter,
-                            contentScale = ContentScale.Crop,
-                        )
-                        .drawWithContent {
-                            drawContent()
-                            drawRect(
-                                color = surfaceContainer.copy(
-                                    alpha = themeConfig.backgroundDim,
-                                ),
+                    }
+
+                    BackgroundMediaType.ANIMATED_IMAGE -> {
+                        backgroundRenderState.imagePainter?.let { animatedPainter ->
+                            Box(modifier = backdropBoxModifier) {
+                                Image(
+                                    painter = animatedPainter,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .then(wallpaperBlurModifier),
+                                )
+                                if (effectiveDim > 0f) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(scrimColor),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    BackgroundMediaType.STATIC_IMAGE,
+                    BackgroundMediaType.NONE,
+                    -> {
+                        backgroundRenderState.imagePainter?.let { painter ->
+                            val backgroundBitmap = backgroundRenderState.imageBitmap
+                            val backgroundPainter = remember(backgroundBitmap, painter) {
+                                backgroundBitmap?.let { BitmapPainter(it) } ?: painter
+                            }
+                            Box(
+                                modifier = backdropBoxModifier
+                                    .then(wallpaperBlurModifier)
+                                    .paint(
+                                        painter = backgroundPainter,
+                                        contentScale = ContentScale.Crop,
+                                    )
+                                    .drawWithContent {
+                                        drawContent()
+                                        if (effectiveDim > 0f) {
+                                            drawRect(color = scrimColor)
+                                        }
+                                    },
                             )
-                        },
-                )
+                        }
+                    }
+                }
             }
             Box(modifier = Modifier.fillMaxSize()) {
                 content()

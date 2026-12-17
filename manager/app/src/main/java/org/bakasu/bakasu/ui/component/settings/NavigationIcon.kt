@@ -9,18 +9,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.ui.component.coui.ManagerTopBarButton
 import org.bakasu.bakasu.ui.component.coui.TopBarBackButton
+import org.bakasu.bakasu.ui.strings.appStringResource
 
 @Composable
 fun AppBackButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     icon: ImageVector = Icons.AutoMirrored.TwoTone.ArrowBack,
-    contentDescription: String = stringResource(id = R.string.back),
+    contentDescription: String = appStringResource(id = R.string.back),
 ) {
     Row {
         if (icon == Icons.AutoMirrored.TwoTone.ArrowBack) {

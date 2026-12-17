@@ -19,12 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.bakasu.bakasu.ui.component.settings.LocalSegmentedItemShape
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
+import org.bakasu.bakasu.ui.strings.appStringResource
 
 @Composable
 fun WarningCard(
@@ -118,7 +118,7 @@ private fun WarningCardInner(
                 onClose?.let {
                     Icon(
                         imageVector = Icons.TwoTone.Close,
-                        contentDescription = stringResource(android.R.string.cancel),
+                        contentDescription = appStringResource(android.R.string.cancel),
                         modifier = Modifier
                             .clickable {
                                 onClose()

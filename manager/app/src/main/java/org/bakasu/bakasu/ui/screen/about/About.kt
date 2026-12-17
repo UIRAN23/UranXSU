@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -57,6 +56,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Navigator
 import org.bakasu.bakasu.ui.navigation.Route
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.ThemeConfig
@@ -83,7 +83,7 @@ fun AboutScreen() {
         topBar = {
             AppTopAppBar(
                 title = {
-                    Text(text = stringResource(id = R.string.about))
+                    Text(text = appStringResource(id = R.string.about))
                 },
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
@@ -127,7 +127,7 @@ fun AboutScreen() {
                         .padding(top = 8.dp, bottom = 12.dp),
                     color = MaterialTheme.colorScheme.secondaryContainer,
                     message = AnnotatedString.fromHtml(
-                        htmlString = stringResource(
+                        htmlString = appStringResource(
                             id = R.string.about_app_icon,
                             "<b><a href=\"https://github.com/OukaroMF\">OukaroMF</a></b>",
                         ),
@@ -155,29 +155,29 @@ fun AboutScreen() {
 
             item {
                 SegmentedColumn(
-                    title = stringResource(R.string.about),
+                    title = appStringResource(R.string.about),
                 ) {
                     item {
                         SettingsJumpPageWidget(
                             icon = Icons.TwoTone.Code,
-                            title = stringResource(R.string.get_source_code),
-                            description = stringResource(R.string.get_source_code_detail),
+                            title = appStringResource(R.string.get_source_code),
+                            description = appStringResource(R.string.get_source_code_detail),
                             onClick = { uriHandler.openUri("https://github.com/UIRAN23/UranXSU") },
                         )
                     }
                     item {
                         SettingsJumpPageWidget(
                             icon = Icons.TwoTone.Group,
-                            title = stringResource(R.string.join_telegram_group),
-                            description = stringResource(R.string.join_telegram_group_detail),
+                            title = appStringResource(R.string.join_telegram_group),
+                            description = appStringResource(R.string.join_telegram_group_detail),
                             onClick = { uriHandler.openUri("https://t.me/BakaSU_Grp") },
                         )
                     }
                     item {
                         SettingsJumpPageWidget(
                             icon = Icons.TwoTone.Copyright,
-                            title = stringResource(R.string.open_source_license),
-                            description = stringResource(R.string.open_source_license_settings_description),
+                            title = appStringResource(R.string.open_source_license),
+                            description = appStringResource(R.string.open_source_license_settings_description),
                             onClick = {
                                 navigator.push(Route.OpenSourceLicense)
                             },
@@ -241,7 +241,7 @@ private fun StatusCard() {
                                 R.mipmap.ic_launcher,
                             ),
                         ),
-                        contentDescription = stringResource(id = R.string.app_name),
+                        contentDescription = appStringResource(id = R.string.app_name),
                     )
                 }
             }
@@ -249,7 +249,7 @@ private fun StatusCard() {
                 Box(modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text(
                         modifier = Modifier,
-                        text = stringResource(id = R.string.app_name),
+                        text = appStringResource(id = R.string.app_name),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }

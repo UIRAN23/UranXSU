@@ -161,6 +161,14 @@ sealed interface Route :
 
     @Parcelize
     @Serializable
+    data object HomeCustomization : Route
+
+    @Parcelize
+    @Serializable
+    data object CustomStrings : Route
+
+    @Parcelize
+    @Serializable
     data object UmountManager : Route
 
     @Parcelize

@@ -7,12 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.collectLatest
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.ui.component.ModuleActionOutput
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.ExecuteModuleActionUiAction
@@ -40,7 +40,7 @@ fun ExecuteModuleActionScreen(moduleId: String, fromShortcut: Boolean) {
                     if (event.successful && fromShortcut) {
                         Toast.makeText(
                             context,
-                            context.getString(R.string.module_action_success),
+                            context.appString(R.string.module_action_success),
                             Toast.LENGTH_SHORT,
                         ).show()
                         activity?.finishAndRemoveTask()
@@ -61,7 +61,7 @@ fun ExecuteModuleActionScreen(moduleId: String, fromShortcut: Boolean) {
     ModuleActionOutput(
         output = moduleActionState.output,
         running = moduleActionState.running,
-        title = stringResource(R.string.action),
+        title = appStringResource(R.string.action),
         onBack = { navigator.pop() },
         onSave = { viewModel.dispatch(ExecuteModuleActionUiAction.SaveLog) },
     )

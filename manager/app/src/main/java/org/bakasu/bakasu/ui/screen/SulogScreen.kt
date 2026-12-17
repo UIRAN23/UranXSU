@@ -51,7 +51,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -81,6 +80,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.blurSource
@@ -166,7 +166,7 @@ private fun SulogScreenContent(
         )
     }
 
-    val searchPlaceholder = stringResource(R.string.sulog_search_placeholder)
+    val searchPlaceholder = appStringResource(R.string.sulog_search_placeholder)
     val searchBarState = rememberSearchBarState(
         searchText = localSearchText,
         onSearchTextChange = {
@@ -184,13 +184,13 @@ private fun SulogScreenContent(
         topBar = {
             Column {
                 SearchAppBar(
-                    title = stringResource(R.string.settings_sulog),
+                    title = appStringResource(R.string.settings_sulog),
                     onBackClick = actions.onBack,
                     dropdownContent = {
                         TopBarIconPill(onClick = actions.onCleanFile) {
                             Icon(
                                 imageVector = Icons.TwoTone.DeleteSweep,
-                                contentDescription = stringResource(R.string.sulog_clean_title),
+                                contentDescription = appStringResource(R.string.sulog_clean_title),
                             )
                         }
                         val filterItems = SulogEventFilter.entries.map { filter ->
@@ -211,7 +211,7 @@ private fun SulogScreenContent(
                         ) {
                             Icon(
                                 imageVector = Icons.TwoTone.FilterList,
-                                contentDescription = stringResource(R.string.sulog_filter_title),
+                                contentDescription = appStringResource(R.string.sulog_filter_title),
                             )
                         }
                     },
@@ -285,7 +285,7 @@ private fun SulogScreenContent(
                             ) {
                                 SettingsChooseWidget(
                                     iconPlaceholder = false,
-                                    title = stringResource(R.string.sulog_log_files),
+                                    title = appStringResource(R.string.sulog_log_files),
                                     items = fileSelector.items,
                                     enabled = fileSelector.items.isNotEmpty(),
                                     selectedIndex = fileSelector.selectedIndex,
@@ -590,7 +590,7 @@ private fun LazyListScope.sulogEntriesSection(
         errorMessage != null -> item {
             SulogMessageCard(
                 modifier = Modifier.fillParentMaxSize(),
-                title = stringResource(R.string.sulog_failed_to_load),
+                title = appStringResource(R.string.sulog_failed_to_load),
                 summary = errorMessage,
             )
         }
@@ -654,23 +654,23 @@ private fun SulogStatusSection(
     ) {
         when (state.sulogStatus) {
             "unsupported" -> {
-                WarningCard(message = stringResource(R.string.sulog_unsupported_title))
+                WarningCard(message = appStringResource(R.string.sulog_unsupported_title))
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
             "managed" -> {
-                WarningCard(message = stringResource(R.string.feature_status_managed_summary))
+                WarningCard(message = appStringResource(R.string.feature_status_managed_summary))
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
             "forced" -> {
-                WarningCard(message = stringResource(R.string.feature_status_forced_summary))
+                WarningCard(message = appStringResource(R.string.feature_status_forced_summary))
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
             "supported" if !state.isSulogEnabled -> {
                 WarningCard(
-                    message = stringResource(R.string.sulog_disabled_title),
+                    message = appStringResource(R.string.sulog_disabled_title),
                     content = {
                         Button(
                             onClick = actions.onEnableSulog,
@@ -679,7 +679,7 @@ private fun SulogStatusSection(
                                 contentColor = MaterialTheme.colorScheme.onError,
                             ),
                         ) {
-                            Text(stringResource(R.string.sulog_enable_action))
+                            Text(appStringResource(R.string.sulog_enable_action))
                         }
                     },
                 )
@@ -738,14 +738,14 @@ private fun SulogDetailDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.ok))
+                Text(appStringResource(android.R.string.ok))
             }
         },
     )
 }
 
 @Composable
-fun sulogFilterLabel(filter: SulogEventFilter): String = stringResource(filter.resId)
+fun sulogFilterLabel(filter: SulogEventFilter): String = appStringResource(filter.resId)
 
 @Composable
 fun sulogEntryTitle(entry: SulogEntry): String {
@@ -754,7 +754,7 @@ fun sulogEntryTitle(entry: SulogEntry): String {
         SulogEventType.Unknown -> entry.fields["type"]?.replace('_', ' ')?.replaceFirstChar(Char::uppercase)
         else -> null
     }
-    return title ?: stringResource(entry.eventType.resId)
+    return title ?: appStringResource(entry.eventType.resId)
 }
 
 @Composable
@@ -772,16 +772,16 @@ fun sulogEntrySummaryTags(entry: SulogEntry): List<String> {
     return when (entry.eventType) {
         SulogEventType.DaemonEvent -> listOfNotNull(
             entry.fields["restart"]?.let {
-                stringResource(
+                appStringResource(
                     R.string.sulog_daemon_restart_count,
                     it,
                 )
-            } ?: stringResource(R.string.sulog_filter_daemon_restart),
+            } ?: appStringResource(R.string.sulog_filter_daemon_restart),
         )
 
         SulogEventType.Dropped -> listOfNotNull(
             entry.fields["dropped"]?.let {
-                stringResource(
+                appStringResource(
                     R.string.sulog_drop_count,
                     it,
                 )

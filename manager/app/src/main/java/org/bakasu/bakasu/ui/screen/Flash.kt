@@ -58,7 +58,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -84,6 +83,7 @@ import org.bakasu.bakasu.ui.component.rememberCustomDialog
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurEffect
@@ -151,10 +151,10 @@ fun FlashScreen(flashIt: FlashIt) {
     val hasMetaModule = moduleUiState.metaModuleStatus == MetaModuleStatus.ACTIVE
     val isLateLoadMode = koinInject<IsLateLoadModeUseCase>()
 
-    val errorCodeString = stringResource(R.string.error_code)
-    val checkLogString = stringResource(R.string.check_log)
-    val logSavedString = stringResource(R.string.log_saved)
-    val installingModuleString = stringResource(R.string.installing_module)
+    val errorCodeString = appStringResource(R.string.error_code)
+    val checkLogString = appStringResource(R.string.check_log)
+    val logSavedString = appStringResource(R.string.log_saved)
+    val installingModuleString = appStringResource(R.string.installing_module)
 
     val alertDialog = rememberCustomDialog { dismiss: () -> Unit ->
         val uriHandler = LocalUriHandler.current
@@ -169,22 +169,22 @@ fun FlashScreen(flashIt: FlashIt) {
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    Text(text = stringResource(R.string.warning_of_meta_module_title))
+                    Text(text = appStringResource(R.string.warning_of_meta_module_title))
                 }
             },
             text = {
-                Text(text = stringResource(R.string.warning_of_meta_module_summary))
+                Text(text = appStringResource(R.string.warning_of_meta_module_summary))
             },
             confirmButton = {
                 FilledTonalButton(onClick = { dismiss() }) {
-                    Text(text = stringResource(id = android.R.string.ok))
+                    Text(text = appStringResource(id = android.R.string.ok))
                 }
             },
             dismissButton = {
                 OutlinedButton(onClick = {
                     uriHandler.openUri("https://kernelsu.org/guide/metamodule.html")
                 }) {
-                    Text(text = stringResource(id = R.string.learn_more))
+                    Text(text = appStringResource(id = R.string.learn_more))
                 }
             },
         )
@@ -483,10 +483,10 @@ fun JailbreakFlashWarningDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(android.R.string.dialog_alert_title)) },
+        title = { Text(appStringResource(android.R.string.dialog_alert_title)) },
         text = {
             Text(
-                stringResource(R.string.jailbreak_flash_warning),
+                appStringResource(R.string.jailbreak_flash_warning),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -497,16 +497,16 @@ fun JailbreakFlashWarningDialog(
             ) {
                 Text(
                     if (countdown > 0) {
-                        stringResource(R.string.jailbreak_flash_warning_countdown, countdown)
+                        appStringResource(R.string.jailbreak_flash_warning_countdown, countdown)
                     } else {
-                        stringResource(R.string.install_next)
+                        appStringResource(R.string.install_next)
                     },
                 )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
+                Text(appStringResource(android.R.string.cancel))
             }
         },
     )
@@ -568,7 +568,7 @@ fun ModuleInstallProgressBar(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = currentModuleName.ifEmpty { stringResource(R.string.module) },
+                    text = currentModuleName.ifEmpty { appStringResource(R.string.module) },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -613,7 +613,7 @@ fun ModuleInstallProgressBar(
                         Spacer(modifier = Modifier.width(4.dp))
 
                         Text(
-                            text = stringResource(R.string.module_failed_count, failedModules.size),
+                            text = appStringResource(R.string.module_failed_count, failedModules.size),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -666,14 +666,14 @@ private fun TopBar(
         modifier = Modifier.blurEffect(),
         title = {
             Text(
-                text = stringResource(status.resId),
+                text = appStringResource(status.resId),
                 color = statusColor,
             )
         },
         subtitle = {
             if (moduleStatus.failedModules.isNotEmpty()) {
                 Text(
-                    text = stringResource(
+                    text = appStringResource(
                         R.string.module_failed_count,
                         moduleStatus.failedModules.size,
                     ),
@@ -704,7 +704,7 @@ private fun TopBar(
             IconButton(onClick = onSave) {
                 Icon(
                     imageVector = Icons.TwoTone.Save,
-                    contentDescription = stringResource(id = R.string.save_log),
+                    contentDescription = appStringResource(id = R.string.save_log),
                 )
             }
         },
@@ -722,14 +722,14 @@ suspend fun getModuleNameFromUri(
     return withContext(Dispatchers.IO) {
         try {
             if (uri.isBlank()) {
-                return@withContext context.getString(R.string.unknown_module)
+                return@withContext context.appString(R.string.unknown_module)
             }
             if (!isModuleUriAccessible(uri)) {
-                return@withContext context.getString(R.string.unknown_module)
+                return@withContext context.appString(R.string.unknown_module)
             }
             extractModuleName(uri)
         } catch (_: Exception) {
-            context.getString(R.string.unknown_module)
+            context.appString(R.string.unknown_module)
         }
     }
 }

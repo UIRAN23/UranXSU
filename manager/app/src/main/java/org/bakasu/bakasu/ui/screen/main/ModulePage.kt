@@ -103,7 +103,6 @@ import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -162,6 +161,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
 import org.bakasu.bakasu.ui.screen.LabelText
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.ThemeConfig
@@ -340,7 +340,7 @@ fun ModulePage(bottomPadding: Dp) {
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState),
     )
 
-    val searchPlaceholder = stringResource(R.string.search_modules)
+    val searchPlaceholder = appStringResource(R.string.search_modules)
     val searchBarState = rememberSearchBarState(
         searchText = uiState.search,
         onSearchTextChange = { query ->
@@ -357,12 +357,12 @@ fun ModulePage(bottomPadding: Dp) {
         topBar = {
             Column {
                 SearchAppBar(
-                    title = stringResource(R.string.module),
+                    title = appStringResource(R.string.module),
                     navigationContent = {
                         TopBarIconPill(onClick = { navigator.push(Route.ModuleRepo) }) {
                             Icon(
                                 imageVector = Icons.TwoTone.Cloud,
-                                contentDescription = stringResource(id = R.string.module_repo),
+                                contentDescription = appStringResource(id = R.string.module_repo),
                             )
                         }
                     },
@@ -387,7 +387,7 @@ fun ModulePage(bottomPadding: Dp) {
                 modifier = Modifier.padding(bottom = bottomPadding + 5.dp),
                 expanded = false,
                 size = 52.dp,
-                label = stringResource(id = R.string.install),
+                label = appStringResource(id = R.string.install),
                 onClick = {
                     selectZipLauncher.launch(
                         Intent(Intent.ACTION_GET_CONTENT).apply {
@@ -436,7 +436,7 @@ fun ModulePage(bottomPadding: Dp) {
                                 .padding(bottom = 16.dp),
                         )
                         Text(
-                            stringResource(R.string.module_magisk_conflict),
+                            appStringResource(R.string.module_magisk_conflict),
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyLarge,
                         )
@@ -468,9 +468,9 @@ fun ModulePage(bottomPadding: Dp) {
                         Text(
                             text =
                                 if (uiState.search.isNotEmpty()) {
-                                    stringResource(R.string.search_no_any_match)
+                                    appStringResource(R.string.search_no_any_match)
                                 } else {
-                                    stringResource(R.string.module_empty)
+                                    appStringResource(R.string.module_empty)
                                 },
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyLarge,
@@ -541,7 +541,7 @@ private fun ModuleDropdown(
                     ModuleUiAction.Sort(uiState.sortEnabledFirst, !uiState.sortActionFirst),
                 )
             },
-            text = stringResource(R.string.module_sort_action_first),
+            text = appStringResource(R.string.module_sort_action_first),
             checked = uiState.sortActionFirst,
         ),
         CouiMenuItem<() -> Unit>(
@@ -550,7 +550,7 @@ private fun ModuleDropdown(
                     ModuleUiAction.Sort(!uiState.sortEnabledFirst, uiState.sortActionFirst),
                 )
             },
-            text = stringResource(R.string.module_sort_enabled_first),
+            text = appStringResource(R.string.module_sort_enabled_first),
             checked = uiState.sortEnabledFirst,
         ),
     )
@@ -561,7 +561,7 @@ private fun ModuleDropdown(
         items = items,
         onItemClick = { action -> action() },
     ) {
-        ManagerMoreIcon(contentDescription = stringResource(id = R.string.settings))
+        ManagerMoreIcon(contentDescription = appStringResource(id = R.string.settings))
     }
 }
 
@@ -574,7 +574,7 @@ private fun getMetaModuleWarningText(
     if (!showWarning) return null
     if (!hasModuleRequireMount) return null
 
-    return status.resId?.let { context.getString(it) }
+    return status.resId?.let { context.appString(it) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -621,24 +621,24 @@ private fun ModuleList(
     val observeDownload = koinInject<ObserveDownloadUseCase>()
     val permissionRequestInterface = LocalPermissionRequestInterface.current
     var requestingLocalNetworkPermission by remember { mutableStateOf(false) }
-    val localNetworkPermissionDescription = stringResource(R.string.local_network_permission_description)
+    val localNetworkPermissionDescription = appStringResource(R.string.local_network_permission_description)
     val scope = rememberCoroutineScope()
     val pullRefreshState = rememberPullToRefreshState()
-    val failedEnable = stringResource(R.string.module_failed_to_enable)
-    val failedDisable = stringResource(R.string.module_failed_to_disable)
-    val failedUninstall = stringResource(R.string.module_uninstall_failed)
-    val successUninstall = stringResource(R.string.module_uninstall_success)
-    val reboot = stringResource(R.string.reboot)
-    val rebootToApply = stringResource(R.string.reboot_to_apply)
-    val moduleStr = stringResource(R.string.module)
-    val uninstall = stringResource(R.string.uninstall)
-    val cancel = stringResource(android.R.string.cancel)
-    val moduleUninstallConfirm = stringResource(R.string.module_uninstall_confirm)
-    val metaModuleUninstallConfirm = stringResource(R.string.metamodule_uninstall_confirm)
-    val updateText = stringResource(R.string.module_update)
-    val changelogText = stringResource(R.string.module_changelog)
-    val downloadingText = stringResource(R.string.module_downloading)
-    val startDownloadingText = stringResource(R.string.module_start_downloading)
+    val failedEnable = appStringResource(R.string.module_failed_to_enable)
+    val failedDisable = appStringResource(R.string.module_failed_to_disable)
+    val failedUninstall = appStringResource(R.string.module_uninstall_failed)
+    val successUninstall = appStringResource(R.string.module_uninstall_success)
+    val reboot = appStringResource(R.string.reboot)
+    val rebootToApply = appStringResource(R.string.reboot_to_apply)
+    val moduleStr = appStringResource(R.string.module)
+    val uninstall = appStringResource(R.string.uninstall)
+    val cancel = appStringResource(android.R.string.cancel)
+    val moduleUninstallConfirm = appStringResource(R.string.module_uninstall_confirm)
+    val metaModuleUninstallConfirm = appStringResource(R.string.metamodule_uninstall_confirm)
+    val updateText = appStringResource(R.string.module_update)
+    val changelogText = appStringResource(R.string.module_changelog)
+    val downloadingText = appStringResource(R.string.module_downloading)
+    val startDownloadingText = appStringResource(R.string.module_start_downloading)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collectLatest { event ->
@@ -826,7 +826,7 @@ private fun ModuleList(
 
         val verification = loadingDialog.withLoading { viewModel.resolveUpdate(module) }
         if (verification == ModuleUpdateVerification.Rejected) {
-            showToast(context.getString(R.string.repo_update_unverifiable))
+            showToast(context.appString(R.string.repo_update_unverifiable))
             return
         }
         val registry = verification as? ModuleUpdateVerification.Registry
@@ -844,7 +844,7 @@ private fun ModuleList(
             loadingDialog.withLoading { viewModel.loadUpdateChangelog(changelogUrl, module.updateJson) }
         }
         val changelog = changelogResult.getOrElse {
-            showToast(context.getString(R.string.repo_document_error))
+            showToast(context.appString(R.string.repo_document_error))
             return
         }
 
@@ -859,7 +859,7 @@ private fun ModuleList(
             return
         }
         if (!canInstall()) {
-            showToast(context.getString(R.string.repo_update_unverifiable))
+            showToast(context.appString(R.string.repo_update_unverifiable))
             return
         }
 
@@ -1059,7 +1059,7 @@ private fun ModuleList(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = stringResource(R.string.module_shortcut_title),
+                    text = appStringResource(R.string.module_shortcut_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
@@ -1099,7 +1099,7 @@ private fun ModuleList(
                             SettingsBaseWidget(
                                 iconPlaceholder = false,
                                 isOnBackground = false,
-                                title = stringResource(id = R.string.module_shortcut_icon_pick),
+                                title = appStringResource(id = R.string.module_shortcut_icon_pick),
                                 onClick = {
                                     pickShortcutIconLauncher.launch("image/*")
                                 },
@@ -1117,7 +1117,7 @@ private fun ModuleList(
                             SettingsBaseWidget(
                                 iconPlaceholder = false,
                                 isOnBackground = false,
-                                title = stringResource(id = R.string.restore),
+                                title = appStringResource(id = R.string.restore),
                                 onClick = {
                                     shortcutIconUri = defaultShortcutIconUri
                                 },
@@ -1134,10 +1134,10 @@ private fun ModuleList(
 
                     item {
                         val shouldNotEmpty =
-                            stringResource(R.string.module_shortcut_should_not_empty)
+                            appStringResource(R.string.module_shortcut_should_not_empty)
                         SettingsTextFieldWidget(
                             state = textFieldState,
-                            title = stringResource(id = R.string.module_shortcut_name_label),
+                            title = appStringResource(id = R.string.module_shortcut_name_label),
                             error = error,
                             renderBackgroundBlur = false,
                         )
@@ -1156,7 +1156,7 @@ private fun ModuleList(
                             SettingsJumpPageWidget(
                                 iconPlaceholder = false,
                                 renderBackgroundBlur = false,
-                                title = stringResource(id = R.string.module_shortcut_delete),
+                                title = appStringResource(id = R.string.module_shortcut_delete),
                                 onClick = {
                                     val moduleId = shortcutModuleId
                                     val type = selectedShortcutType
@@ -1171,12 +1171,12 @@ private fun ModuleList(
 
                     item {
                         val settings = koinInject<SettingsPlatformRepository>()
-                        val moduleShortcutSchemeCopied = stringResource(R.string.module_shortcut_scheme_copied)
+                        val moduleShortcutSchemeCopied = appStringResource(R.string.module_shortcut_scheme_copied)
 
                         SettingsJumpPageWidget(
                             iconPlaceholder = false,
                             renderBackgroundBlur = false,
-                            title = stringResource(R.string.module_shortcut_copy_scheme),
+                            title = appStringResource(R.string.module_shortcut_copy_scheme),
                             onClick = {
                                 val currentModuleId = shortcutModuleId
                                 val type = selectedShortcutType
@@ -1201,7 +1201,7 @@ private fun ModuleList(
                             .padding(start = 16.dp),
                     ) {
                         Text(
-                            text = stringResource(id = android.R.string.cancel),
+                            text = appStringResource(id = android.R.string.cancel),
                         )
                     }
 
@@ -1228,9 +1228,9 @@ private fun ModuleList(
                     ) {
                         Text(
                             text = if (hasExistingShortcut) {
-                                stringResource(id = R.string.module_update)
+                                appStringResource(id = R.string.module_update)
                             } else {
-                                stringResource(id = android.R.string.ok)
+                                appStringResource(id = android.R.string.ok)
                             },
                         )
                     }
@@ -1306,8 +1306,8 @@ fun ModuleItem(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val moduleVersion = stringResource(id = R.string.module_version)
-                val moduleAuthor = stringResource(id = R.string.module_author)
+                val moduleVersion = appStringResource(id = R.string.module_version)
+                val moduleAuthor = appStringResource(id = R.string.module_author)
 
                 Column(
                     modifier = Modifier.fillMaxWidth(0.8f),
@@ -1345,7 +1345,7 @@ fun ModuleItem(
 
                     // 显示更多模块信息时添加updateJson
                     if (showMoreModuleInfo && module.updateJson.isNotEmpty()) {
-                        val updateJsonLabel = stringResource(R.string.module_update_json)
+                        val updateJsonLabel = appStringResource(R.string.module_update_json)
                         Text(
                             text = "$updateJsonLabel: ${module.updateJson}",
                             fontSize = MaterialTheme.typography.bodySmall.fontSize,
@@ -1369,7 +1369,7 @@ fun ModuleItem(
 
                                         Toast.makeText(
                                             context,
-                                            context.getString(R.string.module_update_json_copied),
+                                            context.appString(R.string.module_update_json_copied),
                                             Toast.LENGTH_SHORT,
                                         ).show()
                                     },

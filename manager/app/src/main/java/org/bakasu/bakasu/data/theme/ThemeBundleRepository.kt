@@ -1132,7 +1132,7 @@ class ThemeBundleRepository(
         const val KEY_TOP_BAR_BLUR_RADIUS = "top_bar_blur_radius"
         const val KEY_HIGH_CONTRAST_MODE = "high_contrast_mode"
         const val KEY_BOTTOM_BAR_STYLE = "bottom_bar_style"
-        const val KEY_USE_BUILTIN_MONO_FONT = "use_builtin_mono_font"
+        const val KEY_USE_BUILTIN_MONO_FONT = "use_builtin_monospace_font"
         const val KEY_FLASH_CARD_BACKGROUND_ENABLED = "flash_card_background_enabled"
         const val KEY_CUSTOM_STRINGS_V1 = "custom_strings_v1"
         const val KEY_CUSTOM_PLURALS_V1 = "custom_plurals_v1"

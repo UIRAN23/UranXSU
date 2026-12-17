@@ -40,7 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -48,6 +47,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
+import org.bakasu.bakasu.ui.strings.appStringResource
 
 @Composable
 fun WebUIScreen(webUIState: WebUIState) {
@@ -167,7 +167,7 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
                         showDialog = false
                     },
                     title = {
-                        Text(text = stringResource(R.string.module_webui_alert, webUIState.moduleName))
+                        Text(text = appStringResource(R.string.module_webui_alert, webUIState.moduleName))
                     },
                     text = {
                         Text(event.message)
@@ -177,7 +177,7 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
                             webUIState.onAlertResult()
                             showDialog = false
                         }) {
-                            Text(text = stringResource(R.string.confirm))
+                            Text(text = appStringResource(R.string.confirm))
                         }
                     },
                 )
@@ -194,7 +194,7 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
                         showDialog = false
                     },
                     title = {
-                        Text(text = stringResource(R.string.module_webui_alert, webUIState.moduleName))
+                        Text(text = appStringResource(R.string.module_webui_alert, webUIState.moduleName))
                     },
                     text = {
                         Text(event.message)
@@ -204,7 +204,7 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
                             webUIState.onConfirmResult(true)
                             showDialog = false
                         }) {
-                            Text(text = stringResource(R.string.confirm))
+                            Text(text = appStringResource(R.string.confirm))
                         }
                     },
                     dismissButton = {
@@ -212,7 +212,7 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
                             webUIState.onConfirmResult(false)
                             showDialog = false
                         }) {
-                            Text(text = stringResource(R.string.cancel))
+                            Text(text = appStringResource(R.string.cancel))
                         }
                     },
                 )
@@ -230,7 +230,7 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
                         showDialog = false
                     },
                     title = {
-                        Text(text = stringResource(R.string.module_webui_alert, webUIState.moduleName))
+                        Text(text = appStringResource(R.string.module_webui_alert, webUIState.moduleName))
                     },
                     text = {
                         Surface(
@@ -251,7 +251,7 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
                             webUIState.onPromptResult(state.text.toString())
                             showDialog = false
                         }) {
-                            Text(text = stringResource(R.string.confirm))
+                            Text(text = appStringResource(R.string.confirm))
                         }
                     },
                     dismissButton = {
@@ -259,7 +259,7 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
                             webUIState.onPromptResult(null)
                             showDialog = false
                         }) {
-                            Text(text = stringResource(R.string.cancel))
+                            Text(text = appStringResource(R.string.cancel))
                         }
                     },
                 )

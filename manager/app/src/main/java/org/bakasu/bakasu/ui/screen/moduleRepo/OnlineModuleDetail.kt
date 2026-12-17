@@ -59,7 +59,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -106,6 +105,7 @@ import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Navigator
 import org.bakasu.bakasu.ui.navigation.Route
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.LocalPermissionRequestInterface
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
@@ -149,7 +149,7 @@ fun OnlineModuleDetailScreen(
                 AppTopAppBar(
                     title = {
                         Text(
-                            stringResource(R.string.module_repo),
+                            appStringResource(R.string.module_repo),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -169,11 +169,11 @@ fun OnlineModuleDetailScreen(
                     } else {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                stringResource(state.error?.resId ?: R.string.repo_error_network),
+                                appStringResource(state.error?.resId ?: R.string.repo_error_network),
                             )
                             if (state.error != ModuleCatalogFailure.NotFound) {
                                 FilledTonalButton(onClick = { viewModel.dispatch(ModuleDetailUiAction.Retry) }) {
-                                    Text(stringResource(R.string.network_retry))
+                                    Text(appStringResource(R.string.network_retry))
                                 }
                             }
                         }
@@ -191,7 +191,7 @@ fun OnlineModuleDetailScreen(
 private fun OnlineModuleDetailContent(module: CatalogModule, viewModel: ModuleDetailViewModel) {
     val coroutineScope = rememberCoroutineScope()
 
-    val tabTitles = listOf(stringResource(R.string.readme), stringResource(R.string.release), stringResource(R.string.info))
+    val tabTitles = listOf(appStringResource(R.string.readme), appStringResource(R.string.release), appStringResource(R.string.info))
     val uriHandler = LocalUriHandler.current
     val pagerState = rememberPagerState(pageCount = { tabTitles.size })
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
@@ -221,7 +221,7 @@ private fun OnlineModuleDetailContent(module: CatalogModule, viewModel: ModuleDe
                     TopBarIconPill(onClick = { uriHandler.openUri(module.pageUrl) }) {
                         Icon(
                             imageVector = Icons.TwoTone.OpenInBrowser,
-                            contentDescription = stringResource(R.string.open_module_home_page),
+                            contentDescription = appStringResource(R.string.open_module_home_page),
                         )
                     }
                 },
@@ -281,10 +281,10 @@ fun InfoTab(
     val state = viewModel?.state?.collectAsStateWithLifecycle()?.value
     val metadata = module.registryMetadata
     val layoutDirection = LocalLayoutDirection.current
-    val authorTitle = stringResource(R.string.author)
-    val sourceTitle = stringResource(R.string.source_code)
-    val infoTitle = stringResource(R.string.info)
-    val repositoryTitle = stringResource(R.string.module_repo)
+    val authorTitle = appStringResource(R.string.author)
+    val sourceTitle = appStringResource(R.string.source_code)
+    val infoTitle = appStringResource(R.string.info)
+    val repositoryTitle = appStringResource(R.string.module_repo)
     val info = buildList {
         metadata?.let {
             it.stars?.let { stars ->
@@ -312,7 +312,7 @@ fun InfoTab(
             lazySegmentColumn(listOf(module.moduleId), key = { _, id -> "script-history:$id" }) { _, id ->
                 val history = koinInject<GetLastScriptRunUseCase>()
                 val lastRun = remember(id, history) { history.observe(id) }.collectAsStateWithLifecycle(initialValue = null).value
-                SettingsBaseWidget(title = stringResource(R.string.module_repo_script_badge), description = scriptLastRunText(lastRun), iconPlaceholder = false)
+                SettingsBaseWidget(title = appStringResource(R.string.module_repo_script_badge), description = scriptLastRunText(lastRun), iconPlaceholder = false)
             }
             item(key = "script-history-spacing") { Spacer(Modifier.height(8.dp)) }
         }
@@ -326,7 +326,7 @@ fun InfoTab(
             lazySegmentColumn(listOf(module.sourceUrl), title = sourceTitle, key = { _, _ -> "source" }) { _, url ->
                 ModuleInfoLink(
                     metadata?.sourceFullName?.takeIf(String::isNotBlank) ?: url,
-                    metadata?.sourceCommit?.takeIf(String::isNotBlank)?.let { stringResource(R.string.repo_source_commit, it.take(12)) },
+                    metadata?.sourceCommit?.takeIf(String::isNotBlank)?.let { appStringResource(R.string.repo_source_commit, it.take(12)) },
                     url,
                 )
             }
@@ -334,7 +334,7 @@ fun InfoTab(
         }
         if (info.isNotEmpty()) {
             lazySegmentColumn(info, title = infoTitle, key = { _, row -> "info:${row.title}" }) { _, row ->
-                ModuleInfoLink(stringResource(row.title), row.description, row.url, row.allowHttp)
+                ModuleInfoLink(appStringResource(row.title), row.description, row.url, row.allowHttp)
             }
             item(key = "info-spacing") { Spacer(Modifier.height(8.dp)) }
         }
@@ -366,7 +366,7 @@ private fun ModuleInfoLink(title: String, description: String?, url: String?, al
             ) {
                 Icon(
                     Icons.TwoTone.Link,
-                    contentDescription = stringResource(R.string.repo_open_link, title),
+                    contentDescription = appStringResource(R.string.repo_open_link, title),
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -381,17 +381,17 @@ private fun DetailNotice(module: CatalogModule, state: ModuleDetailUiState?, vie
     val stale = module.registryMetadata?.healthStale == true
     if (!cached && !stale && state?.error == null) return
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        if (cached) Text(stringResource(R.string.repo_using_cache), style = MaterialTheme.typography.bodySmall)
+        if (cached) Text(appStringResource(R.string.repo_using_cache), style = MaterialTheme.typography.bodySmall)
         if (stale) {
-            WarningCard(message = stringResource(R.string.repo_health_stale))
+            WarningCard(message = appStringResource(R.string.repo_health_stale))
         }
         if (failure != null) {
             Text(repositoryErrorText(failure), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         } else if (state?.error != null) {
-            Text(stringResource(R.string.repo_detail_error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            Text(appStringResource(R.string.repo_detail_error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
         TextButton(onClick = { viewModel?.dispatch(ModuleDetailUiAction.Retry) }, enabled = state?.loading != true) {
-            Text(stringResource(R.string.network_retry))
+            Text(appStringResource(R.string.network_retry))
         }
     }
 }
@@ -419,7 +419,7 @@ fun ReleasesTab(
         item(key = "status") { DetailNotice(module, state, viewModel) }
         if (module.detailLoaded && module.releases.isEmpty()) {
             item(key = "empty") {
-                Text(stringResource(R.string.repo_no_releases), modifier = Modifier.padding(16.dp))
+                Text(appStringResource(R.string.repo_no_releases), modifier = Modifier.padding(16.dp))
             }
         }
         module.releases.forEach { release ->
@@ -458,8 +458,8 @@ private fun LazyListScope.releaseGroup(module: CatalogModule, release: ModuleRel
             add(
                 "release" to {
                     ModuleInfoLink(
-                        stringResource(R.string.repo_release_page),
-                        release.tagCommit.takeIf(String::isNotBlank)?.let { stringResource(R.string.repo_source_commit, it.take(12)) },
+                        appStringResource(R.string.repo_release_page),
+                        release.tagCommit.takeIf(String::isNotBlank)?.let { appStringResource(R.string.repo_source_commit, it.take(12)) },
                         releaseUrl,
                     )
                 },
@@ -510,18 +510,18 @@ private fun ReadmeTab(
 
                 documentFailed -> item(key = "error") {
                     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.repo_document_error))
+                        Text(appStringResource(R.string.repo_document_error))
                         TextButton(onClick = {
                             if (!module.detailLoaded) viewModel.dispatch(ModuleDetailUiAction.Retry) else viewModel.loadReadme(retry = true)
                         }) {
-                            Text(stringResource(R.string.network_retry))
+                            Text(appStringResource(R.string.network_retry))
                         }
                     }
                 }
 
                 content.isBlank() -> item(key = "empty") {
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.repo_no_readme))
+                        Text(appStringResource(R.string.repo_no_readme))
                     }
                 }
 
@@ -582,11 +582,11 @@ private fun ReleaseAsset(module: CatalogModule, release: ModuleRelease, asset: M
     val downloading = download?.status == DownloadStatus.PENDING || download?.status == DownloadStatus.DOWNLOADING
     val progress = (download?.progress ?: 0).coerceIn(0, 100)
     val downloadDescription = if (downloading) {
-        stringResource(R.string.repo_download_progress, asset.name, progress)
+        appStringResource(R.string.repo_download_progress, asset.name, progress)
     } else if (module.isScript) {
-        stringResource(R.string.script_run)
+        appStringResource(R.string.script_run)
     } else {
-        stringResource(R.string.repo_download_asset, asset.name)
+        appStringResource(R.string.repo_download_asset, asset.name)
     }
     val onClick = {
         if (!downloading) {
@@ -605,9 +605,9 @@ private fun ReleaseAsset(module: CatalogModule, release: ModuleRelease, asset: M
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         descriptionColumnContent = {
             asset.expected?.let { expected ->
-                val fullHash = stringResource(R.string.repo_sha256, expected.sha256)
+                val fullHash = appStringResource(R.string.repo_sha256, expected.sha256)
                 Text(
-                    text = stringResource(R.string.repo_sha256, expected.sha256.take(12) + "…" + expected.sha256.takeLast(8)),
+                    text = appStringResource(R.string.repo_sha256, expected.sha256.take(12) + "…" + expected.sha256.takeLast(8)),
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -617,7 +617,7 @@ private fun ReleaseAsset(module: CatalogModule, release: ModuleRelease, asset: M
             if (release.immutable) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(Icons.Outlined.Verified, contentDescription = null, modifier = Modifier.size(14.dp))
-                    Text(stringResource(R.string.repo_immutable_release), style = MaterialTheme.typography.bodySmall)
+                    Text(appStringResource(R.string.repo_immutable_release), style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
@@ -633,7 +633,7 @@ private fun ReleaseAsset(module: CatalogModule, release: ModuleRelease, asset: M
             } else {
                 Icon(if (module.isScript) Icons.TwoTone.PlayArrow else Icons.TwoTone.Download, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (module.isScript) R.string.script_run else R.string.repo_download), style = MaterialTheme.typography.labelMedium)
+                Text(appStringResource(if (module.isScript) R.string.script_run else R.string.repo_download), style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -662,10 +662,10 @@ private fun ReleaseNotes(module: CatalogModule, release: ModuleRelease, state: R
             onClick = { expanded = !expanded },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(stringResource(R.string.show_detail_or_hide_detail), modifier = Modifier.weight(1f))
+            Text(appStringResource(R.string.show_detail_or_hide_detail), modifier = Modifier.weight(1f))
             Icon(
                 imageVector = if (expanded) Icons.TwoTone.ExpandLess else Icons.TwoTone.ExpandMore,
-                contentDescription = stringResource(if (expanded) R.string.repo_collapse_changelog else R.string.repo_expand_changelog),
+                contentDescription = appStringResource(if (expanded) R.string.repo_collapse_changelog else R.string.repo_expand_changelog),
             )
         }
         if (expanded) {
@@ -674,9 +674,9 @@ private fun ReleaseNotes(module: CatalogModule, release: ModuleRelease, state: R
                     documentLoading -> LoadingIndicator()
 
                     documentFailed -> Column {
-                        Text(stringResource(R.string.repo_changelog_error))
+                        Text(appStringResource(R.string.repo_changelog_error))
                         TextButton(onClick = { viewModel?.loadReleaseDetails(release, retry = true) }) {
-                            Text(stringResource(R.string.network_retry))
+                            Text(appStringResource(R.string.network_retry))
                         }
                     }
 

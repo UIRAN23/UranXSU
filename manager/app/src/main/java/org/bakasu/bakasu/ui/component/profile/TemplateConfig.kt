@@ -19,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
@@ -27,6 +26,7 @@ import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.AppProfile
 import org.bakasu.bakasu.ui.component.NetworkRefreshContent
 import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
 import org.bakasu.bakasu.ui.viewmodel.TemplateUiAction
 import org.bakasu.bakasu.ui.viewmodel.TemplateViewModel
@@ -60,7 +60,7 @@ fun TemplateConfig(
 
     SettingsChooseWidget(
         icon = Icons.AutoMirrored.TwoTone.Article,
-        title = stringResource(R.string.profile_template),
+        title = appStringResource(R.string.profile_template),
         items = profileTemplateNames,
         selectedIndex = currentIndex,
         emptyDialogContent = if (profileTemplates.size == 1) {

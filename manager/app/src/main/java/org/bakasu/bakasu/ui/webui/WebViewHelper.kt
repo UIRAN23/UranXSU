@@ -29,6 +29,7 @@ import org.bakasu.bakasu.data.AppSettingsRepository
 import org.bakasu.bakasu.data.packageinfo.AppIconDataSource
 import org.bakasu.bakasu.data.packageinfo.InstalledPackageRepository
 import org.bakasu.bakasu.data.webui.WebUiRepository
+import org.bakasu.bakasu.ui.strings.appString
 import org.bakasu.bakasu.ui.viewmodel.SuperUserUiAction
 import org.bakasu.bakasu.ui.viewmodel.SuperUserViewModel
 
@@ -70,7 +71,7 @@ internal suspend fun prepareWebView(
             if (error is CancellationException) throw error
             withContext(Dispatchers.Main) {
                 webUIState.uiEvent = WebUIEvent.Error(
-                    activity.getString(R.string.module_unavailable, moduleId),
+                    activity.appString(R.string.module_unavailable, moduleId),
                 )
             }
             return@withContext
@@ -78,14 +79,14 @@ internal suspend fun prepareWebView(
 
         if (moduleInfo == null) {
             withContext(Dispatchers.Main) {
-                webUIState.uiEvent = WebUIEvent.Error(activity.getString(R.string.no_such_module, moduleId))
+                webUIState.uiEvent = WebUIEvent.Error(activity.appString(R.string.no_such_module, moduleId))
             }
             return@withContext
         }
 
         if (!moduleInfo.hasWebUi || !moduleInfo.enabled || moduleInfo.remove) {
             withContext(Dispatchers.Main) {
-                webUIState.uiEvent = WebUIEvent.Error(activity.getString(R.string.module_unavailable, moduleInfo.name))
+                webUIState.uiEvent = WebUIEvent.Error(activity.appString(R.string.module_unavailable, moduleInfo.name))
             }
             return@withContext
         }

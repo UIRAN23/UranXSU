@@ -20,6 +20,7 @@ import org.bakasu.bakasu.R
 import org.bakasu.bakasu.data.shell.ShortcutRepository
 import org.bakasu.bakasu.ui.MainActivity
 import org.bakasu.bakasu.ui.screen.main.ShortcutType
+import org.bakasu.bakasu.ui.strings.appString
 
 class Shortcut(
     private val shortcutRepository: ShortcutRepository,
@@ -145,7 +146,7 @@ class Shortcut(
 
         if (hasPinned) {
             Log.d(TAG, "$logPrefix: detected existing pinned shortcut, updating only")
-            Toast.makeText(context, context.getString(R.string.module_shortcut_updated), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.appString(R.string.module_shortcut_updated), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -171,7 +172,7 @@ class Shortcut(
             Log.w(TAG, "$logPrefix: requestPinShortcut not supported on this launcher")
             Toast.makeText(
                 context,
-                context.getString(R.string.module_shortcut_not_supported),
+                context.appString(R.string.module_shortcut_not_supported),
                 Toast.LENGTH_LONG,
             ).show()
             return
@@ -191,7 +192,7 @@ class Shortcut(
             Log.d(TAG, "$logPrefix: pinned shortcut created successfully for moduleId=$moduleId")
             Toast.makeText(
                 context,
-                context.getString(R.string.module_shortcut_created),
+                context.appString(R.string.module_shortcut_created),
                 Toast.LENGTH_SHORT,
             ).show()
         } else {
@@ -408,7 +409,7 @@ class Shortcut(
             else -> R.string.module_shortcut_permission_tip_default
         }
         Log.d(TAG, "showShortcutPermissionHint: state=$state, messageRes=$messageRes")
-        Toast.makeText(context, context.getString(messageRes), Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.appString(messageRes), Toast.LENGTH_LONG).show()
         if (state != ShortcutPermissionState.Granted) {
             Log.d(TAG, "showShortcutPermissionHint: state is not Granted, opening app details settings")
             openAppDetailsSettings(context)

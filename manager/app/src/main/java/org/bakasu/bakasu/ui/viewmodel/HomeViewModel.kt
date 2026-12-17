@@ -9,6 +9,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
@@ -21,6 +22,7 @@ import org.bakasu.bakasu.data.module.ModuleRepository
 import org.bakasu.bakasu.data.packageinfo.SuperUserRepository
 import org.bakasu.bakasu.data.shell.KsuCliRepository
 import org.bakasu.bakasu.data.system.HomeStateRepository
+import org.bakasu.bakasu.domain.model.HomeCustomizationState
 import org.bakasu.bakasu.domain.model.HomeDashboardState
 import org.bakasu.bakasu.domain.model.HomeSystemInfo
 import org.bakasu.bakasu.domain.model.ManagerUpdateChannel
@@ -31,6 +33,7 @@ import org.bakasu.bakasu.domain.usecase.GetKernelStatusUseCase
 import org.bakasu.bakasu.domain.usecase.GetManagerRuntimeInfoUseCase
 import org.bakasu.bakasu.domain.usecase.GetSuSFSStatusUseCase
 import org.bakasu.bakasu.domain.usecase.IsNetworkAvailableUseCase
+import org.bakasu.bakasu.domain.usecase.ObserveHomeCustomizationUseCase
 import org.bakasu.bakasu.domain.usecase.RebootUseCase
 import org.bakasu.bakasu.domain.usecase.SetBooleanPreferenceUseCase
 
@@ -64,7 +67,10 @@ class HomeViewModel(
     private val getBooleanPreference: GetBooleanPreferenceUseCase,
     private val setBooleanPreference: SetBooleanPreferenceUseCase,
     private val reboot: RebootUseCase,
+    observeHomeCustomization: ObserveHomeCustomizationUseCase,
 ) : ViewModel() {
+    val customizationState: StateFlow<HomeCustomizationState> = observeHomeCustomization()
+
     val uiState = combine(
         homeStateRepository.state,
         superUserRepository.state,

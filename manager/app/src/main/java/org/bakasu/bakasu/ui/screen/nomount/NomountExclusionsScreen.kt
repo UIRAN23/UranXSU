@@ -37,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.itos.coui.button.CouiButtonStyle
@@ -57,6 +56,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
@@ -84,8 +84,8 @@ fun NomountExclusionsScreen(
     var selectedUids by remember { mutableStateOf<Set<Int>>(emptySet()) }
     var initializedFromStatus by remember { mutableStateOf(false) }
 
-    val savedMessage = stringResource(R.string.nomount_exclusions_saved)
-    val searchPlaceholder = stringResource(R.string.search_apps)
+    val savedMessage = appStringResource(R.string.nomount_exclusions_saved)
+    val searchPlaceholder = appStringResource(R.string.search_apps)
 
     LaunchedEffect(Unit) {
         viewModel.refresh(showIndicator = false)
@@ -143,7 +143,7 @@ fun NomountExclusionsScreen(
         topBar = {
             Column {
                 SearchAppBar(
-                    title = stringResource(R.string.nomount_exclusions_title),
+                    title = appStringResource(R.string.nomount_exclusions_title),
                     onBackClick = { navigator.pop() },
                     state = searchBarState,
                     searchBarPlaceholder = searchPlaceholder,
@@ -156,7 +156,7 @@ fun NomountExclusionsScreen(
                 ManagerFloatingActionButton(
                     expanded = true,
                     size = 52.dp,
-                    label = stringResource(R.string.nomount_exclusions_save),
+                    label = appStringResource(R.string.nomount_exclusions_save),
                     onClick = {
                         viewModel.saveExcludedUids(selectedUids, savedMessage)
                     },
@@ -185,7 +185,7 @@ fun NomountExclusionsScreen(
                 LoadingIndicator()
             }
         } else {
-            val appsSectionTitle = stringResource(R.string.nomount_exclusions_apps_header, selectedUids.size)
+            val appsSectionTitle = appStringResource(R.string.nomount_exclusions_apps_header, selectedUids.size)
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -203,8 +203,8 @@ fun NomountExclusionsScreen(
                             item {
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.Security,
-                                    title = stringResource(R.string.nomount_block_isolated_title),
-                                    description = stringResource(R.string.nomount_block_isolated_summary),
+                                    title = appStringResource(R.string.nomount_block_isolated_title),
+                                    description = appStringResource(R.string.nomount_block_isolated_summary),
                                     checked = uiState.nomountStatus.isolatedBlocked,
                                     enabled = !uiState.isOperating,
                                     onCheckedChange = { checked ->
@@ -215,7 +215,7 @@ fun NomountExclusionsScreen(
                             item {
                                 SettingsSwitchWidget(
                                     iconPlaceholder = true,
-                                    title = stringResource(R.string.show_system_apps),
+                                    title = appStringResource(R.string.show_system_apps),
                                     checked = showSystemApps,
                                     onCheckedChange = { showSystemApps = it },
                                 )
@@ -249,7 +249,7 @@ fun NomountExclusionsScreen(
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
-                            Text(stringResource(R.string.nomount_import_umount))
+                            Text(appStringResource(R.string.nomount_import_umount))
                         }
 
                         ManagerActionButton(
@@ -266,7 +266,7 @@ fun NomountExclusionsScreen(
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
-                            Text(stringResource(R.string.nomount_clear_exclusions))
+                            Text(appStringResource(R.string.nomount_clear_exclusions))
                         }
                     }
                     Spacer(Modifier.height(12.dp))

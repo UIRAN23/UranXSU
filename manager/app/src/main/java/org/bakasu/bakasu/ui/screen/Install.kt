@@ -56,7 +56,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -78,6 +77,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsChooseDialog
 import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.theme.coui.LocalCouiBodyBackdrop
@@ -113,7 +113,7 @@ fun InstallScreen(
         }
     }
 
-    val failedReboot = stringResource(R.string.failed_reboot)
+    val failedReboot = appStringResource(R.string.failed_reboot)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -239,13 +239,13 @@ private fun LKMInstallPage(
 ) {
     val context = LocalContext.current
     val navigator = LocalNavigator.current
-    val selectFileTip = stringResource(
+    val selectFileTip = appStringResource(
         id = R.string.select_file_tip,
         defaultPartition,
     )
-    val installOnlySupportKoFile = stringResource(R.string.install_only_support_ko_file)
-    val dialogTitle = stringResource(id = android.R.string.dialog_alert_title)
-    val dialogContent = stringResource(id = R.string.install_inactive_slot_warning)
+    val installOnlySupportKoFile = appStringResource(R.string.install_only_support_ko_file)
+    val dialogTitle = appStringResource(id = android.R.string.dialog_alert_title)
+    val dialogContent = appStringResource(id = R.string.install_inactive_slot_warning)
 
     var lkmInstallMethod by remember { mutableStateOf<InstallMethod?>(null) }
     var lkmSelection by remember { mutableStateOf<LkmSelection>(LkmSelection.KmiNone) }
@@ -417,7 +417,7 @@ private fun LKMInstallPage(
                     val selected = method.javaClass == lkmInstallMethod?.javaClass
                     item(key = method.javaClass) {
                         SettingsBaseWidget(
-                            title = stringResource(id = method.label),
+                            title = appStringResource(id = method.label),
                             description = method.summary,
                             selected = selected,
                             onClick = { onMethodClick(method) },
@@ -440,7 +440,7 @@ private fun LKMInstallPage(
                     topContent = {
                         SettingsBaseWidget(
                             icon = Icons.TwoTone.Settings,
-                            title = stringResource(R.string.advanced_options),
+                            title = appStringResource(R.string.advanced_options),
                             onClick = {
                                 advancedOptionsShown = !advancedOptionsShown
                             },
@@ -461,7 +461,7 @@ private fun LKMInstallPage(
                                 icon = Icons.TwoTone.AutoFixHigh,
                                 items = displayPartitions,
                                 selectedIndex = partitionSelectionIndex,
-                                title = "${stringResource(R.string.install_select_partition)} ($suffix)",
+                                title = "${appStringResource(R.string.install_select_partition)} ($suffix)",
                                 onSelectedIndexChange = {
                                     hasCustomSelected = true
                                     partitionSelectionIndex = it
@@ -474,8 +474,8 @@ private fun LKMInstallPage(
 
                             SettingsBaseWidget(
                                 icon = Icons.TwoTone.FileOpen,
-                                title = stringResource(id = R.string.install_upload_lkm_file),
-                                description = stringResource(id = R.string.install_upload_lkm_file_summary),
+                                title = appStringResource(id = R.string.install_upload_lkm_file),
+                                description = appStringResource(id = R.string.install_upload_lkm_file_summary),
                                 selected = hasLkmUri,
                                 onClick = {
                                     if (hasLkmUri) {
@@ -506,8 +506,8 @@ private fun LKMInstallPage(
                             SettingsBaseWidget(
                                 iconPlaceholder = false,
                                 selected = allowShell,
-                                title = stringResource(id = R.string.allow_shell),
-                                description = stringResource(id = R.string.allow_shell_summary),
+                                title = appStringResource(id = R.string.allow_shell),
+                                description = appStringResource(id = R.string.allow_shell_summary),
                                 onClick = { allowShell = !allowShell },
                                 leadingContent = {
                                     Checkbox(
@@ -522,8 +522,8 @@ private fun LKMInstallPage(
                             SettingsBaseWidget(
                                 iconPlaceholder = false,
                                 selected = enableAdb,
-                                title = stringResource(id = R.string.enable_adb),
-                                description = stringResource(id = R.string.enable_adb_summary),
+                                title = appStringResource(id = R.string.enable_adb),
+                                description = appStringResource(id = R.string.enable_adb_summary),
                                 onClick = { enableAdb = !enableAdb },
                                 leadingContent = {
                                     Checkbox(
@@ -538,8 +538,8 @@ private fun LKMInstallPage(
                             SettingsBaseWidget(
                                 iconPlaceholder = false,
                                 selected = forceBackup,
-                                title = stringResource(id = R.string.install_force_backup),
-                                description = stringResource(id = R.string.install_force_backup_summary),
+                                title = appStringResource(id = R.string.install_force_backup),
+                                description = appStringResource(id = R.string.install_force_backup_summary),
                                 onClick = { forceBackup = !forceBackup },
                                 leadingContent = {
                                     Checkbox(
@@ -563,7 +563,7 @@ private fun LKMInstallPage(
                 onClick = onClickNext,
             ) {
                 Text(
-                    stringResource(id = R.string.install_next),
+                    appStringResource(id = R.string.install_next),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -586,7 +586,7 @@ private fun Anykernel3InstallPage(
     preselectedKernelUri: String?,
 ) {
     val navigator = LocalNavigator.current
-    val summary = stringResource(R.string.horizon_kernel_summary)
+    val summary = appStringResource(R.string.horizon_kernel_summary)
     var ak3InstallMethod by remember { mutableStateOf<InstallMethod?>(null) }
     var skipKsud by remember { mutableStateOf(false) }
     var showSlotSelectionDialog by remember { mutableStateOf(false) }
@@ -640,8 +640,8 @@ private fun Anykernel3InstallPage(
 
     SettingsChooseDialog(
         show = showSlotSelectionDialog && isAbDevice,
-        title = stringResource(R.string.select_slot_title),
-        items = listOf(stringResource(R.string.slot_a), stringResource(R.string.slot_b)),
+        title = appStringResource(R.string.select_slot_title),
+        items = listOf(appStringResource(R.string.slot_a), appStringResource(R.string.slot_b)),
         selectedIndex = when (activeSlotSuffix.removePrefix("_")) {
             "b" -> 1
             else -> 0
@@ -675,8 +675,8 @@ private fun Anykernel3InstallPage(
                 SegmentedColumn {
                     item {
                         SettingsBaseWidget(
-                            title = stringResource(R.string.GKI_install_methods),
-                            description = stringResource(R.string.ak3_select_zip),
+                            title = appStringResource(R.string.GKI_install_methods),
+                            description = appStringResource(R.string.ak3_select_zip),
                             icon = Icons.TwoTone.FileUpload,
                             selected = horizonSelected,
                             onClick = {
@@ -702,7 +702,7 @@ private fun Anykernel3InstallPage(
                         topContent = {
                             SettingsBaseWidget(
                                 icon = Icons.TwoTone.Settings,
-                                title = stringResource(R.string.advanced_options),
+                                title = appStringResource(R.string.advanced_options),
                                 onClick = {
                                     advancedOptionsShown = !advancedOptionsShown
                                 },
@@ -722,8 +722,8 @@ private fun Anykernel3InstallPage(
                                 SettingsBaseWidget(
                                     iconPlaceholder = false,
                                     selected = skipKsud,
-                                    title = stringResource(id = R.string.skip_ksud),
-                                    description = stringResource(id = R.string.skip_ksud_summary),
+                                    title = appStringResource(id = R.string.skip_ksud),
+                                    description = appStringResource(id = R.string.skip_ksud_summary),
                                     onClick = { skipKsud = !skipKsud },
                                     leadingContent = {
                                         Checkbox(
@@ -750,7 +750,7 @@ private fun Anykernel3InstallPage(
                 },
             ) {
                 Text(
-                    stringResource(id = R.string.install_next),
+                    appStringResource(id = R.string.install_next),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -770,7 +770,7 @@ fun rememberSelectKmiDialog(
 ): DialogHandle = rememberCustomDialog { dismiss ->
     SettingsChooseDialog(
         show = true,
-        title = stringResource(R.string.select_kmi),
+        title = appStringResource(R.string.select_kmi),
         items = supportedKmi,
         selectedIndex = -1,
         onDismiss = dismiss,
@@ -791,7 +791,7 @@ private fun TopBar(
     AppTopAppBar(
         containerColor = Color.Transparent,
         title = {
-            Text(stringResource(R.string.install))
+            Text(appStringResource(R.string.install))
         },
         navigationIcon = {
             AppBackButton(
@@ -809,13 +809,13 @@ private fun TopBar(
                     selected = selectedTab == 0,
                     onClick = { onTabSelected(0) },
                     unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = { Text(stringResource(R.string.Lkm_install_methods)) },
+                    text = { Text(appStringResource(R.string.Lkm_install_methods)) },
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { onTabSelected(1) },
                     unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = { Text(stringResource(R.string.GKI_install_methods)) },
+                    text = { Text(appStringResource(R.string.GKI_install_methods)) },
                 )
             }
         },

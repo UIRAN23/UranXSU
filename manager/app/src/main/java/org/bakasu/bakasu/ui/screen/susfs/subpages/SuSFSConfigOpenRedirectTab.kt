@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.OpenRedirectItem
@@ -35,6 +34,7 @@ import org.bakasu.bakasu.ui.screen.susfs.component.EntryDetailDialog
 import org.bakasu.bakasu.ui.screen.susfs.component.ManualAddDialog
 import org.bakasu.bakasu.ui.screen.susfs.component.SuSFSDescriptionCard
 import org.bakasu.bakasu.ui.screen.susfs.component.susfsEntryList
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.SuSFSUiAction
@@ -64,11 +64,11 @@ fun OpenRedirectTab(
     var manualUidScheme by remember { mutableStateOf(UidScheme.NonApp) }
 
     val uidSchemeOptions = listOf(
-        UidScheme.NonApp to stringResource(R.string.susfs_uid_scheme_non_app),
-        UidScheme.RootExceptSu to stringResource(R.string.susfs_uid_scheme_root_except_su),
-        UidScheme.NonSu to stringResource(R.string.susfs_uid_scheme_non_su),
-        UidScheme.UnmountedApp to stringResource(R.string.susfs_uid_scheme_unmounted_app),
-        UidScheme.Unmounted to stringResource(R.string.susfs_uid_scheme_unmounted),
+        UidScheme.NonApp to appStringResource(R.string.susfs_uid_scheme_non_app),
+        UidScheme.RootExceptSu to appStringResource(R.string.susfs_uid_scheme_root_except_su),
+        UidScheme.NonSu to appStringResource(R.string.susfs_uid_scheme_non_su),
+        UidScheme.UnmountedApp to appStringResource(R.string.susfs_uid_scheme_unmounted_app),
+        UidScheme.Unmounted to appStringResource(R.string.susfs_uid_scheme_unmounted),
     )
 
     RegisterSuSFSRefresh(onRegisterRefresh) { config, _ ->
@@ -83,14 +83,14 @@ fun OpenRedirectTab(
         }
     }
 
-    val manualAddTitle = stringResource(R.string.susfs_entry_manual_add)
-    val detailTitle = stringResource(R.string.susfs_entry_detail)
-    val targetPathLabel = stringResource(R.string.susfs_redirect_target_path)
-    val redirectedPathLabel = stringResource(R.string.susfs_redirect_redirected_path)
-    val uidSchemeLabel = stringResource(R.string.susfs_redirect_uid_scheme)
-    val noEntriesMsg = stringResource(R.string.susfs_entry_no_entries)
-    val noEntriesHint = stringResource(R.string.susfs_entry_no_entries_hint)
-    val operationFailedMsg = stringResource(R.string.susfs_operation_failed)
+    val manualAddTitle = appStringResource(R.string.susfs_entry_manual_add)
+    val detailTitle = appStringResource(R.string.susfs_entry_detail)
+    val targetPathLabel = appStringResource(R.string.susfs_redirect_target_path)
+    val redirectedPathLabel = appStringResource(R.string.susfs_redirect_redirected_path)
+    val uidSchemeLabel = appStringResource(R.string.susfs_redirect_uid_scheme)
+    val noEntriesMsg = appStringResource(R.string.susfs_entry_no_entries)
+    val noEntriesHint = appStringResource(R.string.susfs_entry_no_entries_hint)
+    val operationFailedMsg = appStringResource(R.string.susfs_operation_failed)
     val selectedUidLabel = uidSchemeOptions.first { it.first == manualUidScheme }.second
 
     fun UidScheme.localizedLabel(): String = uidSchemeOptions.first { it.first == this }.second
@@ -106,15 +106,15 @@ fun OpenRedirectTab(
 
         item {
             SuSFSDescriptionCard(
-                title = stringResource(R.string.susfs_tab_open_redirect),
-                description = stringResource(R.string.susfs_redirect_description),
+                title = appStringResource(R.string.susfs_tab_open_redirect),
+                description = appStringResource(R.string.susfs_redirect_description),
             ) {
                 Text(
-                    text = stringResource(R.string.susfs_redirect_uid_schemes_description),
+                    text = appStringResource(R.string.susfs_redirect_uid_schemes_description),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    text = stringResource(R.string.susfs_redirect_important_notes),
+                    text = appStringResource(R.string.susfs_redirect_important_notes),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -131,7 +131,7 @@ fun OpenRedirectTab(
             SettingsJumpPageWidget(
                 iconPlaceholder = false,
                 title = item.target_path,
-                description = stringResource(
+                description = appStringResource(
                     R.string.susfs_redirect_entry_description,
                     item.redirected_path,
                     item.uid_scheme.localizedLabel(),

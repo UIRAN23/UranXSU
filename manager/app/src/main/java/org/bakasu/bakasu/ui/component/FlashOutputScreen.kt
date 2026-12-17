@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.io.File
@@ -47,6 +46,7 @@ import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.ui.component.coui.ManagerFloatingActionButton
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.theme.monospaceFontFamily
@@ -72,7 +72,7 @@ fun FlashOutputScreen(
 ) {
     val snackbarHost = LocalSnackbarHost.current
     val cardConfig: CardConfig = koinInject()
-    val savedTemplate = stringResource(R.string.log_saved)
+    val savedTemplate = appStringResource(R.string.log_saved)
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
@@ -101,9 +101,9 @@ fun FlashOutputScreen(
                     onClick = onReboot,
                     expanded = true,
                     size = 52.dp,
-                    label = stringResource(R.string.reboot),
+                    label = appStringResource(R.string.reboot),
                     icon = {
-                        Icon(Icons.TwoTone.Refresh, contentDescription = stringResource(R.string.reboot))
+                        Icon(Icons.TwoTone.Refresh, contentDescription = appStringResource(R.string.reboot))
                     },
                 )
             }
@@ -190,7 +190,7 @@ private fun FlashCompletionCard(state: FlashState, backgroundEnabled: Boolean) {
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = stringResource(titleRes),
+                text = appStringResource(titleRes),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = accent,
@@ -221,12 +221,12 @@ private fun FlashOutputTopBar(
     AppTopAppBar(
         title = {
             Text(
-                stringResource(titleRes),
+                appStringResource(titleRes),
                 color = color,
             )
         },
         navigationIcon = { AppBackButton(onClick = onBack) },
-        actions = { TopBarIconPill(onClick = onSave) { Icon(Icons.TwoTone.Save, stringResource(R.string.save_log)) } },
+        actions = { TopBarIconPill(onClick = onSave) { Icon(Icons.TwoTone.Save, appStringResource(R.string.save_log)) } },
         scrollBehavior = scrollBehavior,
     )
 }

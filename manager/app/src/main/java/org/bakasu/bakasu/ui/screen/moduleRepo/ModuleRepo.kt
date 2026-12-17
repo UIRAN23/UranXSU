@@ -72,8 +72,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -123,6 +121,8 @@ import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Navigator
 import org.bakasu.bakasu.ui.navigation.Route
 import org.bakasu.bakasu.ui.screen.LabelText
+import org.bakasu.bakasu.ui.strings.appPluralStringResource
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
@@ -174,7 +174,7 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
         if (module != null) {
             AlertDialog(
                 onDismissRequest = dismiss,
-                title = { Text(stringResource(R.string.repo_select_install_asset)) },
+                title = { Text(appStringResource(R.string.repo_select_install_asset)) },
                 text = {
                     LazyColumn {
                         items(module.latestAsset?.assets.orEmpty()) { asset ->
@@ -194,7 +194,7 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                     }
                 },
                 confirmButton = {},
-                dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) } },
+                dismissButton = { TextButton(onClick = dismiss) { Text(appStringResource(R.string.cancel)) } },
             )
         }
     }
@@ -206,9 +206,9 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                     val current = viewModel.resolveModuleForInstall(module.catalogId)
                     val assets = current?.latestAsset?.assets.orEmpty()
                     when {
-                        current == null -> Toast.makeText(context, R.string.repo_detail_error, Toast.LENGTH_LONG).show()
+                        current == null -> Toast.makeText(context, context.appString(R.string.repo_detail_error), Toast.LENGTH_LONG).show()
 
-                        assets.isEmpty() -> Toast.makeText(context, R.string.repo_no_releases, Toast.LENGTH_LONG).show()
+                        assets.isEmpty() -> Toast.makeText(context, context.appString(R.string.repo_no_releases), Toast.LENGTH_LONG).show()
 
                         assets.size == 1 -> confirmInstall(current, assets.single()) {
                             viewModel.resolveAsset(current.catalogId, assets.single()) != null
@@ -230,7 +230,7 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
         viewModel.refresh(force = false)
     }
 
-    val searchPlaceholder = stringResource(R.string.search_modules)
+    val searchPlaceholder = appStringResource(R.string.search_modules)
     val searchBarState = rememberSearchBarState(
         searchText = uiState.search,
         onSearchTextChange = { query ->
@@ -245,7 +245,7 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
         topBar = {
             Column {
                 SearchAppBar(
-                    title = stringResource(R.string.module_repo),
+                    title = appStringResource(R.string.module_repo),
                     onBackClick = {
                         navigator.pop()
                     },
@@ -355,7 +355,7 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                             Spacer(Modifier.height(12.dp))
 
                             Text(
-                                text = stringResource(R.string.internal_server_error),
+                                text = appStringResource(R.string.internal_server_error),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.titleMediumEmphasized,
                             )
@@ -372,7 +372,7 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                                 contentPadding = PaddingValues(horizontal = 50.dp),
                                 onClick = refreshModules,
                             ) {
-                                Text(text = stringResource(R.string.network_retry))
+                                Text(text = appStringResource(R.string.network_retry))
                             }
                         }
                     }
@@ -385,7 +385,7 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                         val content = uiState.content
                         val title = requireNotNull(content.resId)
                         RepositoryEmptyContent(
-                            title = stringResource(title),
+                            title = appStringResource(title),
                             description = "",
                         )
                     }
@@ -407,7 +407,7 @@ private fun ModuleRepositorySelector(
     var showSheet by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     TopBarIconPill(onClick = { showSheet = true }, modifier = modifier) {
-        Icon(Icons.TwoTone.Settings, contentDescription = stringResource(R.string.repo_manage))
+        Icon(Icons.TwoTone.Settings, contentDescription = appStringResource(R.string.repo_manage))
     }
     if (showSheet) {
         val sheetState = rememberBottomSheetState(
@@ -420,7 +420,7 @@ private fun ModuleRepositorySelector(
         ) {
             CompositionLocalProvider(LocalBackgroundBlurProvided provides true) {
                 Text(
-                    text = stringResource(R.string.repo_select_repository),
+                    text = appStringResource(R.string.repo_select_repository),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp).semantics { heading() },
                 )
@@ -431,7 +431,7 @@ private fun ModuleRepositorySelector(
                 ) {
                     lazySegmentColumn(items = sources, key = { _, source -> source.url }) { _, source ->
                         val selected = source.url == selectedRepository
-                        val countDescription = source.moduleCount?.let { pluralStringResource(R.plurals.repo_module_count, it, it) }
+                        val countDescription = source.moduleCount?.let { appPluralStringResource(R.plurals.repo_module_count, it, it) }
                         SettingsBaseWidget(
                             modifier = Modifier.semantics {
                                 role = Role.RadioButton
@@ -459,8 +459,8 @@ private fun ModuleRepositorySelector(
                     item {
                         SettingsJumpPageWidget(
                             icon = Icons.TwoTone.Add,
-                            title = stringResource(R.string.repo_add_repository),
-                            description = stringResource(R.string.repo_manage),
+                            title = appStringResource(R.string.repo_add_repository),
+                            description = appStringResource(R.string.repo_manage),
                             renderBackgroundBlur = false,
                             onClick = {
                                 scope.launch {
@@ -487,7 +487,7 @@ private fun ModuleRepoSortDropdown(
     val items = listOf(
         CouiMenuItem(
             value = !uiState.sortStargazerCountFirst,
-            text = stringResource(R.string.module_sort_star_first),
+            text = appStringResource(R.string.module_sort_star_first),
             checked = uiState.sortStargazerCountFirst,
         ),
     )
@@ -500,7 +500,7 @@ private fun ModuleRepoSortDropdown(
             onExpandedChange(false)
         },
     ) {
-        ManagerSortIcon(contentDescription = stringResource(R.string.repo_sort))
+        ManagerSortIcon(contentDescription = appStringResource(R.string.repo_sort))
     }
 }
 
@@ -526,7 +526,7 @@ fun OnlineModuleItem(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(
                         imageVector = Icons.TwoTone.Star,
-                        contentDescription = stringResource(R.string.repo_stars),
+                        contentDescription = appStringResource(R.string.repo_stars),
                         tint = metadataColor,
                         modifier = Modifier.size(16.dp),
                     )
@@ -535,11 +535,11 @@ fun OnlineModuleItem(
             }
         }
         Text(
-            text = stringResource(R.string.repo_module_version_value, module.latestRelease, module.latestVersionCode),
+            text = appStringResource(R.string.repo_module_version_value, module.latestRelease, module.latestVersionCode),
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
-            text = stringResource(R.string.repo_module_author_value, module.authors),
+            text = appStringResource(R.string.repo_module_author_value, module.authors),
             style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.height(12.dp))
@@ -558,10 +558,10 @@ fun OnlineModuleItem(
         ) {
             LabelText(label = module.moduleId, containerColor = MaterialTheme.colorScheme.primary)
             if (module.metamodule) {
-                LabelText(label = stringResource(R.string.module_meta_label), containerColor = MaterialTheme.colorScheme.tertiary)
+                LabelText(label = appStringResource(R.string.module_meta_label), containerColor = MaterialTheme.colorScheme.tertiary)
             }
             if (module.isScript) {
-                LabelText(label = stringResource(R.string.module_repo_script_badge), containerColor = MaterialTheme.colorScheme.tertiary)
+                LabelText(label = appStringResource(R.string.module_repo_script_badge), containerColor = MaterialTheme.colorScheme.tertiary)
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -576,7 +576,7 @@ fun OnlineModuleItem(
                 modifier = Modifier.defaultMinSize(minWidth = 52.dp, minHeight = 32.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
             ) {
-                Icon(Icons.TwoTone.WebAsset, contentDescription = stringResource(R.string.learn_more), modifier = Modifier.size(20.dp))
+                Icon(Icons.TwoTone.WebAsset, contentDescription = appStringResource(R.string.learn_more), modifier = Modifier.size(20.dp))
             }
             if (onQuickInstall != null && (!module.detailLoaded || module.latestAsset?.assets?.isNotEmpty() == true)) {
                 key(module.latestAsset?.assets) {
@@ -608,9 +608,9 @@ private fun QuickInstallButton(module: CatalogModule, loading: Boolean, enabled:
     val downloading = download != null
     val progress = (download?.progress ?: 0).coerceIn(0, 100)
     val description = if (downloading) {
-        stringResource(R.string.repo_download_progress, download?.fileName.orEmpty(), progress)
+        appStringResource(R.string.repo_download_progress, download?.fileName.orEmpty(), progress)
     } else {
-        stringResource(if (module.isScript) R.string.script_run else R.string.repo_install_latest)
+        appStringResource(if (module.isScript) R.string.script_run else R.string.repo_install_latest)
     }
     FilledTonalButton(
         onClick = onClick,

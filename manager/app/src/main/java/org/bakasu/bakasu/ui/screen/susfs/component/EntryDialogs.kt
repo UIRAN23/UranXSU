@@ -23,7 +23,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,6 +32,7 @@ import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumnScope
 import org.bakasu.bakasu.ui.component.settings.SettingsDropdownWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 
@@ -87,12 +87,12 @@ fun EntryDetailDialog(
                         containerColor = MaterialTheme.colorScheme.error,
                     ),
                 ) {
-                    Text(stringResource(R.string.delete))
+                    Text(appStringResource(R.string.delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.cancel))
+                    Text(appStringResource(R.string.cancel))
                 }
             },
         )
@@ -133,9 +133,9 @@ fun ManualAddDialog(
     val scope = rememberCoroutineScope()
     val onImportFromFileState by rememberUpdatedState(onImportFromFile)
 
-    val fileReadFailedMsg = stringResource(R.string.susfs_entry_import_file_failed)
-    val fileNotTextMsg = stringResource(R.string.susfs_entry_import_file_not_text)
-    val importFromFileLabel = stringResource(R.string.susfs_entry_import_from_file)
+    val fileReadFailedMsg = appStringResource(R.string.susfs_entry_import_file_failed)
+    val fileNotTextMsg = appStringResource(R.string.susfs_entry_import_file_not_text)
+    val importFromFileLabel = appStringResource(R.string.susfs_entry_import_from_file)
 
     val pickFileLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -179,7 +179,7 @@ fun ManualAddDialog(
                         if (subtypes.size > 1) {
                             item {
                                 SettingsDropdownWidget(
-                                    title = stringResource(R.string.susfs_entry_select_subtype),
+                                    title = appStringResource(R.string.susfs_entry_select_subtype),
                                     description = selectedSubtype,
                                     iconPlaceholder = false,
                                     choice = subtypes.indexOf(selectedSubtype).coerceAtLeast(0),
@@ -195,7 +195,7 @@ fun ManualAddDialog(
                                 SettingsJumpPageWidget(
                                     icon = Icons.Default.UploadFile,
                                     title = importFromFileLabel,
-                                    description = stringResource(R.string.susfs_entry_import_hint),
+                                    description = appStringResource(R.string.susfs_entry_import_hint),
                                     renderBackgroundBlur = false,
                                     onClick = { pickFileLauncher.launch(arrayOf("*/*")) },
                                 )
@@ -208,12 +208,12 @@ fun ManualAddDialog(
                 Button(
                     onClick = onConfirm,
                 ) {
-                    Text(stringResource(R.string.add))
+                    Text(appStringResource(R.string.add))
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.cancel))
+                    Text(appStringResource(R.string.cancel))
                 }
             },
         )

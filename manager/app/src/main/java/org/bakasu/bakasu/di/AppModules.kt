@@ -1,6 +1,9 @@
 package org.bakasu.bakasu.di
 
+import android.os.Build
 import coil.ImageLoader
+import coil.decode.GifDecoder
+import coil.decode.ImageDecoderDecoder
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -51,36 +54,50 @@ import org.bakasu.bakasu.data.shell.KsuCliRepository
 import org.bakasu.bakasu.data.shell.ShortcutRepository
 import org.bakasu.bakasu.data.startup.ApplicationInitializationRepository
 import org.bakasu.bakasu.data.startup.StartupRepository
+import org.bakasu.bakasu.data.strings.CustomStringsRepository
+import org.bakasu.bakasu.data.strings.StringResourceCatalog
 import org.bakasu.bakasu.data.susfs.SuSFSConfigHelper
 import org.bakasu.bakasu.data.susfs.SuSFSRepository
 import org.bakasu.bakasu.data.system.HomeRuntimeRepository
 import org.bakasu.bakasu.data.system.HomeStateRepository
 import org.bakasu.bakasu.data.text.HanziToPinyin
+import org.bakasu.bakasu.data.theme.HomeCustomizationRepository
+import org.bakasu.bakasu.data.theme.MediaAssetSniffer
 import org.bakasu.bakasu.data.theme.MonetCompatColorSource
+import org.bakasu.bakasu.data.theme.ThemeBundleIntegrationHooks
+import org.bakasu.bakasu.data.theme.ThemeBundleRepository
 import org.bakasu.bakasu.data.theme.ThemeRepository
 import org.bakasu.bakasu.data.update.ManagerUpdateRepository
 import org.bakasu.bakasu.data.webui.WebUiRepository
 import org.bakasu.bakasu.domain.text.TextTransliterator
 import org.bakasu.bakasu.domain.usecase.AddModuleRepositoryUseCase
 import org.bakasu.bakasu.domain.usecase.AddUmountPathUseCase
+import org.bakasu.bakasu.domain.usecase.ApplyCustomStringPresetUseCase
 import org.bakasu.bakasu.domain.usecase.ApplyLanguageUseCase
+import org.bakasu.bakasu.domain.usecase.ApplyThemeBundleImportUseCase
 import org.bakasu.bakasu.domain.usecase.BackupAllowlistUseCase
 import org.bakasu.bakasu.domain.usecase.CalculateInstalledModuleSizeUseCase
 import org.bakasu.bakasu.domain.usecase.CheckFlashModuleMountUseCase
 import org.bakasu.bakasu.domain.usecase.CheckManagerUpdateUseCase
 import org.bakasu.bakasu.domain.usecase.CleanSulogUseCase
 import org.bakasu.bakasu.domain.usecase.ClearDynamicManagerUseCase
+import org.bakasu.bakasu.domain.usecase.ClearHomeBannerImageUseCase
+import org.bakasu.bakasu.domain.usecase.ClearHomeTitleImageUseCase
 import org.bakasu.bakasu.domain.usecase.ClearNomountRulesUseCase
 import org.bakasu.bakasu.domain.usecase.ConfigureSuLogUseCase
 import org.bakasu.bakasu.domain.usecase.ControlAppUseCase
 import org.bakasu.bakasu.domain.usecase.DeleteProfileTemplateUseCase
+import org.bakasu.bakasu.domain.usecase.DiscardPreparedThemeBundleUseCase
 import org.bakasu.bakasu.domain.usecase.EnableSulogUseCase
 import org.bakasu.bakasu.domain.usecase.EnqueueDownloadUseCase
 import org.bakasu.bakasu.domain.usecase.EnqueueManagerUpdateUseCase
 import org.bakasu.bakasu.domain.usecase.EnsureManagerInstalledUseCase
 import org.bakasu.bakasu.domain.usecase.ExecuteFlashOperationUseCase
 import org.bakasu.bakasu.domain.usecase.ExecuteModuleActionUseCase
+import org.bakasu.bakasu.domain.usecase.ExportCustomStringsJsonUseCase
 import org.bakasu.bakasu.domain.usecase.ExportProfileTemplatesUseCase
+import org.bakasu.bakasu.domain.usecase.ExportThemeBundleToDownloadsUseCase
+import org.bakasu.bakasu.domain.usecase.ExportThemeBundleToUriUseCase
 import org.bakasu.bakasu.domain.usecase.ExtractModuleIdUseCase
 import org.bakasu.bakasu.domain.usecase.ExtractModuleNameUseCase
 import org.bakasu.bakasu.domain.usecase.FetchRemoteTextUseCase
@@ -111,6 +128,7 @@ import org.bakasu.bakasu.domain.usecase.GetSuperUserAppGroupUseCase
 import org.bakasu.bakasu.domain.usecase.HotLoadNomountModuleUseCase
 import org.bakasu.bakasu.domain.usecase.HotUnloadNomountModuleUseCase
 import org.bakasu.bakasu.domain.usecase.ImportAllowlistUseCase
+import org.bakasu.bakasu.domain.usecase.ImportCustomStringsJsonUseCase
 import org.bakasu.bakasu.domain.usecase.ImportProfileTemplatesUseCase
 import org.bakasu.bakasu.domain.usecase.InitializeApplicationUseCase
 import org.bakasu.bakasu.domain.usecase.InjectNomountRulesUseCase
@@ -124,10 +142,14 @@ import org.bakasu.bakasu.domain.usecase.IsSystemLanguageSettingsUseCase
 import org.bakasu.bakasu.domain.usecase.LaunchSystemLanguageSettingsUseCase
 import org.bakasu.bakasu.domain.usecase.LoadModuleIconUseCase
 import org.bakasu.bakasu.domain.usecase.LoadSettingsPlatformUseCase
+import org.bakasu.bakasu.domain.usecase.LoadStringCatalogUseCase
+import org.bakasu.bakasu.domain.usecase.MoveHomeCardUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveAssetDownloadUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveCatalogModulesUseCase
+import org.bakasu.bakasu.domain.usecase.ObserveCustomStringsStateUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveDownloadUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveDynamicManagerStateUseCase
+import org.bakasu.bakasu.domain.usecase.ObserveHomeCustomizationUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveInstalledModulesUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveKernelFlashUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveModuleCatalogRefreshingUseCase
@@ -141,6 +163,7 @@ import org.bakasu.bakasu.domain.usecase.ObserveSuperUserStateUseCase
 import org.bakasu.bakasu.domain.usecase.ObserveUmountStateUseCase
 import org.bakasu.bakasu.domain.usecase.PeekOneshotScriptUseCase
 import org.bakasu.bakasu.domain.usecase.PrepareScriptUseCase
+import org.bakasu.bakasu.domain.usecase.PrepareThemeBundleImportUseCase
 import org.bakasu.bakasu.domain.usecase.RebootUseCase
 import org.bakasu.bakasu.domain.usecase.RecoverFolkZygiskUseCase
 import org.bakasu.bakasu.domain.usecase.RefreshDynamicManagerUseCase
@@ -155,17 +178,26 @@ import org.bakasu.bakasu.domain.usecase.RemoveModuleRepositoryUseCase
 import org.bakasu.bakasu.domain.usecase.RemovePreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.RemoveUmountPathUseCase
 import org.bakasu.bakasu.domain.usecase.RenameModuleRepositoryUseCase
+import org.bakasu.bakasu.domain.usecase.ResetAllCustomStringsUseCase
+import org.bakasu.bakasu.domain.usecase.ResetCustomStringsCategoryUseCase
 import org.bakasu.bakasu.domain.usecase.ResetFolkZygiskFailuresUseCase
+import org.bakasu.bakasu.domain.usecase.ResetHomeCustomizationUseCase
 import org.bakasu.bakasu.domain.usecase.ResolveModuleUpdateUseCase
 import org.bakasu.bakasu.domain.usecase.RunScriptUseCase
+import org.bakasu.bakasu.domain.usecase.SaveHomeBannerImageUseCase
+import org.bakasu.bakasu.domain.usecase.SaveHomeTitleImageUseCase
 import org.bakasu.bakasu.domain.usecase.SaveModuleActionLogUseCase
 import org.bakasu.bakasu.domain.usecase.SaveProfileTemplateUseCase
 import org.bakasu.bakasu.domain.usecase.SelectDynamicManagerUseCase
 import org.bakasu.bakasu.domain.usecase.SetAppProfileUseCase
 import org.bakasu.bakasu.domain.usecase.SetAppSepolicyUseCase
 import org.bakasu.bakasu.domain.usecase.SetBooleanPreferenceUseCase
+import org.bakasu.bakasu.domain.usecase.SetCustomPluralUseCase
+import org.bakasu.bakasu.domain.usecase.SetCustomStringUseCase
 import org.bakasu.bakasu.domain.usecase.SetDefaultUmountModulesUseCase
 import org.bakasu.bakasu.domain.usecase.SetFolkZygiskEnabledUseCase
+import org.bakasu.bakasu.domain.usecase.SetHomeCardVisibleUseCase
+import org.bakasu.bakasu.domain.usecase.SetHomeInfoRowVisibleUseCase
 import org.bakasu.bakasu.domain.usecase.SetKernelUmountEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetManualDynamicManagerUseCase
 import org.bakasu.bakasu.domain.usecase.SetModuleEnabledUseCase
@@ -180,10 +212,14 @@ import org.bakasu.bakasu.domain.usecase.SetStringSetPreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.SetSuEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.StartKernelFlashUseCase
 import org.bakasu.bakasu.domain.usecase.SuSFSConfigUseCase
+import org.bakasu.bakasu.domain.usecase.SuggestThemeBundleFileNameUseCase
 import org.bakasu.bakasu.domain.usecase.TakeModuleUriPermissionUseCase
 import org.bakasu.bakasu.domain.usecase.TransliterateTextUseCase
 import org.bakasu.bakasu.domain.usecase.UpdateAppearanceUseCase
 import org.bakasu.bakasu.domain.usecase.UpdateCachedModuleEnabledUseCase
+import org.bakasu.bakasu.domain.usecase.UpdateHomeBannerConfigUseCase
+import org.bakasu.bakasu.domain.usecase.UpdateHomeHeaderConfigUseCase
+import org.bakasu.bakasu.domain.usecase.UpdateHomeLayoutConfigUseCase
 import org.bakasu.bakasu.domain.usecase.UpdatePlatformSettingUseCase
 import org.bakasu.bakasu.domain.usecase.ValidateSepolicyUseCase
 import org.bakasu.bakasu.ui.activity.util.ThemeUtils
@@ -193,10 +229,12 @@ import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.util.Shortcut
 import org.bakasu.bakasu.ui.viewmodel.AppProfileViewModel
+import org.bakasu.bakasu.ui.viewmodel.CustomStringsViewModel
 import org.bakasu.bakasu.ui.viewmodel.DynamicManagerViewModel
 import org.bakasu.bakasu.ui.viewmodel.ExecuteModuleActionViewModel
 import org.bakasu.bakasu.ui.viewmodel.FlashViewModel
 import org.bakasu.bakasu.ui.viewmodel.FolkZygiskViewModel
+import org.bakasu.bakasu.ui.viewmodel.HomeCustomizationViewModel
 import org.bakasu.bakasu.ui.viewmodel.HomeViewModel
 import org.bakasu.bakasu.ui.viewmodel.InstallViewModel
 import org.bakasu.bakasu.ui.viewmodel.KernelFlashViewModel
@@ -253,6 +291,11 @@ val coreModule = module {
             .components {
                 add(AppIconKeyer())
                 add(AppIconFetcher.Factory(iconSize, false, application))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    add(ImageDecoderDecoder.Factory())
+                } else {
+                    add(GifDecoder.Factory())
+                }
             }
             .build()
     }
@@ -288,6 +331,9 @@ val repositoryModule = module {
             applicationScope = get(applicationScopeQualifier),
             flashRepository = get(),
             ksuCliRepository = get(),
+            stringResourceCatalog = get(),
+            customStringsRepository = get(),
+            homeCustomizationRepository = get(),
         )
     }
     singleOf(::ManagerUpdateRepository)
@@ -328,7 +374,38 @@ val repositoryModule = module {
         ThemeConfig(themeRepository::defaultSeedColor)
     }
     singleOf(::CardConfig)
+    singleOf(::MediaAssetSniffer)
     singleOf(::BackgroundManager)
+    single { StringResourceCatalog(androidApplication()) }
+    singleOf(::CustomStringsRepository)
+    single { HomeCustomizationRepository(androidApplication(), get(), get()) }
+    single {
+        ThemeBundleRepository(
+            context = androidApplication(),
+            settings = get(),
+            themeRepository = get(),
+            themeConfig = get(),
+            cardConfig = get(),
+            backgroundManager = get(),
+            homeCustomizationRepository = get(),
+            sniffer = get(),
+            hooks = object : ThemeBundleIntegrationHooks {
+                override fun exportCustomStringsJson(): String = get<CustomStringsRepository>().exportSnapshotJson()
+
+                override suspend fun importCustomStringsJson(jsonPayload: String) {
+                    get<CustomStringsRepository>().importSnapshotJson(jsonPayload).getOrThrow()
+                }
+
+                override fun reloadCustomStrings() {
+                    get<CustomStringsRepository>().loadFromCachedPreferences()
+                }
+
+                override fun onThemeStateChanged() {
+                    get<BackgroundManager>().loadCustomBackground()
+                }
+            },
+        )
+    }
     singleOf(::ThemeUtils)
     singleOf(::LocaleHelper)
     singleOf(::LocaleRepository)
@@ -466,6 +543,33 @@ val useCaseModule = module {
     factoryOf(::ResetFolkZygiskFailuresUseCase)
     factoryOf(::RecoverFolkZygiskUseCase)
     factoryOf(::InstallFolkZygiskEngineUseCase)
+    factoryOf(::ObserveCustomStringsStateUseCase)
+    factoryOf(::LoadStringCatalogUseCase)
+    factoryOf(::SetCustomStringUseCase)
+    factoryOf(::SetCustomPluralUseCase)
+    factoryOf(::ApplyCustomStringPresetUseCase)
+    factoryOf(::ResetCustomStringsCategoryUseCase)
+    factoryOf(::ResetAllCustomStringsUseCase)
+    factoryOf(::ExportCustomStringsJsonUseCase)
+    factoryOf(::ImportCustomStringsJsonUseCase)
+    factoryOf(::ObserveHomeCustomizationUseCase)
+    factoryOf(::UpdateHomeHeaderConfigUseCase)
+    factoryOf(::UpdateHomeBannerConfigUseCase)
+    factoryOf(::UpdateHomeLayoutConfigUseCase)
+    factoryOf(::SaveHomeBannerImageUseCase)
+    factoryOf(::ClearHomeBannerImageUseCase)
+    factoryOf(::SaveHomeTitleImageUseCase)
+    factoryOf(::ClearHomeTitleImageUseCase)
+    factoryOf(::MoveHomeCardUseCase)
+    factoryOf(::SetHomeCardVisibleUseCase)
+    factoryOf(::SetHomeInfoRowVisibleUseCase)
+    factoryOf(::ResetHomeCustomizationUseCase)
+    factoryOf(::ExportThemeBundleToUriUseCase)
+    factoryOf(::ExportThemeBundleToDownloadsUseCase)
+    factoryOf(::PrepareThemeBundleImportUseCase)
+    factoryOf(::ApplyThemeBundleImportUseCase)
+    factoryOf(::DiscardPreparedThemeBundleUseCase)
+    factoryOf(::SuggestThemeBundleFileNameUseCase)
 }
 
 val viewModelModule = module {
@@ -485,6 +589,8 @@ val viewModelModule = module {
         )
     }
     viewModelOf(::HomeViewModel)
+    viewModelOf(::HomeCustomizationViewModel)
+    viewModelOf(::CustomStringsViewModel)
     viewModelOf(::InstallViewModel)
     viewModelOf(::MainIntentViewModel)
     viewModelOf(::KernelFlashViewModel)

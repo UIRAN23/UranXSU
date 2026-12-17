@@ -76,7 +76,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -106,6 +105,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurEffect
@@ -183,8 +183,8 @@ fun SettingsPage(bottomPadding: Dp) {
     ) { innerPadding ->
         val loadingDialog = rememberLoadingDialog()
         var showBottomsheet by remember { mutableStateOf(false) }
-        val logSaved = stringResource(R.string.log_saved)
-        val operationFailed = stringResource(R.string.operation_failed)
+        val logSaved = appStringResource(R.string.log_saved)
+        val operationFailed = appStringResource(R.string.operation_failed)
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         val exportBugreportLauncher = rememberLauncherForActivityResult(
@@ -232,47 +232,47 @@ fun SettingsPage(bottomPadding: Dp) {
                     val nomount = nomountUiState.nomountStatus
                     val zygisk = folkZygiskUiState.status
                     val mountModeOptions = listOf(
-                        stringResource(R.string.mount_mode_builtin_nomount),
-                        stringResource(R.string.mount_mode_metamodule),
+                        appStringResource(R.string.mount_mode_builtin_nomount),
+                        appStringResource(R.string.mount_mode_metamodule),
                     )
                     val selectedMountModeIndex = if (mount.configuredMode == MountBackendMode.NOMOUNT) 0 else 1
-                    val modeChangedMessage = stringResource(R.string.mount_mode_changed_reboot)
+                    val modeChangedMessage = appStringResource(R.string.mount_mode_changed_reboot)
                     val nomountSummary = when {
-                        nomountUiState.isLoading -> stringResource(R.string.nomount_loading)
+                        nomountUiState.isLoading -> appStringResource(R.string.nomount_loading)
 
-                        mount.configuredMode != MountBackendMode.NOMOUNT -> stringResource(R.string.mount_mode_metamodule)
+                        mount.configuredMode != MountBackendMode.NOMOUNT -> appStringResource(R.string.mount_mode_metamodule)
 
-                        nomount.driverState == NomountDriverState.READY -> stringResource(
+                        nomount.driverState == NomountDriverState.READY -> appStringResource(
                             R.string.nomount_rules_summary,
                             nomount.rulesApplied,
                             nomount.rulesExpected,
                         )
 
-                        else -> stringResource(R.string.nomount_summary_builtin)
+                        else -> appStringResource(R.string.nomount_summary_builtin)
                     }
                     val zygiskSummary = when {
-                        folkZygiskUiState.isLoading -> stringResource(R.string.nomount_loading)
+                        folkZygiskUiState.isLoading -> appStringResource(R.string.nomount_loading)
 
-                        zygisk.externalProviders.isNotEmpty() -> stringResource(
+                        zygisk.externalProviders.isNotEmpty() -> appStringResource(
                             R.string.folkzygisk_state_external_short,
                             zygisk.externalProviders.joinToString(", "),
                         )
 
-                        zygisk.isActive -> stringResource(R.string.folkzygisk_state_active)
+                        zygisk.isActive -> appStringResource(R.string.folkzygisk_state_active)
 
-                        zygisk.enabled -> stringResource(R.string.folkzygisk_enabled_next_boot)
+                        zygisk.enabled -> appStringResource(R.string.folkzygisk_enabled_next_boot)
 
-                        else -> stringResource(R.string.folkzygisk_state_inactive)
+                        else -> appStringResource(R.string.folkzygisk_state_inactive)
                     }
 
                     SegmentedColumn(
-                        title = stringResource(R.string.settings_mount_and_zygisk),
+                        title = appStringResource(R.string.settings_mount_and_zygisk),
                         content = {
                             item {
                                 SettingsDropdownWidget(
                                     icon = Icons.TwoTone.Layers,
-                                    title = stringResource(R.string.mount_mode_title),
-                                    description = stringResource(R.string.mount_mode_summary),
+                                    title = appStringResource(R.string.mount_mode_title),
+                                    description = appStringResource(R.string.mount_mode_summary),
                                     choice = selectedMountModeIndex,
                                     data = mountModeOptions,
                                     enabled = !nomountUiState.isOperating,
@@ -292,7 +292,7 @@ fun SettingsPage(bottomPadding: Dp) {
                             item {
                                 SettingsJumpPageWidget(
                                     icon = Icons.TwoTone.Memory,
-                                    title = stringResource(R.string.nomount_title),
+                                    title = appStringResource(R.string.nomount_title),
                                     description = nomountSummary,
                                     onClick = { navigator.push(Route.Nomount) },
                                 )
@@ -301,7 +301,7 @@ fun SettingsPage(bottomPadding: Dp) {
                             item {
                                 SettingsJumpPageWidget(
                                     icon = Icons.TwoTone.Extension,
-                                    title = stringResource(R.string.folkzygisk_title),
+                                    title = appStringResource(R.string.folkzygisk_title),
                                     description = zygiskSummary,
                                     onClick = { navigator.push(Route.FolkZygisk) },
                                 )
@@ -315,20 +315,20 @@ fun SettingsPage(bottomPadding: Dp) {
             if (homeState.systemStatus.isFullFeatured) {
                 item {
                     val modeItems = listOf(
-                        stringResource(id = R.string.settings_mode_default),
-                        stringResource(id = R.string.settings_mode_disable_until_reboot),
-                        stringResource(id = R.string.settings_mode_disable_always),
+                        appStringResource(id = R.string.settings_mode_default),
+                        appStringResource(id = R.string.settings_mode_disable_until_reboot),
+                        appStringResource(id = R.string.settings_mode_disable_always),
                     )
 
                     SegmentedColumn(
-                        title = stringResource(R.string.configuration),
+                        title = appStringResource(R.string.configuration),
                         content = {
                             item {
                                 // 配置文件模板入口
                                 SettingsJumpPageWidget(
                                     icon = Icons.TwoTone.Fence,
-                                    title = stringResource(R.string.settings_profile_template),
-                                    description = stringResource(R.string.settings_profile_template_summary),
+                                    title = appStringResource(R.string.settings_profile_template),
+                                    description = appStringResource(R.string.settings_profile_template_summary),
                                     onClick = {
                                         navigator.push(Route.AppProfileTemplate)
                                     },
@@ -337,14 +337,14 @@ fun SettingsPage(bottomPadding: Dp) {
 
                             item {
                                 val suSummary = when (uiState.suStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_sucompat_summary)
+                                    "unsupported" -> appStringResource(id = R.string.feature_status_unsupported_summary)
+                                    "managed" -> appStringResource(id = R.string.feature_status_managed_summary)
+                                    "forced" -> appStringResource(id = R.string.feature_status_forced_summary)
+                                    else -> appStringResource(id = R.string.settings_sucompat_summary)
                                 }
                                 SettingsChooseWidget(
                                     icon = Icons.TwoTone.RemoveModerator,
-                                    title = stringResource(id = R.string.settings_sucompat),
+                                    title = appStringResource(id = R.string.settings_sucompat),
                                     description = suSummary,
                                     items = modeItems,
                                     enabled = uiState.suStatus == "supported",
@@ -361,14 +361,14 @@ fun SettingsPage(bottomPadding: Dp) {
 
                             item {
                                 val umountSummary = when (uiState.kernelUmountStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_kernel_umount_summary)
+                                    "unsupported" -> appStringResource(id = R.string.feature_status_unsupported_summary)
+                                    "managed" -> appStringResource(id = R.string.feature_status_managed_summary)
+                                    "forced" -> appStringResource(id = R.string.feature_status_forced_summary)
+                                    else -> appStringResource(id = R.string.settings_kernel_umount_summary)
                                 }
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.RemoveCircle,
-                                    title = stringResource(id = R.string.settings_kernel_umount),
+                                    title = appStringResource(id = R.string.settings_kernel_umount),
                                     description = umountSummary,
                                     enabled = uiState.kernelUmountStatus == "supported",
                                     checked = uiState.isKernelUmountEnabled,
@@ -387,8 +387,8 @@ fun SettingsPage(bottomPadding: Dp) {
                             ) {
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.ElectricalServices,
-                                    title = stringResource(id = R.string.settings_auto_jailbreak),
-                                    description = stringResource(id = R.string.settings_auto_jailbreak_summary),
+                                    title = appStringResource(id = R.string.settings_auto_jailbreak),
+                                    description = appStringResource(id = R.string.settings_auto_jailbreak_summary),
                                     checked = uiState.autoJailbreakEnabled,
                                     onCheckedChange = { value ->
                                         settingsViewModel.dispatch(
@@ -402,15 +402,15 @@ fun SettingsPage(bottomPadding: Dp) {
 
                             item {
                                 val adbRootSummary = when (uiState.adbRootStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_adb_root_summary)
+                                    "unsupported" -> appStringResource(id = R.string.feature_status_unsupported_summary)
+                                    "managed" -> appStringResource(id = R.string.feature_status_managed_summary)
+                                    "forced" -> appStringResource(id = R.string.feature_status_forced_summary)
+                                    else -> appStringResource(id = R.string.settings_adb_root_summary)
                                 }
 
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.Adb,
-                                    title = stringResource(id = R.string.settings_adb_root),
+                                    title = appStringResource(id = R.string.settings_adb_root),
                                     description = adbRootSummary,
                                     checked = uiState.isAdbRootEnabled,
                                     enabled = uiState.adbRootStatus == "supported",
@@ -426,14 +426,14 @@ fun SettingsPage(bottomPadding: Dp) {
 
                             item {
                                 val shellSuAdbOnlySummary = when (uiState.shellSuAdbOnlyStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_shell_su_adb_only_summary)
+                                    "unsupported" -> appStringResource(id = R.string.feature_status_unsupported_summary)
+                                    "managed" -> appStringResource(id = R.string.feature_status_managed_summary)
+                                    "forced" -> appStringResource(id = R.string.feature_status_forced_summary)
+                                    else -> appStringResource(id = R.string.settings_shell_su_adb_only_summary)
                                 }
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.VerifiedUser,
-                                    title = stringResource(id = R.string.settings_shell_su_adb_only),
+                                    title = appStringResource(id = R.string.settings_shell_su_adb_only),
                                     description = shellSuAdbOnlySummary,
                                     enabled = uiState.shellSuAdbOnlyStatus == "supported",
                                     checked = uiState.isShellSuAdbOnlyEnabled,
@@ -446,8 +446,8 @@ fun SettingsPage(bottomPadding: Dp) {
                             item {
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.RestartAlt,
-                                    title = stringResource(id = R.string.settings_soft_reboot),
-                                    description = stringResource(id = R.string.settings_soft_reboot_summary),
+                                    title = appStringResource(id = R.string.settings_soft_reboot),
+                                    description = appStringResource(id = R.string.settings_soft_reboot_summary),
                                     enabled = homeState.systemStatus.isFullFeatured &&
                                         !homeState.systemStatus.isLateLoadMode,
                                     checked = homeState.systemStatus.isLateLoadMode || uiState.useSoftReboot,
@@ -463,14 +463,14 @@ fun SettingsPage(bottomPadding: Dp) {
 
                             item {
                                 val sulogSummary = when (uiState.sulogStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_sulog_summary)
+                                    "unsupported" -> appStringResource(id = R.string.feature_status_unsupported_summary)
+                                    "managed" -> appStringResource(id = R.string.feature_status_managed_summary)
+                                    "forced" -> appStringResource(id = R.string.feature_status_forced_summary)
+                                    else -> appStringResource(id = R.string.settings_sulog_summary)
                                 }
                                 SettingsSwitchWidget(
                                     icon = Icons.AutoMirrored.TwoTone.Article,
-                                    title = stringResource(id = R.string.settings_sulog),
+                                    title = appStringResource(id = R.string.settings_sulog),
                                     description = sulogSummary,
                                     enabled = uiState.sulogStatus == "supported",
                                     checked = uiState.isSuLogEnabled,
@@ -482,14 +482,14 @@ fun SettingsPage(bottomPadding: Dp) {
 
                             item {
                                 val selinuxHideSummary = when (uiState.selinuxHideStatus) {
-                                    "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
-                                    "managed" -> stringResource(id = R.string.feature_status_managed_summary)
-                                    "forced" -> stringResource(id = R.string.feature_status_forced_summary)
-                                    else -> stringResource(id = R.string.settings_selinux_hide_summary)
+                                    "unsupported" -> appStringResource(id = R.string.feature_status_unsupported_summary)
+                                    "managed" -> appStringResource(id = R.string.feature_status_managed_summary)
+                                    "forced" -> appStringResource(id = R.string.feature_status_forced_summary)
+                                    else -> appStringResource(id = R.string.settings_selinux_hide_summary)
                                 }
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.Policy,
-                                    title = stringResource(id = R.string.settings_selinux_hide),
+                                    title = appStringResource(id = R.string.settings_selinux_hide),
                                     description = selinuxHideSummary,
                                     enabled = uiState.selinuxHideStatus == "supported",
                                     checked = uiState.isSelinuxHideEnabled,
@@ -507,8 +507,8 @@ fun SettingsPage(bottomPadding: Dp) {
                                 // 卸载模块开关
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.FolderDelete,
-                                    title = stringResource(id = R.string.settings_umount_modules_default),
-                                    description = stringResource(id = R.string.settings_umount_modules_default_summary),
+                                    title = appStringResource(id = R.string.settings_umount_modules_default),
+                                    description = appStringResource(id = R.string.settings_umount_modules_default_summary),
                                     checked = uiState.defaultUmountModules,
                                     onCheckedChange = { enabled ->
                                         settingsViewModel.dispatch(
@@ -527,15 +527,15 @@ fun SettingsPage(bottomPadding: Dp) {
             item {
                 // 应用设置卡片
                 SegmentedColumn(
-                    title = stringResource(R.string.app_settings),
+                    title = appStringResource(R.string.app_settings),
                     content = {
                         expandableItem(
                             expanded = uiState.checkManagerUpdate,
                             topContent = {
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.Update,
-                                    title = stringResource(R.string.settings_check_manager_update),
-                                    description = stringResource(R.string.settings_check_manager_update_summary),
+                                    title = appStringResource(R.string.settings_check_manager_update),
+                                    description = appStringResource(R.string.settings_check_manager_update_summary),
                                     checked = uiState.checkManagerUpdate,
                                     onCheckedChange = { enabled ->
                                         settingsViewModel.dispatch(
@@ -552,8 +552,8 @@ fun SettingsPage(bottomPadding: Dp) {
                             ) {
                                 SettingsSwitchWidget(
                                     icon = Icons.TwoTone.Science,
-                                    title = stringResource(R.string.settings_check_beta_update),
-                                    description = stringResource(R.string.settings_check_beta_update_summary),
+                                    title = appStringResource(R.string.settings_check_beta_update),
+                                    description = appStringResource(R.string.settings_check_beta_update_summary),
                                     checked = uiState.checkBetaUpdate,
                                     onCheckedChange = { enabled ->
                                         settingsViewModel.dispatch(
@@ -569,8 +569,8 @@ fun SettingsPage(bottomPadding: Dp) {
                         item {
                             SettingsSwitchWidget(
                                 icon = Icons.TwoTone.Extension,
-                                title = stringResource(R.string.settings_check_module_update),
-                                description = stringResource(R.string.settings_check_module_update_summary),
+                                title = appStringResource(R.string.settings_check_module_update),
+                                description = appStringResource(R.string.settings_check_module_update_summary),
                                 checked = uiState.checkModuleUpdate,
                                 onCheckedChange = { enabled ->
                                     settingsViewModel.dispatch(
@@ -586,8 +586,8 @@ fun SettingsPage(bottomPadding: Dp) {
                             // 更多设置
                             SettingsJumpPageWidget(
                                 icon = Icons.TwoTone.Settings,
-                                title = stringResource(R.string.theme_settings),
-                                description = stringResource(R.string.theme_settings),
+                                title = appStringResource(R.string.theme_settings),
+                                description = appStringResource(R.string.theme_settings),
                                 onClick = {
                                     navigator.push(Route.ThemeSettings)
                                 },
@@ -600,12 +600,12 @@ fun SettingsPage(bottomPadding: Dp) {
             item {
                 // 工具卡片
                 SegmentedColumn(
-                    title = stringResource(R.string.tools),
+                    title = appStringResource(R.string.tools),
                     content = {
                         item {
                             SettingsBaseWidget(
                                 icon = Icons.TwoTone.BugReport,
-                                title = stringResource(R.string.send_log),
+                                title = appStringResource(R.string.send_log),
                                 onClick = {
                                     showBottomsheet = true
                                 },
@@ -616,8 +616,8 @@ fun SettingsPage(bottomPadding: Dp) {
                             item(visible = homeState.systemStatus.isDynamicManagerSupported) {
                                 SettingsJumpPageWidget(
                                     icon = Icons.TwoTone.Security,
-                                    title = stringResource(R.string.dynamic_manager_title),
-                                    description = stringResource(R.string.dynamic_manager_settings_summary),
+                                    title = appStringResource(R.string.dynamic_manager_title),
+                                    description = appStringResource(R.string.dynamic_manager_settings_summary),
                                     onClick = {
                                         navigator.push(Route.DynamicManager)
                                     },
@@ -627,8 +627,8 @@ fun SettingsPage(bottomPadding: Dp) {
                             item(visible = uiState.isKernelUmountEnabled) {
                                 SettingsJumpPageWidget(
                                     icon = Icons.TwoTone.FolderOff,
-                                    title = stringResource(R.string.umount_path_manager),
-                                    description = stringResource(R.string.umount_path_manager_summary),
+                                    title = appStringResource(R.string.umount_path_manager),
+                                    description = appStringResource(R.string.umount_path_manager_summary),
                                     onClick = {
                                         navigator.push(Route.UmountManager)
                                     },
@@ -646,7 +646,7 @@ fun SettingsPage(bottomPadding: Dp) {
 
             if (showBottomsheet) {
                 item {
-                    val sendLog = stringResource(R.string.send_log)
+                    val sendLog = appStringResource(R.string.send_log)
                     LogBottomSheet(
                         onDismiss = { showBottomsheet = false },
                         onSaveLog = {
@@ -692,12 +692,12 @@ fun SettingsPage(bottomPadding: Dp) {
             // 关于卡片
             item {
                 SegmentedColumn(
-                    title = stringResource(R.string.about),
+                    title = appStringResource(R.string.about),
                     content = {
                         item {
                             SettingsJumpPageWidget(
                                 icon = Icons.TwoTone.Info,
-                                title = stringResource(R.string.about),
+                                title = appStringResource(R.string.about),
                                 onClick = {
                                     navigator.push(Route.About)
                                 },
@@ -728,13 +728,13 @@ private fun LogBottomSheet(
         ) {
             LogActionButton(
                 icon = Icons.TwoTone.Save,
-                text = stringResource(R.string.save_log),
+                text = appStringResource(R.string.save_log),
                 onClick = onSaveLog,
             )
 
             LogActionButton(
                 icon = Icons.TwoTone.Share,
-                text = stringResource(R.string.send_log),
+                text = appStringResource(R.string.send_log),
                 onClick = onShareLog,
             )
         }
@@ -797,18 +797,18 @@ fun UninstallItem(
 
     SettingsChooseWidget(
         icon = Icons.TwoTone.Delete,
-        title = stringResource(id = R.string.settings_uninstall),
-        items = options.map { stringResource(it.title) },
+        title = appStringResource(id = R.string.settings_uninstall),
+        items = options.map { appStringResource(it.title) },
         itemDescriptions = options.map {
-            if (it.message != 0) stringResource(it.message) else null
+            if (it.message != 0) appStringResource(it.message) else null
         },
         selectedIndex = -1,
         onSelectedIndexChange = { index ->
             options.getOrNull(index)?.let { uninstallType ->
                 scope.launch {
                     val result = uninstallConfirmDialog.awaitConfirm(
-                        title = context.getString(uninstallType.title),
-                        content = context.getString(uninstallType.message),
+                        title = context.appString(uninstallType.title),
+                        content = context.appString(uninstallType.message),
                     )
                     if (result == ConfirmResult.Confirmed) {
                         withLoading {
@@ -852,7 +852,7 @@ private fun TopBar(
 ) {
     AppTopAppBar(
         title = {
-            Text(text = stringResource(R.string.settings))
+            Text(text = appStringResource(R.string.settings))
         },
         scrollBehavior = scrollBehavior,
     )

@@ -22,9 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -63,14 +63,14 @@ fun NetworkRefreshContent(
                 Spacer(Modifier.height(12.dp))
 
                 Text(
-                    text = stringResource(R.string.network_offline),
+                    text = appStringResource(R.string.network_offline),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.titleMediumEmphasized,
                 )
                 Spacer(modifier = Modifier.height(1.dp))
 
                 Text(
-                    text = stringResource(R.string.please_check_network),
+                    text = appStringResource(R.string.please_check_network),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMediumEmphasized,
                 )
@@ -80,7 +80,7 @@ fun NetworkRefreshContent(
                     contentPadding = PaddingValues(horizontal = 50.dp),
                     onClick = onRetry,
                 ) {
-                    Text(text = stringResource(R.string.network_retry))
+                    Text(text = appStringResource(R.string.network_retry))
                 }
             }
         } else {

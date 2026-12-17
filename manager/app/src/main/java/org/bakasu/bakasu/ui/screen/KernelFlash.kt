@@ -12,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -20,6 +19,7 @@ import kotlinx.coroutines.flow.collectLatest
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.ui.component.FlashOutputScreen
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.FlashState
@@ -47,7 +47,7 @@ fun KernelFlashScreen(
     val viewModel = koinViewModel<KernelFlashViewModel>()
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val flashState = uiState.flash
-    val horizonFlashComplete = stringResource(R.string.horizon_flash_complete)
+    val horizonFlashComplete = appStringResource(R.string.horizon_flash_complete)
     val logText = buildString {
         append(flashState.logs.joinToString("\n"))
         if (flashState.error.isNotEmpty()) append("\n${flashState.error}\n")

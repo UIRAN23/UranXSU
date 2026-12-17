@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.SusKstatItem
@@ -38,6 +37,7 @@ import org.bakasu.bakasu.ui.screen.susfs.component.ManualAddDialog
 import org.bakasu.bakasu.ui.screen.susfs.component.SuSFSDescriptionCard
 import org.bakasu.bakasu.ui.screen.susfs.component.susfsEntryList
 import org.bakasu.bakasu.ui.screen.susfs.component.toImportedEntryLines
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.SuSFSUiAction
@@ -79,9 +79,9 @@ fun SusKstatTab(
     val statBlocks = remember { TextFieldState() }
     val statBlksize = remember { TextFieldState() }
 
-    val subtypeNormal = stringResource(SusKstatType.Normal.resId)
-    val subtypeFullClone = stringResource(SusKstatType.FullClone.resId)
-    val subtypeStatically = stringResource(SusKstatType.Statically.resId)
+    val subtypeNormal = appStringResource(SusKstatType.Normal.resId)
+    val subtypeFullClone = appStringResource(SusKstatType.FullClone.resId)
+    val subtypeStatically = appStringResource(SusKstatType.Statically.resId)
     val subtypes = listOf(subtypeNormal, subtypeFullClone, subtypeStatically)
 
     RegisterSuSFSRefresh(onRegisterRefresh) { config, _ ->
@@ -110,16 +110,16 @@ fun SusKstatTab(
         }
     }
 
-    val manualAddTitle = stringResource(R.string.susfs_entry_manual_add)
-    val detailTitle = stringResource(R.string.susfs_entry_detail)
-    val pathLabel = stringResource(R.string.susfs_entry_path_label)
-    val spoofTypeLabel = stringResource(R.string.susfs_kstat_spoof_type)
-    val staticallyFieldsLabel = stringResource(R.string.susfs_kstat_statically_fields)
-    val noEntriesMsg = stringResource(R.string.susfs_entry_no_entries)
-    val noEntriesHint = stringResource(R.string.susfs_entry_no_entries_hint)
-    val operationFailedMsg = stringResource(R.string.susfs_operation_failed)
-    val defaultValueLabel = stringResource(R.string.susfs_value_default)
-    val susfsEntryImportSuccess = stringResource(R.string.susfs_entry_import_success)
+    val manualAddTitle = appStringResource(R.string.susfs_entry_manual_add)
+    val detailTitle = appStringResource(R.string.susfs_entry_detail)
+    val pathLabel = appStringResource(R.string.susfs_entry_path_label)
+    val spoofTypeLabel = appStringResource(R.string.susfs_kstat_spoof_type)
+    val staticallyFieldsLabel = appStringResource(R.string.susfs_kstat_statically_fields)
+    val noEntriesMsg = appStringResource(R.string.susfs_entry_no_entries)
+    val noEntriesHint = appStringResource(R.string.susfs_entry_no_entries_hint)
+    val operationFailedMsg = appStringResource(R.string.susfs_operation_failed)
+    val defaultValueLabel = appStringResource(R.string.susfs_value_default)
+    val susfsEntryImportSuccess = appStringResource(R.string.susfs_entry_import_success)
 
     LazyColumn(
         modifier = Modifier
@@ -132,22 +132,22 @@ fun SusKstatTab(
 
         item {
             SuSFSDescriptionCard(
-                title = stringResource(R.string.kstat_config_description_title),
+                title = appStringResource(R.string.kstat_config_description_title),
             ) {
                 Text(
-                    text = stringResource(R.string.kstat_config_description_add),
+                    text = appStringResource(R.string.kstat_config_description_add),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    text = stringResource(R.string.kstat_config_description_update),
+                    text = appStringResource(R.string.kstat_config_description_update),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    text = stringResource(R.string.kstat_config_description_update_full_clone),
+                    text = appStringResource(R.string.kstat_config_description_update_full_clone),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    text = stringResource(R.string.kstat_config_description_add_statically),
+                    text = appStringResource(R.string.kstat_config_description_add_statically),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -164,7 +164,7 @@ fun SusKstatTab(
             SettingsJumpPageWidget(
                 iconPlaceholder = false,
                 title = item.path,
-                description = stringResource(item.spoof_type.resId),
+                description = appStringResource(item.spoof_type.resId),
                 onClick = { detailItem = item },
             )
         }
@@ -301,7 +301,7 @@ fun SusKstatTab(
     detailItem?.let { item ->
         val fields = mutableListOf(
             pathLabel to item.path,
-            spoofTypeLabel to stringResource(item.spoof_type.resId),
+            spoofTypeLabel to appStringResource(item.spoof_type.resId),
         )
         item.statically?.let { st ->
             fields.add("ino" to (st.ino?.toString() ?: defaultValueLabel))

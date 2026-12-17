@@ -27,6 +27,7 @@ import org.bakasu.bakasu.data.module.registry.RegistryDownloadStore
 import org.bakasu.bakasu.data.module.registry.copyForInstall
 import org.bakasu.bakasu.domain.model.LkmSelection
 import org.bakasu.bakasu.parseKmi
+import org.bakasu.bakasu.ui.strings.appString
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -289,7 +290,7 @@ class KsuCliRepository(context: Context) {
                 input.use { copyForInstall(it, file, expected) }
             } catch (error: IOException) {
                 if (error is DownloadVerificationException) uri.path?.let { RegistryDownloadStore.delete(root, File(it)) }
-                onStderr(context.getString(if (error is DownloadVerificationException) R.string.repo_install_verify_failed else R.string.repo_error_module_archive))
+                onStderr(context.appString(if (error is DownloadVerificationException) R.string.repo_install_verify_failed else R.string.repo_error_module_archive))
                 onFinish(false, 1)
                 return false
             }

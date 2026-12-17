@@ -11,6 +11,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.data.flash.FlashRepository
 import org.bakasu.bakasu.data.shell.KsuCliRepository
+import org.bakasu.bakasu.data.strings.CustomStringsRepository
+import org.bakasu.bakasu.data.strings.StringResourceCatalog
+import org.bakasu.bakasu.data.theme.HomeCustomizationRepository
 
 class ApplicationInitializationRepository(
     private val application: Application,
@@ -18,11 +21,17 @@ class ApplicationInitializationRepository(
     private val applicationScope: CoroutineScope,
     private val flashRepository: FlashRepository,
     private val ksuCliRepository: KsuCliRepository,
+    private val stringResourceCatalog: StringResourceCatalog,
+    private val customStringsRepository: CustomStringsRepository,
+    private val homeCustomizationRepository: HomeCustomizationRepository,
 ) {
     @SuppressLint("RestrictedApi")
     suspend fun initialize() {
         MainShell.setBuilder(ksuCliRepository.generateMainShellBuilder())
         Coil.setImageLoader(imageLoader)
+        stringResourceCatalog.preload()
+        customStringsRepository.preload()
+        homeCustomizationRepository.preload()
         File(application.dataDir, "webroot").mkdirs()
         Os.setenv("TMPDIR", application.cacheDir.absolutePath, true)
         applicationScope.launch {

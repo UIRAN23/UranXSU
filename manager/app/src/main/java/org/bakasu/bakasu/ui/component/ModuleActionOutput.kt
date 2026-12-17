@@ -28,11 +28,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.ui.component.coui.ManagerFloatingActionButton
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.theme.monospaceFontFamily
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
@@ -71,7 +71,7 @@ fun ModuleActionOutput(
                 ManagerFloatingActionButton(
                     expanded = true,
                     size = 52.dp,
-                    label = stringResource(R.string.close),
+                    label = appStringResource(R.string.close),
                     icon = { Icon(Icons.TwoTone.Close, contentDescription = null) },
                     onClick = onBack,
                 )
@@ -156,7 +156,7 @@ private fun TopBar(
             ) {
                 Icon(
                     imageVector = Icons.TwoTone.Save,
-                    contentDescription = stringResource(id = R.string.save_log),
+                    contentDescription = appStringResource(id = R.string.save_log),
                 )
             }
         },

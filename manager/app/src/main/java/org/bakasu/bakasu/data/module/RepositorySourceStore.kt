@@ -13,6 +13,7 @@ import org.bakasu.bakasu.domain.model.RepositoryApiType
 import org.bakasu.bakasu.domain.model.RepositoryError
 import org.bakasu.bakasu.domain.model.RepositoryException
 import org.bakasu.bakasu.domain.model.RepositorySource
+import org.bakasu.bakasu.ui.strings.appString
 
 class RepositorySourceStore(
     private val settings: AppSettingsRepository,
@@ -22,8 +23,8 @@ class RepositorySourceStore(
         val builtIn = listOf(
             RepositorySource(
                 RepositorySource.KERNEL_SU_URL,
-                context.getString(R.string.repo_kernel_su),
-                description = context.getString(R.string.repo_kernel_su_description),
+                context.appString(R.string.repo_kernel_su),
+                description = context.appString(R.string.repo_kernel_su_description),
             ),
         )
         val saved = runCatching {

@@ -48,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
@@ -61,6 +60,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.screen.susfs.RegisterSuSFSRefresh
 import org.bakasu.bakasu.ui.screen.susfs.SuSFSRefreshRegistrar
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.SuSFSUiAction
@@ -106,7 +106,7 @@ fun StandardFeaturesTab(
     val unameReleaseInput = remember { TextFieldState() }
     val cmdlineInput = remember { TextFieldState() }
 
-    val operationFailedMsg = stringResource(R.string.susfs_operation_failed)
+    val operationFailedMsg = appStringResource(R.string.susfs_operation_failed)
 
     LaunchedEffect(showUnameDialog, unameDialogTab, slotInfoReloadKey) {
         if (!showUnameDialog ||
@@ -272,8 +272,8 @@ fun StandardFeaturesTab(
                         item {
                             SettingsSwitchWidget(
                                 icon = Icons.TwoTone.BugReport,
-                                title = stringResource(R.string.susfs_standard_logging),
-                                description = stringResource(R.string.susfs_standard_logging_desc),
+                                title = appStringResource(R.string.susfs_standard_logging),
+                                description = appStringResource(R.string.susfs_standard_logging_desc),
                                 checked = loggingEnabled,
                                 onCheckedChange = handleLoggingChange,
                             )
@@ -282,8 +282,8 @@ fun StandardFeaturesTab(
                         item {
                             SettingsSwitchWidget(
                                 icon = Icons.TwoTone.Security,
-                                title = stringResource(R.string.susfs_standard_avc_log_spoofing),
-                                description = stringResource(R.string.susfs_standard_avc_log_spoofing_desc),
+                                title = appStringResource(R.string.susfs_standard_avc_log_spoofing),
+                                description = appStringResource(R.string.susfs_standard_avc_log_spoofing_desc),
                                 checked = avcLogSpoofingEnabled,
                                 onCheckedChange = handleAvcLogSpoofingChange,
                             )
@@ -292,8 +292,8 @@ fun StandardFeaturesTab(
                         item {
                             SettingsSwitchWidget(
                                 icon = Icons.TwoTone.VisibilityOff,
-                                title = stringResource(R.string.susfs_standard_hide_sus_mnts),
-                                description = stringResource(R.string.susfs_standard_hide_sus_mnts_desc),
+                                title = appStringResource(R.string.susfs_standard_hide_sus_mnts),
+                                description = appStringResource(R.string.susfs_standard_hide_sus_mnts_desc),
                                 checked = hideSusMntsEnabled,
                                 onCheckedChange = handleHideSusMntsChange,
                             )
@@ -302,8 +302,8 @@ fun StandardFeaturesTab(
                         item {
                             SettingsJumpPageWidget(
                                 icon = Icons.TwoTone.Computer,
-                                title = stringResource(R.string.susfs_standard_uname),
-                                description = stringResource(
+                                title = appStringResource(R.string.susfs_standard_uname),
+                                description = appStringResource(
                                     R.string.susfs_standard_current_value,
                                     "$unameRelease / $unameVersion",
                                 ),
@@ -323,10 +323,10 @@ fun StandardFeaturesTab(
                         item {
                             SettingsJumpPageWidget(
                                 icon = Icons.TwoTone.Code,
-                                title = stringResource(R.string.susfs_standard_cmdline_or_bootconfig),
-                                description = stringResource(
+                                title = appStringResource(R.string.susfs_standard_cmdline_or_bootconfig),
+                                description = appStringResource(
                                     R.string.susfs_standard_current_value,
-                                    cmdlineOrBootconfig.ifBlank { stringResource(R.string.susfs_standard_not_set) },
+                                    cmdlineOrBootconfig.ifBlank { appStringResource(R.string.susfs_standard_not_set) },
                                 ),
                                 onClick = {
                                     cmdlineInput.setTextAndPlaceCursorAtEnd(cmdlineOrBootconfig)
@@ -355,7 +355,7 @@ fun StandardFeaturesTab(
         if (showUnameDialog) {
             AlertDialog(
                 onDismissRequest = { showUnameDialog = false },
-                title = { Text(stringResource(R.string.susfs_standard_uname)) },
+                title = { Text(appStringResource(R.string.susfs_standard_uname)) },
                 text = {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         PrimaryTabRow(
@@ -368,7 +368,7 @@ fun StandardFeaturesTab(
                                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 onClick = { unameDialogTab = UnameDialogTab.Manual },
                                 text = {
-                                    Text(stringResource(R.string.susfs_standard_uname_tab_manual))
+                                    Text(appStringResource(R.string.susfs_standard_uname_tab_manual))
                                 },
                             )
                             Tab(
@@ -376,7 +376,7 @@ fun StandardFeaturesTab(
                                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 onClick = { unameDialogTab = UnameDialogTab.SlotInfo },
                                 text = {
-                                    Text(stringResource(R.string.susfs_standard_uname_tab_slot_info))
+                                    Text(appStringResource(R.string.susfs_standard_uname_tab_slot_info))
                                 },
                             )
                         }
@@ -402,7 +402,7 @@ fun StandardFeaturesTab(
                                         item {
                                             SettingsTextFieldWidget(
                                                 state = unameReleaseInput,
-                                                title = stringResource(R.string.susfs_standard_uname_release),
+                                                title = appStringResource(R.string.susfs_standard_uname_release),
                                                 useLabelAsPlaceholder = true,
                                                 lineLimits = TextFieldLineLimits.SingleLine,
                                                 renderBackgroundBlur = false,
@@ -411,7 +411,7 @@ fun StandardFeaturesTab(
                                         item {
                                             SettingsTextFieldWidget(
                                                 state = unameVersionInput,
-                                                title = stringResource(R.string.susfs_standard_uname_version),
+                                                title = appStringResource(R.string.susfs_standard_uname_version),
                                                 useLabelAsPlaceholder = true,
                                                 lineLimits = TextFieldLineLimits.SingleLine,
                                                 renderBackgroundBlur = false,
@@ -443,7 +443,7 @@ fun StandardFeaturesTab(
                                                 verticalArrangement = Arrangement.Center,
                                             ) {
                                                 Text(
-                                                    text = stringResource(
+                                                    text = appStringResource(
                                                         if (slotInfoLoadFailed) {
                                                             R.string.susfs_standard_uname_slot_info_load_failed
                                                         } else {
@@ -458,7 +458,7 @@ fun StandardFeaturesTab(
                                                         slotInfoReloadKey++
                                                     },
                                                 ) {
-                                                    Text(stringResource(R.string.network_retry))
+                                                    Text(appStringResource(R.string.network_retry))
                                                 }
                                             }
                                         }
@@ -508,12 +508,12 @@ fun StandardFeaturesTab(
                     TextButton(
                         onClick = handleUnameSave,
                     ) {
-                        Text(stringResource(R.string.susfs_save))
+                        Text(appStringResource(R.string.susfs_save))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showUnameDialog = false }) {
-                        Text(stringResource(R.string.susfs_entry_cancel))
+                        Text(appStringResource(R.string.susfs_entry_cancel))
                     }
                 },
             )
@@ -523,14 +523,14 @@ fun StandardFeaturesTab(
             AlertDialog(
                 onDismissRequest = { showCmdlineDialog = false },
                 title = {
-                    Text(stringResource(R.string.susfs_standard_cmdline_or_bootconfig))
+                    Text(appStringResource(R.string.susfs_standard_cmdline_or_bootconfig))
                 },
                 text = {
                     SegmentedColumn(contentPadding = PaddingValues(0.dp)) {
                         item {
                             SettingsTextFieldWidget(
                                 state = cmdlineInput,
-                                title = stringResource(R.string.susfs_standard_cmdline_path),
+                                title = appStringResource(R.string.susfs_standard_cmdline_path),
                                 useLabelAsPlaceholder = true,
                                 lineLimits = TextFieldLineLimits.SingleLine,
                                 renderBackgroundBlur = false,
@@ -542,12 +542,12 @@ fun StandardFeaturesTab(
                     TextButton(
                         onClick = handleCmdlineSave,
                     ) {
-                        Text(stringResource(R.string.susfs_save))
+                        Text(appStringResource(R.string.susfs_save))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showCmdlineDialog = false }) {
-                        Text(stringResource(R.string.susfs_entry_cancel))
+                        Text(appStringResource(R.string.susfs_entry_cancel))
                     }
                 },
             )

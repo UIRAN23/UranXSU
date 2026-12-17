@@ -55,6 +55,7 @@ enum class PredictiveBackExitDirection(val value: String, @param:StringRes val r
     }
 }
 
+@StringRes
 fun dpiFriendlyNameRes(dpi: Int): Int = when (dpi) {
     240 -> R.string.dpi_size_small
     320 -> R.string.dpi_size_medium
@@ -130,6 +131,7 @@ sealed interface SettingsUiAction {
     data class SetBackgroundDim(val value: Float) : SettingsUiAction
     data class SetFlashCardBackground(val enabled: Boolean) : SettingsUiAction
     data object SaveCardConfig : SettingsUiAction
+    data object ResetAllTheme : SettingsUiAction
     data class SetLanguageDialogVisible(val visible: Boolean) : SettingsUiAction
     data class SetLanguage(val localeTag: String) : SettingsUiAction
     data object RestartActivity : SettingsUiAction
@@ -154,7 +156,7 @@ sealed interface SettingsUiAction {
 
 sealed interface SettingsUiEvent {
     data class Error(val message: String) : SettingsUiEvent
-    data class Message(val stringResource: Int, val formatArg: Int? = null) : SettingsUiEvent
+    data class Message(@get:StringRes val stringResource: Int, val formatArg: Int? = null) : SettingsUiEvent
     data object RestartActivity : SettingsUiEvent
 }
 
@@ -347,6 +349,8 @@ class SettingsViewModel(
 
     fun saveCardConfig() = updateAppearanceAsync(AppearanceSetting.SaveCardConfig)
 
+    fun handleResetAllTheme() = updateAppearanceAsync(AppearanceSetting.ResetAllTheme)
+
     fun handleIconChange(enabled: Boolean) {
         mutableState.update { it.copy(useAltIcon = enabled) }
         viewModelScope.launch {
@@ -496,6 +500,8 @@ class SettingsViewModel(
                 handleFlashCardBackgroundChange(action.enabled)
 
             SettingsUiAction.SaveCardConfig -> saveCardConfig()
+
+            SettingsUiAction.ResetAllTheme -> handleResetAllTheme()
 
             is SettingsUiAction.SetLanguageDialogVisible -> setLanguageDialogVisible(action.visible)
 

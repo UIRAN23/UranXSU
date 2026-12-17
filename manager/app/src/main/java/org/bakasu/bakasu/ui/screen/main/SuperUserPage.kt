@@ -3,6 +3,7 @@ package org.bakasu.bakasu.ui.screen.main
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,7 +55,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -86,6 +86,7 @@ import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
 import org.bakasu.bakasu.ui.screen.LabelText
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.LocalPagerPage
 import org.bakasu.bakasu.ui.util.LocalPagerState
@@ -125,10 +126,10 @@ fun SuperUserPage(bottomPadding: Dp) {
 
     var showDropdown by remember { mutableStateOf(false) }
     val restoreConfirmDialog = rememberConfirmDialog()
-    val restoreConfirmTitle = stringResource(R.string.allowlist_restore_confirm_title)
-    val restoreConfirmMessage = stringResource(R.string.allowlist_restore_confirm_message)
-    val confirmText = stringResource(R.string.confirm)
-    val cancelText = stringResource(R.string.cancel)
+    val restoreConfirmTitle = appStringResource(R.string.allowlist_restore_confirm_title)
+    val restoreConfirmMessage = appStringResource(R.string.allowlist_restore_confirm_message)
+    val confirmText = appStringResource(R.string.confirm)
+    val cancelText = appStringResource(R.string.cancel)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collectLatest { event ->
@@ -192,7 +193,7 @@ fun SuperUserPage(bottomPadding: Dp) {
         if (isPageVisible) viewModel.dispatch(SuperUserUiAction.LoadInitialData)
     }
 
-    val searchPlaceholder = stringResource(R.string.search_apps)
+    val searchPlaceholder = appStringResource(R.string.search_apps)
     val searchBarState = rememberSearchBarState(
         searchText = uiState.search,
         onSearchTextChange = { viewModel.dispatch(SuperUserUiAction.Search(it)) },
@@ -207,12 +208,12 @@ fun SuperUserPage(bottomPadding: Dp) {
         topBar = {
             Column {
                 SearchAppBar(
-                    title = stringResource(R.string.superuser),
+                    title = appStringResource(R.string.superuser),
                     navigationContent = {
                         TopBarIconPill(onClick = { navigator.push(Route.Sulog) }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.TwoTone.Article,
-                                contentDescription = stringResource(R.string.sulog),
+                                contentDescription = appStringResource(R.string.sulog),
                             )
                         }
                     },
@@ -264,37 +265,37 @@ fun SuperUserPage(bottomPadding: Dp) {
 
 private fun Context.allowlistOperationMessage(
     result: AllowlistOperationResult,
-    successMessage: Int,
-    failureMessage: Int,
+    @StringRes successMessage: Int,
+    @StringRes failureMessage: Int,
 ): String = when (result) {
     AllowlistOperationResult.Success ->
-        getString(successMessage)
+        appString(successMessage)
 
     AllowlistOperationResult.InvalidFile ->
-        getString(failureMessage, getString(R.string.unknown_file))
+        appString(failureMessage, appString(R.string.unknown_file))
 
     AllowlistOperationResult.UnsupportedVersion ->
-        getString(failureMessage, getString(R.string.home_unsupported))
+        appString(failureMessage, appString(R.string.home_unsupported))
 
     is AllowlistOperationResult.ProfileUpdateFailed ->
-        getString(
+        appString(
             failureMessage,
-            getString(R.string.failed_to_update_app_profile, result.uid.toString()),
+            appString(R.string.failed_to_update_app_profile, result.uid.toString()),
         )
 
     is AllowlistOperationResult.Failed ->
-        getString(
+        appString(
             failureMessage,
-            result.cause?.localizedMessage ?: getString(R.string.unknown),
+            result.cause?.localizedMessage ?: appString(R.string.unknown),
         )
 }
 
 @Composable
 private fun SuperUserLoadError(failure: SuperUserLoadFailure, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val message = stringResource(failure.resId)
+    val message = appStringResource(failure.resId)
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WarningCard(message = message)
-        FilledTonalButton(onClick = onRetry) { Text(stringResource(R.string.network_retry)) }
+        FilledTonalButton(onClick = onRetry) { Text(appStringResource(R.string.network_retry)) }
     }
 }
 
@@ -347,7 +348,7 @@ private fun SuperUserContent(
                             .padding(bottom = 16.dp),
                     )
                     Text(
-                        text = stringResource(R.string.no_apps_found),
+                        text = appStringResource(R.string.no_apps_found),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyLarge,
                     )
@@ -459,7 +460,7 @@ private fun SuperUserDropdown(
     val sortMenuItems = SortType.entries.map { sortType ->
         CouiMenuItem<() -> Unit>(
             value = { viewModel.dispatch(SuperUserUiAction.SetSort(sortType)) },
-            text = stringResource(sortType.displayNameRes),
+            text = appStringResource(sortType.displayNameRes),
             checked = uiState.currentSortType == sortType,
         )
     }
@@ -470,7 +471,7 @@ private fun SuperUserDropdown(
                 if (menuItem.closeOnClick) onExpandedChange(false)
                 menuItem.onClick()
             },
-            text = stringResource(menuItem.titleRes),
+            text = appStringResource(menuItem.titleRes),
             checked = menuItem.checked,
         )
     }
@@ -482,7 +483,7 @@ private fun SuperUserDropdown(
         trailingGroup = optionMenuItems,
         onItemClick = { action -> action() },
     ) {
-        ManagerMoreIcon(contentDescription = stringResource(id = R.string.settings))
+        ManagerMoreIcon(contentDescription = appStringResource(id = R.string.settings))
     }
 }
 
@@ -500,7 +501,7 @@ private fun AppGroupItem(
         },
         title = mainApp.label,
         description = if (appGroup.apps.size > 1) {
-            stringResource(R.string.group_contains_apps, appGroup.apps.size)
+            appStringResource(R.string.group_contains_apps, appGroup.apps.size)
         } else {
             mainApp.displayIdentifier
         },
@@ -548,7 +549,7 @@ private fun AppGroupItem(
                 }
                 if (appGroup.isRecentlyInstalled) {
                     LabelText(
-                        label = stringResource(R.string.recently_installed),
+                        label = appStringResource(R.string.recently_installed),
                         containerColor = MaterialTheme.colorScheme.surfaceBright,
                     )
                 }

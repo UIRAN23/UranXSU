@@ -83,6 +83,7 @@ import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
@@ -106,9 +107,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.bakasu.bakasu.data.AppSettingsRepository
+import org.bakasu.bakasu.data.strings.CustomStringsRepository
+import org.bakasu.bakasu.data.theme.MediaAssetSniffer
 import org.bakasu.bakasu.data.theme.MonetCompatColorSource
+import org.bakasu.bakasu.data.theme.ThemeBundleRepository
 import org.bakasu.bakasu.data.theme.ThemeRepository
+import org.bakasu.bakasu.domain.model.BackgroundMediaType
+import org.bakasu.bakasu.domain.model.BackgroundScrimMode
 import org.bakasu.bakasu.ui.overscroll.StretchOverscrollCompensationState
+import org.bakasu.bakasu.ui.strings.LocalCustomStrings
 import org.bakasu.bakasu.ui.theme.coui.CouiCapabilities
 import org.bakasu.bakasu.ui.theme.coui.CouiShapes
 import org.bakasu.bakasu.ui.theme.coui.LocalCouiBodyBackdrop
@@ -128,7 +135,15 @@ class ThemeConfig(
     private val defaultSeedColor: () -> Int,
 ) {
     var customBackgroundUri by mutableStateOf<Uri?>(null)
+    var backgroundMediaType by mutableStateOf(BackgroundMediaType.NONE)
+    var backgroundRevision by mutableIntStateOf(0)
     var backgroundDim by mutableFloatStateOf(0f)
+    var backgroundDualDimEnabled by mutableStateOf(false)
+    var backgroundDayDim by mutableFloatStateOf(0f)
+    var backgroundNightDim by mutableFloatStateOf(DefaultBackgroundNightDim)
+    var backgroundScrimMode by mutableStateOf(BackgroundScrimMode.SURFACE_TINT)
+    var backgroundBlurDp by mutableFloatStateOf(0f)
+    var blurExpRadius by mutableFloatStateOf(DefaultBlurExpRadius)
     var forceDarkMode by mutableStateOf<Boolean?>(null)
     var seedColor by mutableIntStateOf(defaultSeedColor())
     var useDynamicColor by mutableStateOf(false)
@@ -168,6 +183,12 @@ class ThemeConfig(
     var topBarBlurRadius by mutableIntStateOf(DefaultTopBarBlurRadius)
         internal set
 
+    fun effectiveBackgroundDim(isDark: Boolean): Float = if (backgroundDualDimEnabled) {
+        if (isDark) backgroundNightDim else backgroundDayDim
+    } else {
+        backgroundDim
+    }.coerceIn(0f, 1f)
+
     fun resetBackgroundState() {
         backgroundImageLoaded = false
         isThemeChanging = true
@@ -175,6 +196,14 @@ class ThemeConfig(
 
     fun reset() {
         customBackgroundUri = null
+        backgroundMediaType = BackgroundMediaType.NONE
+        backgroundDim = 0f
+        backgroundDualDimEnabled = false
+        backgroundDayDim = 0f
+        backgroundNightDim = DefaultBackgroundNightDim
+        backgroundScrimMode = BackgroundScrimMode.SURFACE_TINT
+        backgroundBlurDp = 0f
+        blurExpRadius = DefaultBlurExpRadius
         forceDarkMode = null
         seedColor = defaultSeedColor()
         useDynamicColor = false
@@ -188,6 +217,10 @@ class ThemeConfig(
 
 private const val DefaultTopBarBlurRadius = 25
 internal val TopBarBlurRadiusRange = 0..60
+internal const val DefaultBlurExpRadius = 45f
+internal val BlurExpRadiusRange = 15f..60f
+internal val BackgroundBlurDpRange = 0f..25f
+private const val DefaultBackgroundNightDim = 0.25f
 private const val GlassTopAppBarKey = "enable_new_top_bar"
 private const val TopBarBlurRadiusKey = "top_bar_blur_radius"
 
@@ -235,12 +268,53 @@ class BackgroundManager(
     private val settings: AppSettingsRepository,
     private val config: ThemeConfig,
     private val cardConfig: CardConfig,
+    private val sniffer: MediaAssetSniffer,
 ) {
     private val tag = "BackgroundManager"
 
     fun saveBackgroundDim(dim: Float) {
-        config.backgroundDim = dim
-        settings.putFloat("background_dim", dim)
+        val clamped = dim.coerceIn(0f, 1f)
+        config.backgroundDim = clamped
+        settings.putFloat(ThemeBundleRepository.KEY_BACKGROUND_DIM, clamped)
+    }
+
+    fun saveBackgroundDualDimEnabled(enabled: Boolean) {
+        config.backgroundDualDimEnabled = enabled
+        settings.putBoolean(ThemeBundleRepository.KEY_BACKGROUND_DUAL_DIM, enabled)
+    }
+
+    fun saveBackgroundDayDim(dim: Float) {
+        val clamped = dim.coerceIn(0f, 1f)
+        config.backgroundDayDim = clamped
+        settings.putFloat(ThemeBundleRepository.KEY_BACKGROUND_DAY_DIM, clamped)
+    }
+
+    fun saveBackgroundNightDim(dim: Float) {
+        val clamped = dim.coerceIn(0f, 1f)
+        config.backgroundNightDim = clamped
+        settings.putFloat(ThemeBundleRepository.KEY_BACKGROUND_NIGHT_DIM, clamped)
+    }
+
+    fun saveBackgroundScrimMode(mode: BackgroundScrimMode) {
+        config.backgroundScrimMode = mode
+        settings.putString(ThemeBundleRepository.KEY_BACKGROUND_SCRIM_MODE, mode.name)
+    }
+
+    fun saveBackgroundBlurDp(dp: Float) {
+        val clamped = dp.coerceIn(BackgroundBlurDpRange)
+        config.backgroundBlurDp = clamped
+        settings.putFloat(ThemeBundleRepository.KEY_BACKGROUND_BLUR_DP, clamped)
+    }
+
+    fun updateBlurExpRadius(radius: Float) {
+        config.blurExpRadius = radius.coerceIn(BlurExpRadiusRange)
+    }
+
+    fun saveBlurExpRadius(context: Context) {
+        val clamped = config.blurExpRadius.coerceIn(BlurExpRadiusRange)
+        config.blurExpRadius = clamped
+        settings.putFloat(ThemeBundleRepository.KEY_BLUR_EXP_RADIUS, clamped)
+        clearBackgroundBlurCache(context.applicationContext)
     }
 
     fun saveEnableBlur(enable: Boolean) {
@@ -282,18 +356,38 @@ class BackgroundManager(
         settings.putBoolean("high_contrast_mode", enable)
     }
 
+    fun wallpaperPosterFile(context: Context): File = File(
+        File(context.applicationContext.filesDir, ThemeBundleRepository.BACKGROUNDS_DIR),
+        ThemeBundleRepository.WALLPAPER_POSTER_FILE,
+    )
+
+    suspend fun saveAndApplyAnimatedBackground(
+        context: Context,
+        uri: Uri,
+    ): Boolean = saveAndApplyCustomBackground(context, uri)
+
+    suspend fun saveAndApplyCustomVideo(
+        context: Context,
+        uri: Uri,
+    ): Boolean = saveAndApplyCustomBackground(context, uri)
+
     suspend fun saveAndApplyCustomBackground(
         context: Context,
         uri: Uri,
     ): Boolean {
         val appContext = context.applicationContext
         return try {
-            val finalUri = withContext(Dispatchers.IO) {
-                copyImageToInternalStorage(appContext, uri)
+            val saved = withContext(Dispatchers.IO) {
+                stageAndCommitBackground(appContext, uri)
             } ?: return false
 
-            saveBackgroundUri(finalUri)
-            config.customBackgroundUri = finalUri
+            val nextRevision = settings.getInt(ThemeBundleRepository.KEY_BACKGROUND_REVISION, config.backgroundRevision) + 1
+            saveBackgroundUri(saved.first)
+            settings.putString(ThemeBundleRepository.KEY_BACKGROUND_MEDIA_TYPE, saved.second.name)
+            settings.putInt(ThemeBundleRepository.KEY_BACKGROUND_REVISION, nextRevision)
+            config.customBackgroundUri = saved.first
+            config.backgroundMediaType = saved.second
+            config.backgroundRevision = nextRevision
             cardConfig.updateBackground(true)
             withContext(Dispatchers.IO) {
                 clearBackgroundBlurCache(appContext)
@@ -310,32 +404,74 @@ class BackgroundManager(
     }
 
     fun clearCustomBackground(context: Context) {
+        val appContext = context.applicationContext
+        val nextRevision = settings.getInt(ThemeBundleRepository.KEY_BACKGROUND_REVISION, config.backgroundRevision) + 1
         saveBackgroundUri(null)
+        settings.putString(ThemeBundleRepository.KEY_BACKGROUND_MEDIA_TYPE, BackgroundMediaType.NONE.name)
+        settings.putInt(ThemeBundleRepository.KEY_BACKGROUND_REVISION, nextRevision)
         config.customBackgroundUri = null
+        config.backgroundMediaType = BackgroundMediaType.NONE
+        config.backgroundRevision = nextRevision
         cardConfig.updateBackground(false)
-        clearBackgroundBlurCache(context)
+        runCatching {
+            File(appContext.filesDir, ThemeBundleRepository.BACKGROUNDS_DIR).listFiles()?.forEach { it.delete() }
+            File(appContext.filesDir, ThemeBundleRepository.LEGACY_WALLPAPER_FILE).delete()
+        }
+        clearBackgroundBlurCache(appContext)
         config.backgroundImageLoaded = false
     }
 
     fun loadCustomBackground() {
         val prefs = settings
         val uriString = prefs.getString("custom_background", null)
-
         val newUri = uriString?.toUri()
+        val storedRevision = prefs.getInt(ThemeBundleRepository.KEY_BACKGROUND_REVISION, 0)
+        val storedTypeName = prefs.getString(ThemeBundleRepository.KEY_BACKGROUND_MEDIA_TYPE, null)
+        val resolvedMediaType = resolveLoadedMediaType(newUri, storedTypeName)
 
-        if (config.customBackgroundUri?.toString() != newUri?.toString()) {
-            Log.d(tag, "加载自定义背景: $uriString")
+        if (
+            config.customBackgroundUri?.toString() != newUri?.toString() ||
+            config.backgroundMediaType != resolvedMediaType ||
+            config.backgroundRevision != storedRevision
+        ) {
+            Log.d(tag, "加载自定义背景: $uriString ($resolvedMediaType, rev=$storedRevision)")
             config.customBackgroundUri = newUri
+            config.backgroundMediaType = resolvedMediaType
+            config.backgroundRevision = storedRevision
             config.backgroundImageLoaded = false
             cardConfig.updateBackground(newUri != null)
         }
 
-        config.backgroundDim = prefs.getFloat("background_dim", 0f).coerceIn(0f, 1f)
+        config.backgroundDim = prefs.getFloat(ThemeBundleRepository.KEY_BACKGROUND_DIM, 0f).coerceIn(0f, 1f)
+        config.backgroundDualDimEnabled = prefs.getBoolean(ThemeBundleRepository.KEY_BACKGROUND_DUAL_DIM, false)
+        config.backgroundDayDim = prefs.getFloat(ThemeBundleRepository.KEY_BACKGROUND_DAY_DIM, 0f).coerceIn(0f, 1f)
+        config.backgroundNightDim = prefs.getFloat(
+            ThemeBundleRepository.KEY_BACKGROUND_NIGHT_DIM,
+            DefaultBackgroundNightDim,
+        ).coerceIn(0f, 1f)
+        val scrimName = prefs.getString(
+            ThemeBundleRepository.KEY_BACKGROUND_SCRIM_MODE,
+            BackgroundScrimMode.SURFACE_TINT.name,
+        )
+        config.backgroundScrimMode = BackgroundScrimMode.entries.find { it.name == scrimName }
+            ?: BackgroundScrimMode.SURFACE_TINT
+        config.backgroundBlurDp = prefs.getFloat(ThemeBundleRepository.KEY_BACKGROUND_BLUR_DP, 0f)
+            .coerceIn(BackgroundBlurDpRange)
+        config.blurExpRadius = prefs.getFloat(ThemeBundleRepository.KEY_BLUR_EXP_RADIUS, DefaultBlurExpRadius)
+            .coerceIn(BlurExpRadiusRange)
         config.preferGlassTopAppBar = prefs.getBoolean(GlassTopAppBarKey, false)
         config.topBarBlurRadius = prefs.getInt(TopBarBlurRadiusKey, DefaultTopBarBlurRadius).coerceIn(TopBarBlurRadiusRange)
         config.isEnableBlurExp = prefs.getBoolean("enable_blur_exp", false)
         config.isUseBackgroundSeedColor = prefs.getBoolean("use_background_seed_color", false)
         config.isHighContrastMode = prefs.getBoolean("high_contrast_mode", false)
+    }
+
+    private fun resolveLoadedMediaType(uri: Uri?, storedTypeName: String?): BackgroundMediaType {
+        if (uri == null) return BackgroundMediaType.NONE
+        val parsed = storedTypeName?.let { name -> BackgroundMediaType.entries.find { it.name == name } }
+        if (parsed != null && parsed != BackgroundMediaType.NONE) return parsed
+        val localFile = if (uri.scheme == "file" || uri.scheme.isNullOrEmpty()) uri.path?.let(::File) else null
+        return localFile?.let { sniffer.sniffFile(it)?.mediaType } ?: BackgroundMediaType.STATIC_IMAGE
     }
 
     private fun saveBackgroundUri(uri: Uri?) {
@@ -351,27 +487,45 @@ class BackgroundManager(
         }
     }
 
-    private fun copyImageToInternalStorage(context: Context, uri: Uri): Uri? {
-        return try {
-            val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-            val fileName = "custom_background.jpg"
-            val file = File(context.filesDir, fileName)
-
-            FileOutputStream(file).use { outputStream ->
-                val buffer = ByteArray(8 * 1024)
-                var read: Int
-                while (inputStream.read(buffer).also { read = it } != -1) {
-                    outputStream.write(buffer, 0, read)
+    private fun stageAndCommitBackground(context: Context, uri: Uri): Pair<Uri, BackgroundMediaType>? {
+        val stageDir = File(context.cacheDir, "wallpaper-stage")
+        val stagedResult = sniffer.inspectAndStageUri(
+            context = context,
+            sourceUri = uri,
+            stagingDir = stageDir,
+            allowVideo = true,
+        )
+        val staged = stagedResult.getOrNull()
+        if (staged != null) {
+            val bgDir = File(context.filesDir, ThemeBundleRepository.BACKGROUNDS_DIR).apply { mkdirs() }
+            val targetFile = File(bgDir, "wallpaper.${staged.sniffed.extension}")
+            val posterFile = File(bgDir, ThemeBundleRepository.WALLPAPER_POSTER_FILE)
+            return try {
+                sniffer.copyFileAtomic(
+                    sourceFile = staged.file,
+                    targetFile = targetFile,
+                    maxBytes = sniffer.maxBytesFor(staged.sniffed.mediaType),
+                )
+                bgDir.listFiles()?.forEach { child ->
+                    if (child.isFile && child.name.startsWith("wallpaper.") && child.name != targetFile.name) {
+                        child.delete()
+                    }
                 }
-                outputStream.flush()
+                File(context.filesDir, ThemeBundleRepository.LEGACY_WALLPAPER_FILE).delete()
+                if (staged.sniffed.mediaType == BackgroundMediaType.VIDEO) {
+                    if (!sniffer.extractVideoPoster(targetFile, posterFile)) {
+                        posterFile.delete()
+                    }
+                } else {
+                    posterFile.delete()
+                }
+                Uri.fromFile(targetFile) to staged.sniffed.mediaType
+            } finally {
+                staged.file.delete()
             }
-            inputStream.close()
-
-            Uri.fromFile(file)
-        } catch (e: Exception) {
-            Log.e(tag, "复制图片失败: ${e.message}", e)
-            null
         }
+        Log.w(tag, "Wallpaper media sniff/validation failed: ${stagedResult.exceptionOrNull()?.message}")
+        return null
     }
 }
 
@@ -388,6 +542,8 @@ fun KernelSUTheme(
     val backgroundManager = koinInject<BackgroundManager>()
     val cardConfig = koinInject<CardConfig>()
     val settings = koinInject<AppSettingsRepository>()
+    val customStringsRepository = koinInject<CustomStringsRepository>()
+    val customStrings by customStringsRepository.state.collectAsStateWithLifecycle()
     val backgroundRenderState = remember { BackgroundRenderState() }
     val resolvedDarkTheme = darkTheme ?: isInDarkTheme(themeConfig.forceDarkMode)
     val resolvedDynamicColor = dynamicColor ?: themeConfig.useDynamicColor
@@ -447,6 +603,7 @@ fun KernelSUTheme(
         LocalDensity provides density,
         LocalBackgroundRenderState provides backgroundRenderState,
         LocalCouiCapabilities provides capabilities,
+        LocalCustomStrings provides customStrings,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
@@ -639,8 +796,6 @@ private fun BackgroundLayer(
     }
 }
 
-private const val BACKGROUND_BLUR_RADIUS = 45f
-
 /**
  * Captures background content for blurEffect child nodes,
  * It will only work when blurState available
@@ -680,7 +835,11 @@ private fun Modifier.renderBackgroundFallback(
     val panelBounds = remember { PanelLayoutBounds() }
 
     val backgroundColor = MaterialTheme.colorScheme.surfaceContainer
-    val dimColor = backgroundColor.copy(alpha = themeConfig.backgroundDim)
+    val effectiveDim = themeConfig.effectiveBackgroundDim(CouiTheme.isDark)
+    val dimColor = when (themeConfig.backgroundScrimMode) {
+        BackgroundScrimMode.SURFACE_TINT -> backgroundColor.copy(alpha = effectiveDim)
+        BackgroundScrimMode.BLACK_SCRIM -> Color.Black.copy(alpha = effectiveDim)
+    }
     val backgroundBitmap = renderState.imageBitmap
     val backgroundAnchor = LocalBackgroundBlurAnchor.current
     val pagerPage = LocalPagerPage.current
@@ -1893,21 +2052,50 @@ private fun BackgroundInitializer(
 
     val calcedCachedSeedColor =
         settings.getInt("cached_seed_color", dynamicColorFromSystem)
+    val mediaType = themeConfig.backgroundMediaType
+    val revision = themeConfig.backgroundRevision
+    val blurRadius = themeConfig.blurExpRadius.coerceIn(BlurExpRadiusRange)
 
-    LaunchedEffect(themeConfig.isEnableBlurExp, renderState.blurViewportSize) {
+    val resolvedData: Any? = remember(context, uri, mediaType, revision) {
+        when (mediaType) {
+            BackgroundMediaType.VIDEO -> {
+                val poster = File(
+                    File(context.filesDir, ThemeBundleRepository.BACKGROUNDS_DIR),
+                    ThemeBundleRepository.WALLPAPER_POSTER_FILE,
+                )
+                poster.takeIf { it.isFile }
+            }
+
+            BackgroundMediaType.STATIC_IMAGE,
+            BackgroundMediaType.ANIMATED_IMAGE,
+            -> {
+                if (uri.scheme == "file" || uri.scheme.isNullOrEmpty()) {
+                    uri.path?.let(::File) ?: uri
+                } else {
+                    uri
+                }
+            }
+
+            BackgroundMediaType.NONE -> null
+        }
+    }
+
+    val cacheKey = remember(uri, mediaType, revision) {
+        "$uri#type=${mediaType.name}#rev=$revision"
+    }
+
+    LaunchedEffect(themeConfig.isEnableBlurExp, blurRadius, revision, renderState.blurViewportSize, renderState.imageBitmap) {
         if (
             themeConfig.isEnableBlurExp &&
             renderState.blurViewportSize.width > 0 &&
             renderState.blurViewportSize.height > 0
         ) {
-            renderState.imagePainter?.let {
-                if (it.state !is AsyncImagePainter.State.Success) return@let
-
-                val bitmap = (it.state as AsyncImagePainter.State.Success).result.drawable.toBitmap()
+            val bitmap = renderState.imageBitmap?.asAndroidBitmap()
+            if (bitmap != null) {
                 renderState.blurImageBitmap = bitmap.createBackgroundBlurImage(
                     context = context,
                     viewportSize = renderState.blurViewportSize,
-                    blurRadius = BACKGROUND_BLUR_RADIUS,
+                    blurRadius = blurRadius,
                 )
             }
         } else {
@@ -1915,25 +2103,53 @@ private fun BackgroundInitializer(
         }
     }
 
+    if (resolvedData == null) {
+        renderState.imagePainter = null
+        renderState.imageBitmap = null
+        renderState.blurImageBitmap = null
+        return
+    }
+
     renderState.imagePainter = rememberAsyncImagePainter(
         model = ImageRequest.Builder(context)
-            .data(uri)
+            .data(resolvedData)
+            .memoryCacheKey(cacheKey)
+            .diskCacheKey(cacheKey)
             .allowHardware(false)
-            .crossfade(true)
+            .crossfade(mediaType == BackgroundMediaType.STATIC_IMAGE)
             .build(),
         onError = { error ->
             Log.e("ThemeSystem", "背景加载失败: ${error.result.throwable.message}")
             renderState.imageBitmap = null
-            themeConfig.customBackgroundUri = null
+            renderState.blurImageBitmap = null
+            if (mediaType != BackgroundMediaType.VIDEO) {
+                themeConfig.customBackgroundUri = null
+                themeConfig.backgroundMediaType = BackgroundMediaType.NONE
+            }
         },
         onSuccess = {
-            val bitmap = it.result.drawable.toBitmap()
-            renderState.imageBitmap = bitmap.asImageBitmap()
-            Log.d("ThemeSystem", "背景加载成功")
+            val drawable = it.result.drawable
+            val bitmap = runCatching {
+                val width = drawable.intrinsicWidth.takeIf { w -> w > 0 } ?: 512
+                val height = drawable.intrinsicHeight.takeIf { h -> h > 0 } ?: 512
+                val maxDim = 2048
+                val scale = if (width > maxDim || height > maxDim) {
+                    maxDim.toFloat() / maxOf(width, height).toFloat()
+                } else {
+                    1f
+                }
+                drawable.toBitmap(
+                    width = (width * scale).toInt().coerceAtLeast(1),
+                    height = (height * scale).toInt().coerceAtLeast(1),
+                )
+            }.getOrNull()
+            renderState.imageBitmap = bitmap?.asImageBitmap()
+            Log.d("ThemeSystem", "背景加载成功 ($mediaType, rev=$revision)")
             themeConfig.backgroundImageLoaded = true
             themeConfig.isThemeChanging = false
 
             if (
+                bitmap != null &&
                 themeConfig.isEnableBlurExp &&
                 renderState.blurViewportSize.width > 0 &&
                 renderState.blurViewportSize.height > 0
@@ -1942,20 +2158,22 @@ private fun BackgroundInitializer(
                     renderState.blurImageBitmap = bitmap.createBackgroundBlurImage(
                         context = context,
                         viewportSize = renderState.blurViewportSize,
-                        blurRadius = BACKGROUND_BLUR_RADIUS,
+                        blurRadius = blurRadius,
                     )
                 }
-            } else {
+            } else if (!themeConfig.isEnableBlurExp) {
                 renderState.blurImageBitmap = null
             }
 
-            renderState.seedColor = calcedCachedSeedColor
-            coroutineScope.launch {
-                renderState.seedColor = bitmap.extractSeedColor(
-                    fallbackColorArgb = calcedCachedSeedColor,
-                )
+            if (bitmap != null) {
+                renderState.seedColor = calcedCachedSeedColor
+                coroutineScope.launch {
+                    renderState.seedColor = bitmap.extractSeedColor(
+                        fallbackColorArgb = calcedCachedSeedColor,
+                    )
 
-                settings.putInt("cached_seed_color", renderState.seedColor)
+                    settings.putInt("cached_seed_color", renderState.seedColor)
+                }
             }
         },
     )

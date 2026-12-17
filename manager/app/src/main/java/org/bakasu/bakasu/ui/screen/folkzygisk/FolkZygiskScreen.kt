@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.itos.coui.button.CouiButtonStyle
@@ -64,6 +63,7 @@ import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
@@ -87,15 +87,15 @@ fun FolkZygiskScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val pullRefreshState = rememberPullToRefreshState()
 
-    val enabledMsg = stringResource(R.string.folkzygisk_enabled_next_boot)
-    val disabledMsg = stringResource(R.string.folkzygisk_disabled_next_boot)
-    val installedMsg = stringResource(R.string.folkzygisk_engine_installed)
-    val recoveredMsg = stringResource(R.string.folkzygisk_recovered)
-    val resetMsg = stringResource(R.string.folkzygisk_failures_reset)
-    val recoverConfirmTitle = stringResource(R.string.folkzygisk_recover_title)
-    val recoverConfirmMessage = stringResource(R.string.folkzygisk_recover_message)
-    val confirmLabel = stringResource(android.R.string.ok)
-    val cancelLabel = stringResource(android.R.string.cancel)
+    val enabledMsg = appStringResource(R.string.folkzygisk_enabled_next_boot)
+    val disabledMsg = appStringResource(R.string.folkzygisk_disabled_next_boot)
+    val installedMsg = appStringResource(R.string.folkzygisk_engine_installed)
+    val recoveredMsg = appStringResource(R.string.folkzygisk_recovered)
+    val resetMsg = appStringResource(R.string.folkzygisk_failures_reset)
+    val recoverConfirmTitle = appStringResource(R.string.folkzygisk_recover_title)
+    val recoverConfirmMessage = appStringResource(R.string.folkzygisk_recover_message)
+    val confirmLabel = appStringResource(android.R.string.ok)
+    val cancelLabel = appStringResource(android.R.string.cancel)
 
     LaunchedEffect(Unit) {
         viewModel.refresh(showIndicator = false)
@@ -117,7 +117,7 @@ fun FolkZygiskScreen(
     Scaffold(
         topBar = {
             AppTopAppBar(
-                title = { Text(stringResource(R.string.folkzygisk_title)) },
+                title = { Text(appStringResource(R.string.folkzygisk_title)) },
                 navigationIcon = {
                     AppBackButton(onClick = { navigator.pop() })
                 },
@@ -125,7 +125,7 @@ fun FolkZygiskScreen(
                     TopBarIconPill(onClick = { viewModel.refresh(showIndicator = true) }) {
                         Icon(
                             imageVector = Icons.TwoTone.Refresh,
-                            contentDescription = stringResource(R.string.folkzygisk_refresh),
+                            contentDescription = appStringResource(R.string.folkzygisk_refresh),
                         )
                     }
                 },
@@ -149,8 +149,8 @@ fun FolkZygiskScreen(
             }
         } else {
             val status = uiState.status
-            val abiSectionTitle = stringResource(R.string.folkzygisk_abi_section)
-            val modulesSectionTitle = stringResource(R.string.folkzygisk_modules_section, status.modules.size)
+            val abiSectionTitle = appStringResource(R.string.folkzygisk_abi_section)
+            val modulesSectionTitle = appStringResource(R.string.folkzygisk_modules_section, status.modules.size)
             PullToRefreshBox(
                 state = pullRefreshState,
                 isRefreshing = uiState.isRefreshing,
@@ -204,7 +204,7 @@ fun FolkZygiskScreen(
                                     .padding(horizontal = ScreenEdgePadding)
                                     .padding(bottom = 12.dp),
                                 color = MaterialTheme.colorScheme.secondaryContainer,
-                                message = stringResource(
+                                message = appStringResource(
                                     R.string.folkzygisk_external_provider_warning,
                                     status.externalProviders.joinToString(", "),
                                 ),
@@ -227,7 +227,7 @@ fun FolkZygiskScreen(
                                     .fillMaxWidth()
                                     .padding(horizontal = ScreenEdgePadding)
                                     .padding(bottom = 12.dp),
-                                message = stringResource(
+                                message = appStringResource(
                                     R.string.folkzygisk_startup_blocked_warning,
                                     status.startupFailures,
                                     detail,
@@ -251,7 +251,7 @@ fun FolkZygiskScreen(
                                     .padding(horizontal = ScreenEdgePadding)
                                     .padding(bottom = 12.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer,
-                                message = stringResource(R.string.folkzygisk_reboot_required),
+                                message = appStringResource(R.string.folkzygisk_reboot_required),
                                 icon = {
                                     Icon(
                                         imageVector = Icons.TwoTone.RestartAlt,
@@ -265,20 +265,20 @@ fun FolkZygiskScreen(
 
                     item {
                         SegmentedColumn(
-                            title = stringResource(R.string.folkzygisk_config_section),
+                            title = appStringResource(R.string.folkzygisk_config_section),
                             content = {
                                 item {
                                     val toggleSummary = if (!status.canEnable && !status.enabled) {
-                                        stringResource(
+                                        appStringResource(
                                             R.string.folkzygisk_blocked_summary,
                                             status.enableBlockers.joinToString(", "),
                                         )
                                     } else {
-                                        stringResource(R.string.folkzygisk_enable_summary)
+                                        appStringResource(R.string.folkzygisk_enable_summary)
                                     }
                                     SettingsSwitchWidget(
                                         icon = Icons.TwoTone.Security,
-                                        title = stringResource(R.string.folkzygisk_enable_title),
+                                        title = appStringResource(R.string.folkzygisk_enable_title),
                                         description = toggleSummary,
                                         checked = status.enabled,
                                         enabled = !uiState.isOperating && (status.enabled || status.canEnable),
@@ -293,16 +293,16 @@ fun FolkZygiskScreen(
 
                                 item {
                                     val injectionLabel = when (status.injectionState.lowercase()) {
-                                        "active" -> stringResource(R.string.folkzygisk_state_active)
-                                        "partial" -> stringResource(R.string.folkzygisk_state_partial)
-                                        "starting" -> stringResource(R.string.folkzygisk_state_starting)
-                                        "external" -> stringResource(R.string.folkzygisk_state_external)
-                                        else -> stringResource(R.string.folkzygisk_state_inactive)
+                                        "active" -> appStringResource(R.string.folkzygisk_state_active)
+                                        "partial" -> appStringResource(R.string.folkzygisk_state_partial)
+                                        "starting" -> appStringResource(R.string.folkzygisk_state_starting)
+                                        "external" -> appStringResource(R.string.folkzygisk_state_external)
+                                        else -> appStringResource(R.string.folkzygisk_state_inactive)
                                     }
                                     val runtimePid = status.runtime?.monitorPid?.takeIf { it > 0 }?.let { " · PID $it" }.orEmpty()
                                     SettingsBaseWidget(
                                         icon = Icons.TwoTone.VerifiedUser,
-                                        title = stringResource(R.string.folkzygisk_runtime_state_title),
+                                        title = appStringResource(R.string.folkzygisk_runtime_state_title),
                                         description = "$injectionLabel$runtimePid",
                                         onClick = {},
                                     ) {
@@ -324,15 +324,15 @@ fun FolkZygiskScreen(
 
                                 item {
                                     val versionText = status.engine.installedVersion
-                                        ?: stringResource(R.string.folkzygisk_engine_not_installed)
+                                        ?: appStringResource(R.string.folkzygisk_engine_not_installed)
                                     val matchText = when (status.engine.matchesEmbeddedAssets) {
-                                        true -> " · ${stringResource(R.string.folkzygisk_engine_up_to_date)}"
-                                        false -> " · ${stringResource(R.string.folkzygisk_engine_update_available)}"
+                                        true -> " · ${appStringResource(R.string.folkzygisk_engine_up_to_date)}"
+                                        false -> " · ${appStringResource(R.string.folkzygisk_engine_update_available)}"
                                         null -> ""
                                     }
                                     SettingsBaseWidget(
                                         icon = Icons.TwoTone.Memory,
-                                        title = stringResource(R.string.folkzygisk_engine_title),
+                                        title = appStringResource(R.string.folkzygisk_engine_title),
                                         description = "$versionText$matchText",
                                         onClick = {},
                                     )
@@ -361,7 +361,7 @@ fun FolkZygiskScreen(
                                         contentDescription = null,
                                         modifier = Modifier.size(18.dp),
                                     )
-                                    Text(stringResource(R.string.folkzygisk_install_engine))
+                                    Text(appStringResource(R.string.folkzygisk_install_engine))
                                 }
                             }
 
@@ -389,7 +389,7 @@ fun FolkZygiskScreen(
                                         contentDescription = null,
                                         modifier = Modifier.size(18.dp),
                                     )
-                                    Text(stringResource(R.string.folkzygisk_recover_action))
+                                    Text(appStringResource(R.string.folkzygisk_recover_action))
                                 }
 
                                 ManagerActionButton(
@@ -398,7 +398,7 @@ fun FolkZygiskScreen(
                                     enabled = !uiState.isOperating,
                                     onClick = { viewModel.resetFailures(resetMsg) },
                                 ) {
-                                    Text(stringResource(R.string.folkzygisk_reset_failures))
+                                    Text(appStringResource(R.string.folkzygisk_reset_failures))
                                 }
                             }
                         }
@@ -415,9 +415,9 @@ fun FolkZygiskScreen(
                             val summary = buildString {
                                 append(
                                     if (abi.injected) {
-                                        stringResource(R.string.folkzygisk_abi_injected)
+                                        appStringResource(R.string.folkzygisk_abi_injected)
                                     } else {
-                                        stringResource(R.string.folkzygisk_abi_waiting)
+                                        appStringResource(R.string.folkzygisk_abi_waiting)
                                     },
                                 )
                                 if (abi.zygotePid > 0) append(" · zygote ${abi.zygotePid}")

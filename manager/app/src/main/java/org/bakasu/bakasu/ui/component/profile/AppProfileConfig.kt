@@ -7,11 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.AppProfile
 import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
+import org.bakasu.bakasu.ui.strings.appStringResource
 
 @Composable
 fun AppProfileConfig(
@@ -22,8 +22,8 @@ fun AppProfileConfig(
 ) {
     SettingsSwitchWidget(
         icon = Icons.TwoTone.FolderDelete,
-        title = stringResource(R.string.profile_umount_modules),
-        description = stringResource(R.string.profile_umount_modules_summary),
+        title = appStringResource(R.string.profile_umount_modules),
+        description = appStringResource(R.string.profile_umount_modules_summary),
         checked = if (enabled) {
             profile.umountModules
         } else {

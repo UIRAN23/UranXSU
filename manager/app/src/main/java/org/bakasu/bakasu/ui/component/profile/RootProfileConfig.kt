@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -42,6 +41,7 @@ import org.bakasu.bakasu.ui.component.settings.SegmentedColumnScope
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsTextFieldWidget
+import org.bakasu.bakasu.ui.strings.appStringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -183,7 +183,7 @@ fun GroupsPanel(selected: List<Groups>, closeSelection: (selection: Set<Groups>)
     }
 
     SettingsChooseWidget(
-        title = stringResource(R.string.profile_groups),
+        title = appStringResource(R.string.profile_groups),
         iconPlaceholder = false,
         items = groups.map { it.display },
         itemDescriptions = groups.map { it.desc },
@@ -224,7 +224,7 @@ fun CapsPanel(
     }
 
     SettingsChooseWidget(
-        title = stringResource(R.string.profile_capabilities),
+        title = appStringResource(R.string.profile_capabilities),
         iconPlaceholder = false,
         items = caps.map { it.display },
         itemDescriptions = caps.map { it.desc },
@@ -295,11 +295,11 @@ fun MountNameSpacePanel(
 ) {
     SettingsChooseWidget(
         iconPlaceholder = false,
-        title = stringResource(id = R.string.profile_namespace),
+        title = appStringResource(id = R.string.profile_namespace),
         items = listOf(
-            stringResource(id = R.string.profile_namespace_inherited),
-            stringResource(id = R.string.profile_namespace_global),
-            stringResource(id = R.string.profile_namespace_individual),
+            appStringResource(id = R.string.profile_namespace_inherited),
+            appStringResource(id = R.string.profile_namespace_global),
+            appStringResource(id = R.string.profile_namespace_individual),
         ),
         selectedIndex = profile.namespace,
         onSelectedIndexChange = { index ->
@@ -323,10 +323,10 @@ fun RootProfileFlagPanel(
     val selectedIndices = remember(caps, selected) {
         caps.mapIndexedNotNull { index, flag -> index.takeIf { flag in selected } }.toSet()
     }
-    val descriptions = caps.map { stringResource(it.desc) }
+    val descriptions = caps.map { appStringResource(it.desc) }
 
     SettingsChooseWidget(
-        title = stringResource(R.string.profile_flags),
+        title = appStringResource(R.string.profile_flags),
         iconPlaceholder = false,
         items = caps.map { it.display },
         itemDescriptions = descriptions,
@@ -359,7 +359,7 @@ private fun SELinuxPanel(
     var showDialog by remember { mutableStateOf(false) }
 
     SettingsBaseWidget(
-        title = stringResource(R.string.profile_selinux_context),
+        title = appStringResource(R.string.profile_selinux_context),
         iconPlaceholder = false,
         description = profile.context,
         onClick = {
@@ -376,7 +376,7 @@ private fun SELinuxPanel(
         AlertDialog(
             onDismissRequest = { showDialog = false },
             title = {
-                Text(text = stringResource(R.string.profile_selinux_context))
+                Text(text = appStringResource(R.string.profile_selinux_context))
             },
             text = {
                 Column(
@@ -385,7 +385,7 @@ private fun SELinuxPanel(
                     OutlinedTextField(
                         value = domain,
                         onValueChange = { domain = it },
-                        label = { Text(text = stringResource(R.string.profile_selinux_domain)) },
+                        label = { Text(text = appStringResource(R.string.profile_selinux_domain)) },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Ascii,
                             imeAction = ImeAction.Next,
@@ -397,7 +397,7 @@ private fun SELinuxPanel(
                     OutlinedTextField(
                         value = rules,
                         onValueChange = { rules = it },
-                        label = { Text(text = stringResource(R.string.profile_selinux_rules)) },
+                        label = { Text(text = appStringResource(R.string.profile_selinux_rules)) },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Ascii,
                         ),
@@ -416,12 +416,12 @@ private fun SELinuxPanel(
                         showDialog = false
                     },
                 ) {
-                    Text(text = stringResource(android.R.string.ok))
+                    Text(text = appStringResource(android.R.string.ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text(text = stringResource(android.R.string.cancel))
+                    Text(text = appStringResource(android.R.string.cancel))
                 }
             },
         )

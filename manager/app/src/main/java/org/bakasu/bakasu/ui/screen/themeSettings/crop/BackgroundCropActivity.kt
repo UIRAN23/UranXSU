@@ -56,7 +56,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -76,6 +75,7 @@ import org.bakasu.bakasu.R
 import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.KeyPointSlider
 import org.bakasu.bakasu.ui.component.TopBarIconPill
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.KernelSUTheme
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
@@ -254,23 +254,23 @@ private fun BackgroundCropScreen(
             AppTopAppBar(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 title = {
-                    Text(stringResource(R.string.background_crop_title))
+                    Text(appStringResource(R.string.background_crop_title))
                 },
                 navigationIcon = {
                     CropTooltipIconButton(
-                        tooltip = stringResource(R.string.cancel),
+                        tooltip = appStringResource(R.string.cancel),
                         enabled = !isCropping,
                         onClick = onCancel,
                     ) {
                         Icon(
                             Icons.TwoTone.Close,
-                            contentDescription = stringResource(R.string.cancel),
+                            contentDescription = appStringResource(R.string.cancel),
                         )
                     }
                 },
                 actions = {
                     CropTooltipIconButton(
-                        tooltip = stringResource(R.string.background_crop_reset),
+                        tooltip = appStringResource(R.string.background_crop_reset),
                         onClick = {
                             cropView = null
                             isLoading = true
@@ -282,7 +282,7 @@ private fun BackgroundCropScreen(
                     ) {
                         Icon(
                             Icons.TwoTone.RestartAlt,
-                            contentDescription = stringResource(R.string.background_crop_reset),
+                            contentDescription = appStringResource(R.string.background_crop_reset),
                         )
                     }
                 },
@@ -307,7 +307,7 @@ private fun BackgroundCropScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = stringResource(R.string.background_crop_rotation_angle),
+                            text = appStringResource(R.string.background_crop_rotation_angle),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.width(84.dp),
@@ -351,7 +351,7 @@ private fun BackgroundCropScreen(
                                 contentDescription = null,
                             )
                             Text(
-                                text = stringResource(R.string.background_crop_apply),
+                                text = appStringResource(R.string.background_crop_apply),
                                 modifier = Modifier.padding(start = 8.dp),
                             )
                         }
@@ -450,7 +450,7 @@ private fun BackgroundCropScreen(
                 ) {
                     LoadingIndicator()
                     Text(
-                        text = stringResource(R.string.background_crop_loading),
+                        text = appStringResource(R.string.background_crop_loading),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 16.dp),

@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,6 +59,7 @@ import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.ThemeConfig
@@ -88,7 +88,7 @@ fun UmountManagerScreen() {
     val pullToRefreshState = rememberPullToRefreshState()
     var showAddDialog by remember { mutableStateOf(false) }
 
-    val confirmDelete = stringResource(R.string.confirm_delete)
+    val confirmDelete = appStringResource(R.string.confirm_delete)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collectLatest { event ->
@@ -108,7 +108,7 @@ fun UmountManagerScreen() {
         topBar = {
             AppTopAppBar(
                 title = {
-                    Text(stringResource(R.string.umount_path_manager))
+                    Text(appStringResource(R.string.umount_path_manager))
                 },
                 navigationIcon = {
                     val navigator = LocalNavigator.current
@@ -125,7 +125,7 @@ fun UmountManagerScreen() {
             ManagerFloatingActionButton(
                 expanded = false,
                 size = 52.dp,
-                label = stringResource(R.string.add_umount_path),
+                label = appStringResource(R.string.add_umount_path),
                 onClick = { showAddDialog = true },
                 icon = { Icon(Icons.TwoTone.Add, contentDescription = null) },
             )
@@ -177,7 +177,7 @@ fun UmountManagerScreen() {
                     item {
                         WarningCard(
                             modifier = Modifier.padding(horizontal = ScreenEdgePadding),
-                            message = stringResource(R.string.changes_take_effect_immediately),
+                            message = appStringResource(R.string.changes_take_effect_immediately),
                             shape = RoundedCornerShape(16.dp),
                             color = MaterialTheme.colorScheme.primaryContainer,
                         )
@@ -188,7 +188,7 @@ fun UmountManagerScreen() {
                         item {
                             WarningCard(
                                 modifier = Modifier.padding(horizontal = ScreenEdgePadding),
-                                message = stringResource(R.string.no_any_umount_path),
+                                message = appStringResource(R.string.no_any_umount_path),
                                 shape = RoundedCornerShape(16.dp),
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                             )
@@ -213,9 +213,9 @@ fun UmountManagerScreen() {
                                 ) {
                                     LabelText(
                                         label = if (entry.persistent) {
-                                            stringResource(R.string.persistent)
+                                            appStringResource(R.string.persistent)
                                         } else {
-                                            stringResource(R.string.temporary)
+                                            appStringResource(R.string.temporary)
                                         },
                                     )
                                     LabelText(
@@ -225,7 +225,7 @@ fun UmountManagerScreen() {
                                 }
                             },
                         ) {
-                            val confirmDeleteSummary = stringResource(
+                            val confirmDeleteSummary = appStringResource(
                                 R.string.confirm_delete_umount_path,
                                 entry.path,
                             )
@@ -274,7 +274,7 @@ fun UmountManagerScreen() {
 
 @Composable
 private fun Int.toUmountFlagName(): String = when (this) {
-    -1 -> stringResource(R.string.unknown)
+    -1 -> appStringResource(R.string.unknown)
     0 -> "UMOUNT_UNUSED"
     1 -> "MNT_FORCE"
     2 -> "MNT_DETACH"
@@ -293,13 +293,13 @@ fun AddUmountPathDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.add_umount_path)) },
+        title = { Text(appStringResource(R.string.add_umount_path)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = path,
                     onValueChange = { path = it },
-                    label = { Text(stringResource(R.string.mount_path)) },
+                    label = { Text(appStringResource(R.string.mount_path)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
@@ -309,11 +309,11 @@ fun AddUmountPathDialog(
                 OutlinedTextField(
                     value = flags,
                     onValueChange = { flags = it },
-                    label = { Text(stringResource(R.string.umount_flags)) },
+                    label = { Text(appStringResource(R.string.umount_flags)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    supportingText = { Text(stringResource(R.string.umount_flags_hint)) },
+                    supportingText = { Text(appStringResource(R.string.umount_flags_hint)) },
                 )
             }
         },
@@ -325,12 +325,12 @@ fun AddUmountPathDialog(
                 },
                 enabled = path.isNotBlank(),
             ) {
-                Text(stringResource(android.R.string.ok))
+                Text(appStringResource(android.R.string.ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
+                Text(appStringResource(android.R.string.cancel))
             }
         },
     )

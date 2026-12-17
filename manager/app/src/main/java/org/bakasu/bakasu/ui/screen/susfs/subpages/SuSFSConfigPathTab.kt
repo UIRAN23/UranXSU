@@ -20,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.SusPathItem
@@ -33,6 +32,7 @@ import org.bakasu.bakasu.ui.screen.susfs.component.ManualAddDialog
 import org.bakasu.bakasu.ui.screen.susfs.component.SuSFSDescriptionCard
 import org.bakasu.bakasu.ui.screen.susfs.component.susfsEntryList
 import org.bakasu.bakasu.ui.screen.susfs.component.toImportedEntryLines
+import org.bakasu.bakasu.ui.strings.appStringResource
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
 import org.bakasu.bakasu.ui.viewmodel.SuSFSUiAction
@@ -61,8 +61,8 @@ fun SusPathTab(
     var selectedSubtype by remember { mutableStateOf("") }
     val manualPath = remember { TextFieldState() }
 
-    val subtypePath = stringResource(R.string.susfs_path_subtype_path)
-    val subtypeLoop = stringResource(R.string.susfs_path_subtype_loop)
+    val subtypePath = appStringResource(R.string.susfs_path_subtype_path)
+    val subtypeLoop = appStringResource(R.string.susfs_path_subtype_loop)
     val subtypes = listOf(subtypePath, subtypeLoop)
 
     RegisterSuSFSRefresh(onRegisterRefresh) { config, _ ->
@@ -77,15 +77,15 @@ fun SusPathTab(
         }
     }
 
-    val manualAddTitle = stringResource(R.string.susfs_entry_manual_add)
-    val detailTitle = stringResource(R.string.susfs_entry_detail)
-    val pathLabel = stringResource(R.string.susfs_entry_path_label)
-    val isLoopLabel = stringResource(R.string.susfs_path_is_loop)
-    val isNotLoopLabel = stringResource(R.string.susfs_path_is_not_loop)
-    val noEntriesMsg = stringResource(R.string.susfs_entry_no_entries)
-    val noEntriesHint = stringResource(R.string.susfs_entry_no_entries_hint)
-    val operationFailedMsg = stringResource(R.string.susfs_operation_failed)
-    val susfsEntryImportSuccess = stringResource(R.string.susfs_entry_import_success)
+    val manualAddTitle = appStringResource(R.string.susfs_entry_manual_add)
+    val detailTitle = appStringResource(R.string.susfs_entry_detail)
+    val pathLabel = appStringResource(R.string.susfs_entry_path_label)
+    val isLoopLabel = appStringResource(R.string.susfs_path_is_loop)
+    val isNotLoopLabel = appStringResource(R.string.susfs_path_is_not_loop)
+    val noEntriesMsg = appStringResource(R.string.susfs_entry_no_entries)
+    val noEntriesHint = appStringResource(R.string.susfs_entry_no_entries_hint)
+    val operationFailedMsg = appStringResource(R.string.susfs_operation_failed)
+    val susfsEntryImportSuccess = appStringResource(R.string.susfs_entry_import_success)
 
     LazyColumn(
         modifier = Modifier
@@ -98,8 +98,8 @@ fun SusPathTab(
 
         item {
             SuSFSDescriptionCard(
-                title = stringResource(R.string.sus_loop_paths_description_title),
-                description = stringResource(R.string.sus_loop_paths_description_text),
+                title = appStringResource(R.string.sus_loop_paths_description_title),
+                description = appStringResource(R.string.sus_loop_paths_description_text),
             )
         }
 

@@ -6,6 +6,8 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import com.materialkolor.PaletteStyle
+import com.materialkolor.dynamiccolor.ColorSpec
 import com.topjohnwu.superuser.ShellUtils
 import java.security.SecureRandom
 import kotlinx.coroutines.CancellationException
@@ -16,12 +18,15 @@ import org.bakasu.bakasu.data.AppSettingsRepository
 import org.bakasu.bakasu.data.shell.KsuCliRepository
 import org.bakasu.bakasu.data.theme.ThemeRepository
 import org.bakasu.bakasu.domain.model.AppearanceSetting
+import org.bakasu.bakasu.domain.model.BackgroundScrimMode
 import org.bakasu.bakasu.domain.model.PlatformFeatureStatus
 import org.bakasu.bakasu.domain.model.PlatformSetting
 import org.bakasu.bakasu.domain.model.SettingsPlatformSnapshot
 import org.bakasu.bakasu.magica.BootCompletedReceiver
 import org.bakasu.bakasu.ui.theme.BackgroundManager
+import org.bakasu.bakasu.ui.theme.BottomBarStyle
 import org.bakasu.bakasu.ui.theme.CardConfig
+import org.bakasu.bakasu.ui.theme.DefaultBlurExpRadius
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 
 class SettingsPlatformRepository(
@@ -125,17 +130,20 @@ class SettingsPlatformRepository(
             }
 
             is AppearanceSetting.CustomBackground -> {
+                val wasEnabled = settings.getString("custom_background", null) != null
                 check(
                     backgroundManager.saveAndApplyCustomBackground(
                         application,
                         setting.uri.toUri(),
                     ),
                 )
-                backgroundManager.saveBackgroundDim(0.3f)
-                backgroundManager.saveEnableBlur(true)
-                backgroundManager.saveEnableBlurExp(false)
-                backgroundManager.saveUseBackgroundSeedColor(true)
-                backgroundManager.saveEnableHighContrastMode(false)
+                if (!wasEnabled) {
+                    backgroundManager.saveBackgroundDim(0.3f)
+                    backgroundManager.saveEnableBlur(true)
+                    backgroundManager.saveEnableBlurExp(false)
+                    backgroundManager.saveUseBackgroundSeedColor(true)
+                    backgroundManager.saveEnableHighContrastMode(false)
+                }
                 cardConfig.cardElevation = 0.dp
                 cardConfig.updateBackground(true)
                 cardConfig.save()
@@ -161,6 +169,8 @@ class SettingsPlatformRepository(
             }
 
             AppearanceSetting.SaveCardConfig -> cardConfig.save()
+
+            AppearanceSetting.ResetAllTheme -> resetAllThemeSettings()
         }
         Result.success(load())
     } catch (error: CancellationException) {
@@ -306,9 +316,41 @@ class SettingsPlatformRepository(
         cardConfig.isCustomBackgroundEnabled = false
         cardConfig.save()
         backgroundManager.saveBackgroundDim(0f)
+        backgroundManager.saveBackgroundDualDimEnabled(false)
+        backgroundManager.saveBackgroundDayDim(0f)
+        backgroundManager.saveBackgroundNightDim(0.25f)
+        backgroundManager.saveBackgroundScrimMode(BackgroundScrimMode.SURFACE_TINT)
+        backgroundManager.saveBackgroundBlurDp(0f)
         backgroundManager.saveEnableBlurExp(false)
+        backgroundManager.updateBlurExpRadius(DefaultBlurExpRadius)
+        backgroundManager.saveBlurExpRadius(application)
         backgroundManager.saveUseBackgroundSeedColor(false)
         backgroundManager.saveEnableHighContrastMode(false)
+    }
+
+    private fun resetAllThemeSettings() {
+        removeCustomBackground()
+        themeRepository.saveThemeMode(null)
+        themeConfig.forceDarkMode = null
+        settings.remove("theme_seed_color")
+        themeConfig.seedColor = themeRepository.defaultSeedColor()
+        themeRepository.saveDynamicColorState(true)
+        themeConfig.useDynamicColor = true
+        val defaultSpec = ColorSpec.SpecVersion.SPEC_2021
+        val defaultStyle = PaletteStyle.TonalSpot
+        themeRepository.saveDynamicColorSpec(defaultSpec, defaultStyle)
+        themeRepository.saveDynamicPaletteStyle(defaultStyle, defaultSpec)
+        themeConfig.dynamicColorSpec = defaultSpec
+        themeConfig.dynamicPaletteStyle = defaultStyle
+        backgroundManager.saveGlassTopAppBarEnabled(false)
+        backgroundManager.updateTopBarBlurRadius(25)
+        backgroundManager.saveTopBarBlurRadius()
+        backgroundManager.saveBottomBarStyle(BottomBarStyle.MATERIAL3_EXPRESSIVE)
+        settings.putBoolean("use_builtin_monospace_font", false)
+        themeConfig.useBuiltinMonoFont = false
+        cardConfig.reset()
+        cardConfig.setThemeDefaults(isSystemDark())
+        cardConfig.save()
     }
 
     private fun initializeFirstRun() {

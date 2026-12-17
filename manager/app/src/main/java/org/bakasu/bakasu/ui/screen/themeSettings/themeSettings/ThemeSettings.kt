@@ -1367,14 +1367,12 @@ private fun CouiSegmentedColumnScope.backgroundAdjustmentControls(
         )
     }
 
-    if (hasMedia) {
-        item {
-            DimSlider(
-                state = state,
-                viewModel = viewModel,
-                coroutineScope = coroutineScope,
-            )
-        }
+    item(visible = hasMedia) {
+        DimSlider(
+            state = state,
+            viewModel = viewModel,
+            coroutineScope = coroutineScope,
+        )
     }
 
     item(visible = state.isCustomBackgroundEnabled && state.useDynamicColor) {

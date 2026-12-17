@@ -35,11 +35,20 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@v8
 
-      - name: Prepare LKM fies
+      - name: Prepare LKM files
         if: ${{ inputs.pack_lkm }}
         run: |
           cp aarch64-android*-lkm/*_kernelsu.ko ./userspace/ksud/bin/aarch64/
+          cp aarch64-android*-lkm/*_nomount.ko ./userspace/ksud/bin/aarch64/
           cp x86_64-android*-lkm/*_kernelsu.ko ./userspace/ksud/bin/x86_64/
+          cp x86_64-android*-lkm/*_nomount.ko ./userspace/ksud/bin/x86_64/
+          for dir in ./userspace/ksud/bin/aarch64 ./userspace/ksud/bin/x86_64; do
+            ksu_cnt=$(find "$dir" -maxdepth 1 -name '*_kernelsu.ko' | wc -l)
+            nm_cnt=$(find "$dir" -maxdepth 1 -name '*_nomount.ko' | wc -l)
+            echo "$dir: kernelsu=$ksu_cnt nomount=$nm_cnt"
+            test "$ksu_cnt" -gt 0
+            test "$ksu_cnt" -eq "$nm_cnt"
+          done
 
       - name: Prepare ksuinit
         if: ${{ inputs.pack_ksuinit }}
@@ -67,10 +76,36 @@ jobs:
           prefix-key: ksud-${{ inputs.target }}
           workspaces: userspace/ksud
           cache-directories: userspace/ksuinit/target
-          cache-targets: true
+          cache-targets: false
           add-job-id-key: false
           add-rust-environment-hash-key: false
           save-if: ${{ github.event_name != 'pull_request' }}
+
+      - name: Setup Android NDK
+        if: ${{ inputs.target != 'riscv64-linux-android' }}
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r29
+          add-to-path: false
+
+      - name: Build and package FolkZygisk
+        if: ${{ inputs.target == 'aarch64-linux-android' || inputs.target == 'x86_64-linux-android' }}
+        env:
+          NDK_PATH: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          if [ "${{ inputs.target }}" = "aarch64-linux-android" ]; then
+            archs="arm64-v8a armeabi-v7a"
+            assets="aarch64"
+          else
+            archs="x86_64 x86"
+            assets="x86_64"
+          fi
+          make -C userspace/folkzygisk BUILD_TYPE=release ARCHS="$archs" NDK_PATH="$NDK_PATH"
+          python3 userspace/folkzygisk/package.py \
+            --stage userspace/folkzygisk/build/stage/release \
+            --assets "userspace/ksud/bin/$assets" \
+            --target "$assets"
 
       - name: Setup cargo-ndk
         if: ${{ inputs.target != 'riscv64-linux-android' }}
@@ -83,11 +118,13 @@ jobs:
             userspace/ksud/src/lkm_image_bootstrap.S
 
       - name: Build ksud
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
           if [ "${{github.event_name}}" == "pull_request" ]; then
-            export KSU_PACKAGE_NAME="com.resukisu.resukisu.pr${{github.event.pull_request.number}}"
+            export KSU_PACKAGE_NAME="org.uranxsu.manager.pr${{github.event.pull_request.number}}"
           elif [ "${{github.ref_type}}" != "tag" ] && [ "${{github.ref_name}}" != "main" ]; then
-            export KSU_PACKAGE_NAME="com.resukisu.resukisu.dev"
+            export KSU_PACKAGE_NAME="org.uranxsu.manager.dev"
           fi
 
           if [ "${{ inputs.target }}" == "riscv64-linux-android" ]; then

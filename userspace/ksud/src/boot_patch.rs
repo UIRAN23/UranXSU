@@ -160,19 +160,36 @@ mod android {
         // We have no permission to access /data/adb
         // Save it to /data/user_de/$USER/$PKG/boot_backup
         let user_id = getuid().as_raw() / 100_000;
+        let package_name = std::env::var("KSU_PACKAGE_NAME")
+            .ok()
+            .filter(|v| !v.trim().is_empty())
+            .unwrap_or_else(|| DEFAULT_PACKAGE_NAME.to_string());
 
         let backup_dir =
-            format!("/data/user_de/{user_id}/{DEFAULT_PACKAGE_NAME}/{KSU_TEMP_BACKUP_DIR_NAME}");
+            format!("/data/user_de/{user_id}/{package_name}/{KSU_TEMP_BACKUP_DIR_NAME}");
         std::fs::remove_dir_all(&backup_dir).ok();
-        std::fs::create_dir(&backup_dir)?;
-        let backup_file = format!("{backup_dir}/{filename}");
+        if std::fs::create_dir_all(&backup_dir).is_ok() {
+            let backup_file = format!("{backup_dir}/{filename}");
+            if let Ok(file) = OpenOptions::new()
+                .create(true)
+                .truncate(true)
+                .write(true)
+                .open(&backup_file)
+            {
+                return Ok((file, backup_file));
+            }
+        }
+
+        let fallback_dir = format!("/data/local/tmp/{KSU_TEMP_BACKUP_DIR_NAME}");
+        std::fs::create_dir_all(&fallback_dir).ok();
+        let fallback_file = format!("{fallback_dir}/{filename}");
         if let Ok(file) = OpenOptions::new()
             .create(true)
             .truncate(true)
             .write(true)
-            .open(&backup_file)
+            .open(&fallback_file)
         {
-            return Ok((file, backup_file));
+            return Ok((file, fallback_file));
         }
         bail!("Both /data/adb/ksu and {backup_dir} are not accessible!")
     }

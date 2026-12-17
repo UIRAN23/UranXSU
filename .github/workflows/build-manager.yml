@@ -167,11 +167,11 @@ jobs:
         run: |
           export BUILD_EXTRA_ARGS=""
           if [ "${{ github.event_name }}" == "pull_request" ]; then
-            export KSU_PACKAGE_NAME="com.resukisu.resukisu.pr${{github.event.pull_request.number}}"
+            export KSU_PACKAGE_NAME="org.uranxsu.manager.pr${{github.event.pull_request.number}}"
             export BUILD_EXTRA_ARGS="-PKSU_PACKAGE_NAME=$KSU_PACKAGE_NAME"
           elif [ "${{ github.ref_type }}" != "tag" ] && [ "${{ github.ref_name }}" != "main" ]; then
-            export KSU_PACKAGE_NAME="com.resukisu.resukisu.dev"
-            export KSU_NAME="BakaSU-DEV"
+            export KSU_PACKAGE_NAME="org.uranxsu.manager.dev"
+            export KSU_NAME="UranXSU-DEV"
             export BUILD_EXTRA_ARGS="-PKSU_PACKAGE_NAME=$KSU_PACKAGE_NAME -PKSU_NAME=$KSU_NAME"
           fi
 
@@ -319,7 +319,7 @@ jobs:
 
   telegram-bot-api:
     name: Telegram Bot API
-    if: github.event_name != 'pull_request' && github.event_name != 'workflow_call'
+    if: github.event_name != 'pull_request' && github.event_name != 'workflow_call' && vars.CHAT_ID != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -356,7 +356,7 @@ jobs:
 
   upload-telegram:
     needs: [repack-manager, telegram-bot-api]
-    if: github.event_name != 'pull_request' && github.event_name != 'workflow_call'
+    if: github.event_name != 'pull_request' && github.event_name != 'workflow_call' && vars.CHAT_ID != ''
     runs-on: ubuntu-latest
 
     steps:

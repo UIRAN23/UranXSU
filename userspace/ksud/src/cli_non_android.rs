@@ -37,6 +37,9 @@ enum Commands {
 
     /// show supported kmi versions
     SupportedKmis,
+
+    /// show supported NoMount kmi versions
+    SupportedNomountKmis,
 }
 
 pub fn run() -> Result<()> {
@@ -61,6 +64,14 @@ pub fn run() -> Result<()> {
 
         Commands::SupportedKmis => {
             let kmi = crate::assets::list_supported_kmi();
+            for kmi in &kmi {
+                println!("{kmi}");
+            }
+            Ok(())
+        }
+
+        Commands::SupportedNomountKmis => {
+            let kmi = crate::assets::list_supported_nomount_kmi();
             for kmi in &kmi {
                 println!("{kmi}");
             }

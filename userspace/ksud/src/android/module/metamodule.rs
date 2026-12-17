@@ -70,9 +70,36 @@ pub fn get_metamodule_path() -> Option<PathBuf> {
     result
 }
 
+/// True when `path` points to UranXSU's built-in NoMount virtual metamodule directory.
+pub fn is_builtin_nomount_path(path: &Path) -> bool {
+    path == Path::new(defs::NOMOUNT_META_DIR)
+        || path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name == "nomount_meta" || name == defs::NOMOUNT_META_ID)
+}
+
+/// Find an external user-installed metamodule under `/data/adb/modules/*`,
+/// ignoring the virtual built-in NoMount symlink.
+pub fn find_external_metamodule_path() -> Option<PathBuf> {
+    let mut result = None;
+    let _ = module::foreach_module(All, |module_path| {
+        if let Ok(props) = module::read_module_prop(module_path)
+            && is_metamodule(&props)
+        {
+            result = Some(module_path.to_path_buf());
+        }
+        Ok(())
+    });
+    result
+}
+
 /// Get Metamodule Id
 pub fn get_metamodule_id() -> Option<String> {
     get_metamodule_path().and_then(|path| {
+        if is_builtin_nomount_path(&path) {
+            return Some(defs::NOMOUNT_META_ID.to_string());
+        }
         path.file_name()
             .and_then(|os_str| os_str.to_str())
             .map(ToString::to_string)
@@ -93,6 +120,10 @@ pub fn check_install_safety() -> Result<(), bool> {
     let Some(metamodule_path) = get_metamodule_path() else {
         return Ok(());
     };
+
+    if is_builtin_nomount_path(&metamodule_path) {
+        return Ok(());
+    }
 
     // No metainstall.sh → safe (uses default installer)
     // The staged update directory may contain the latest scripts, so check both locations

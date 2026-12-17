@@ -84,8 +84,12 @@ mod android {
 
     pub fn ensure_binaries(ignore_if_exist: bool) -> anyhow::Result<()> {
         for file in Asset::iter() {
-            if file == "ksuinit" || file == "waitsys" || file.ends_with(".ko") {
-                // don't extract internal executables and kernel modules
+            if file == "ksuinit"
+                || file == "waitsys"
+                || file.ends_with(".ko")
+                || file.starts_with("folkzygisk/")
+            {
+                // don't extract internal executables, kernel modules, and FolkZygisk engine assets
                 continue;
             }
             let path = format!("{BINARY_DIR}{file}");
@@ -176,6 +180,23 @@ pub fn list_supported_kmi() -> std::vec::Vec<std::string::String> {
     list
 }
 
+pub fn list_supported_nomount_kmi() -> std::vec::Vec<std::string::String> {
+    let mut list = Vec::new();
+    let assets = <Asset as RustEmbed>::iter();
+    #[cfg(all(target_arch = "arm", target_os = "android"))]
+    let assets = if use_arm64_ko() {
+        <AssetAarch64 as RustEmbed>::iter()
+    } else {
+        assets
+    };
+    for file in assets {
+        if let Some(kmi) = file.strip_suffix("_nomount.ko") {
+            list.push(kmi.to_string());
+        }
+    }
+    list
+}
+
 pub fn get_asset(name: &str) -> Result<std::borrow::Cow<'static, [u8]>> {
     #[cfg(all(target_arch = "arm", target_os = "android"))]
     let asset = if name.ends_with(".ko") && use_arm64_ko() {
@@ -187,4 +208,8 @@ pub fn get_asset(name: &str) -> Result<std::borrow::Cow<'static, [u8]>> {
     let asset = Asset::get(name);
     let asset = asset.ok_or_else(|| anyhow::anyhow!("asset not found: {name}"))?;
     Ok(asset.data)
+}
+
+pub fn get_asset_data(name: &str) -> Result<std::borrow::Cow<'static, [u8]>> {
+    get_asset(name)
 }

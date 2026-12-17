@@ -195,6 +195,10 @@ pub fn soft_reboot() -> Result<()> {
         terminate_waitsys(&mut waitsys);
     }
 
+    if let Err(e) = crate::android::zygisk::prepare_soft_reboot() {
+        warn!("built-in zygisk soft-reboot prep failed: {e:#}");
+    }
+
     info!("stop");
     let status = Command::new("stop").status().context("stop failed")?;
     if !status.success() {
@@ -207,6 +211,10 @@ pub fn soft_reboot() -> Result<()> {
         warn!("waitsys failed while waiting for services to stop: {error:#}");
     }
     terminate_waitsys(&mut waitsys);
+
+    if let Err(e) = crate::android::startup_epoch::advance_soft_reboot() {
+        warn!("advance soft-reboot startup epoch failed: {e:#}");
+    }
 
     info!("post-fs-data");
     on_post_fs_data()?;

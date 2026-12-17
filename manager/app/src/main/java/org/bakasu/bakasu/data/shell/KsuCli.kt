@@ -174,7 +174,7 @@ class KsuCliRepository(context: Context) {
             .add("${getKsuDaemonPath()} debug get-sign ${shellQuote(packageResourcePath)}")
             .to(ArrayList<String>(), null).exec().out
         out.firstOrNull()?.trim()
-            .orEmpty() == "size: 0x377, hash: d3469712b6214462764a1d8d3e5cbe1d6819a0b629791b9f4101867821f1df64"
+            .orEmpty() == "size: 0x2f2, hash: d9f0fc78ac56915302ee643d996a0892244921c80a07b441ab49475cc9bc4a6b"
     }
 
     suspend fun getFeatureStatus(feature: String): String = withContext(Dispatchers.IO) {
@@ -717,6 +717,29 @@ class KsuCliRepository(context: Context) {
 
             Log.i(TAG, "Zygisk implement: $name")
             return name
+        }
+
+        val builtInZygisk = try {
+            val out = runCmd(getRootShell(), "${getKsuDaemonPath()} zygisk status --json").trim()
+            if (out.isNotEmpty()) {
+                val status = JSONObject(out)
+                val injectionState = status.optString("injection_state", "")
+                val enabled = status.optBoolean("enabled", false)
+                when {
+                    injectionState.equals("active", ignoreCase = true) -> "FolkZygisk"
+                    enabled -> "FolkZygisk (Pending)"
+                    else -> null
+                }
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to query built-in FolkZygisk status", e)
+            null
+        }
+        if (builtInZygisk != null) {
+            Log.i(TAG, "Zygisk implement: $builtInZygisk")
+            return builtInZygisk
         }
 
         Log.i(TAG, "Zygisk implement: None")

@@ -756,6 +756,17 @@ fn install_module_to_system(zip: &str) -> Result<String> {
     if is_metamodule {
         info!("Installing metamodule: {module_id}");
 
+        if crate::android::nomount::owns_injection().unwrap_or(false) {
+            println!("\n❌ Installation Failed");
+            println!("┌────────────────────────────────");
+            println!("│ Built-in NoMount mode is currently active");
+            println!("│");
+            println!("│ Switch mount mode to 'Metamodule / None' in Settings");
+            println!("│ before installing an external metamodule.");
+            println!("└─────────────────────────────────\n");
+            bail!("NO_MOUNT_ACTIVE: switch mount mode in Settings first");
+        }
+
         // Check if there's already a metamodule installed
         if metamodule::has_metamodule()
             && let Some(existing_path) = metamodule::get_metamodule_path()
@@ -894,6 +905,10 @@ pub fn uninstall_module(id: &str) -> Result<()> {
     // Mark for removal
     let remove_file = module_path.join(defs::REMOVE_FILE_NAME);
     File::create(remove_file).with_context(|| "Failed to create remove file")?;
+
+    if crate::android::nomount::owns_injection().unwrap_or(false) {
+        let _ = crate::android::nomount::hot_unload(id);
+    }
 
     info!("Module {id} marked for removal");
 
@@ -1151,6 +1166,14 @@ fn list_module(path: &str) -> Vec<HashMap<String, String>> {
                 module_prop_map.insert("managedFeatures".to_owned(), managed_features.join(","));
             }
         }
+
+        let zygisk_dir = path.join("zygisk");
+        let zygisk_required = if zygisk_dir.is_dir() {
+            std::fs::read_dir(&zygisk_dir).is_ok_and(|mut it| it.next().is_some())
+        } else {
+            false
+        };
+        module_prop_map.insert("zygiskRequired".to_owned(), zygisk_required.to_string());
 
         modules.push(module_prop_map);
     }

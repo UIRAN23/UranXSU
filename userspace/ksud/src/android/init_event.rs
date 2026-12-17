@@ -53,8 +53,6 @@ pub fn on_post_fs_data() -> Result<()> {
         }
     }
 
-    let module_dir = defs::MODULE_DIR;
-
     assets::ensure_binaries(true).with_context(|| "Failed to extract bin assets")?;
 
     crate::android::hot_install::clean_trash();
@@ -123,9 +121,9 @@ pub fn on_post_fs_data() -> Result<()> {
         warn!("load system.prop failed: {e}");
     }
 
-    // execute metamodule mount script
-    if let Err(e) = metamodule::exec_mount_script(module_dir) {
-        warn!("execute metamodule mount failed: {e}");
+    // execute selected mount backend (Built-in NoMount or external metamodule)
+    if let Err(e) = crate::android::mount_backend::mount_selected_provider() {
+        warn!("execute mount backend failed: {e:#}");
     }
 
     // Load umount config and apply to kernel
@@ -134,6 +132,10 @@ pub fn on_post_fs_data() -> Result<()> {
     }
 
     run_stage("post-mount", wait);
+
+    if let Err(e) = crate::android::zygisk::post_fs_data(safe_mode) {
+        warn!("built-in zygisk post-fs-data failed: {e:#}");
+    }
 
     std::env::set_current_dir("/").with_context(|| "failed to chdir to /")?;
 
@@ -188,6 +190,9 @@ pub fn on_services() {
 
     info!("on_services triggered!");
     run_stage("service", ScriptWait::NoWait);
+    if let Err(e) = crate::android::zygisk::services() {
+        warn!("built-in zygisk services failed: {e:#}");
+    }
 }
 
 pub fn on_boot_completed() {
@@ -200,8 +205,12 @@ pub fn on_boot_completed() {
     info!("on_boot_completed triggered!");
 
     crate::android::preinit::on_boot_completed();
+    crate::android::mount_guard::clear_if_ours(Path::new(defs::MOUNT_INFLIGHT));
 
     run_stage("boot-completed", ScriptWait::NoWait);
+    if let Err(e) = crate::android::zygisk::boot_completed() {
+        warn!("built-in zygisk boot-completed failed: {e:#}");
+    }
     // Load susfs boot-completed
     if !is_safe_mode() {
         crate::android::susfs::init_event::on_boot_completed();

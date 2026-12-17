@@ -52,21 +52,15 @@ pub fn set_manager(pkg: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn insmod(module: &Path, params: &[String]) -> Result<()> {
+pub fn insmod_bytes(module_data: &[u8], params: &str) -> Result<()> {
     // KSU_IOCTL_LOOKUP_SYMBOLS was introduced in UAPI v6. Prefer resolving the
     // module's undefined (non-exported) symbols through it; older kernels, or a
     // failed lookup, fall back to /proc/kallsyms.
     const LOOKUP_SYMBOL_UAPI_VERSION: u32 = 6;
 
-    let module = module
-        .canonicalize()
-        .with_context(|| format!("resolve module path failed: {}", module.display()))?;
-    let cparams = CString::new(params.join(" "))?;
-    let module_data =
-        fs::read(&module).with_context(|| format!("read module failed: {}", module.display()))?;
-
+    let cparams = CString::new(params)?;
     if ksucalls::get_info().uapi_version >= LOOKUP_SYMBOL_UAPI_VERSION {
-        ksuinit::load_module_with_resolver(&module_data, &cparams, |names| {
+        ksuinit::load_module_with_resolver(module_data, &cparams, |names| {
             ksucalls::lookup_symbols(names).or_else(|e| {
                 log::warn!("kernel symbol lookup failed: {e:#}, using /proc/kallsyms");
                 ksuinit::resolve_kallsyms(names)
@@ -74,9 +68,19 @@ pub fn insmod(module: &Path, params: &[String]) -> Result<()> {
         })
     } else {
         log::info!("kernel symbol lookup unsupported, using /proc/kallsyms");
-        ksuinit::load_module(&module_data, &cparams)
+        ksuinit::load_module(module_data, &cparams)
     }
-    .with_context(|| format!("load module failed: {}", module.display()))?;
+}
+
+pub fn insmod(module: &Path, params: &[String]) -> Result<()> {
+    let module = module
+        .canonicalize()
+        .with_context(|| format!("resolve module path failed: {}", module.display()))?;
+    let module_data =
+        fs::read(&module).with_context(|| format!("read module failed: {}", module.display()))?;
+
+    insmod_bytes(&module_data, &params.join(" "))
+        .with_context(|| format!("load module failed: {}", module.display()))?;
 
     println!("Loaded kernel module: {}", module.display());
     Ok(())

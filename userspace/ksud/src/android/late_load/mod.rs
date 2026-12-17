@@ -9,7 +9,7 @@ use rustix::cstr;
 use crate::{
     android::{
         dynamic_manager, init_event,
-        module::{ScriptWait, handle_updated_modules, metamodule, prune_modules},
+        module::{ScriptWait, handle_updated_modules, prune_modules},
         restorecon, utils,
     },
     assets, defs,
@@ -132,9 +132,9 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
         warn!("load system.prop failed: {e}");
     }
 
-    // 10. Execute metamodule mount script (OverlayFS)
-    if let Err(e) = metamodule::exec_mount_script(defs::MODULE_DIR) {
-        warn!("execute metamodule mount failed: {e}");
+    // 10. Execute selected mount backend (Built-in NoMount or Metamodule)
+    if let Err(e) = crate::android::mount_backend::mount_selected_provider() {
+        warn!("execute mount backend failed: {e:#}");
     }
     // 11. Execute dynamic manager booted load
     if let Err(e) = dynamic_manager::booted_load() {
@@ -143,21 +143,70 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
 
     // 12. Execute post-mount stage scripts (blocking)
     init_event::run_stage("post-mount", wait);
+    if let Err(e) = crate::android::zygisk::post_fs_data(false) {
+        warn!("built-in zygisk late-load post-fs-data failed: {e:#}");
+    }
 
     // 13. Execute service stage scripts (non-blocking)
     init_event::run_stage("service", ScriptWait::NoWait);
+    if let Err(e) = crate::android::zygisk::services() {
+        warn!("built-in zygisk late-load services failed: {e:#}");
+    }
 
     // 14. Execute boot-completed stage scripts (non-blocking)
+    crate::android::mount_guard::clear_if_ours(std::path::Path::new(defs::MOUNT_INFLIGHT));
     init_event::run_stage("boot-completed", ScriptWait::NoWait);
+    if let Err(e) = crate::android::zygisk::boot_completed() {
+        warn!("built-in zygisk late-load boot-completed failed: {e:#}");
+    }
 
     // 15. Restart Manager so it gets a fresh ksu fd from the newly loaded kernel module
     info!("Restarting KernelSU Manager {package_name}...");
     let _ = Command::new("am")
         .args(["force-stop", package_name])
         .status();
-    let _ = Command::new("am")
-        .args(["start", "-n", &format!("{package_name}/.ui.MainActivity")])
-        .status();
+    let resolved_component = Command::new("cmd")
+        .args([
+            "package",
+            "resolve-activity",
+            "--brief",
+            "-c",
+            "android.intent.category.LAUNCHER",
+            package_name,
+        ])
+        .output()
+        .ok()
+        .and_then(|out| {
+            String::from_utf8(out.stdout).ok().and_then(|s| {
+                s.lines()
+                    .map(str::trim)
+                    .rfind(|line| line.contains('/'))
+                    .map(ToOwned::to_owned)
+            })
+        });
+    let launched = if let Some(component) = resolved_component {
+        Command::new("am")
+            .args(["start", "-n", &component])
+            .status()
+            .is_ok_and(|s| s.success())
+    } else {
+        let fallback = format!("{package_name}/org.bakasu.bakasu.ui.MainActivity");
+        Command::new("am")
+            .args(["start", "-n", &fallback])
+            .status()
+            .is_ok_and(|s| s.success())
+    };
+    if !launched {
+        let _ = Command::new("monkey")
+            .args([
+                "-p",
+                package_name,
+                "-c",
+                "android.intent.category.LAUNCHER",
+                "1",
+            ])
+            .status();
+    }
 
     Ok(())
 }

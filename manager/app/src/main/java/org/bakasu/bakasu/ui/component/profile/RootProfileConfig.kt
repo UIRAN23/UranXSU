@@ -30,6 +30,7 @@ import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import org.bakasu.bakasu.Natives.Profile.RootProfileFlag
@@ -39,7 +40,6 @@ import org.bakasu.bakasu.profile.Capabilities
 import org.bakasu.bakasu.profile.Groups
 import org.bakasu.bakasu.toRawFlags
 import org.bakasu.bakasu.toRootProfileFlags
-import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumnScope
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
@@ -416,25 +416,24 @@ private fun SELinuxPanel(
                 UnderlinedTextField(
                     value = domain,
                     onValueChange = { domain = it },
-                    label = { Text(text = appStringResource(R.string.profile_selinux_domain)) },
+                    title = appStringResource(R.string.profile_selinux_domain),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Ascii,
                         imeAction = ImeAction.Next,
                     ),
-                    singleLine = true,
-                    isError = domain.isNotEmpty() && !isSELinuxDomainValid(domain),
+                    maxLines = 1,
+                    counterIsError = domain.isNotEmpty() && !isSELinuxDomainValid(domain),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 UnderlinedTextField(
                     value = rules,
                     onValueChange = { rules = it },
-                    label = { Text(text = appStringResource(R.string.profile_selinux_rules)) },
+                    title = appStringResource(R.string.profile_selinux_rules),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Ascii,
                     ),
-                    singleLine = false,
                     minLines = 4,
-                    isError = !sepolicyValid,
+                    counterIsError = !sepolicyValid,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

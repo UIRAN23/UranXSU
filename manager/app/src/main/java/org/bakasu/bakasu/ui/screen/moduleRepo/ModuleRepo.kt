@@ -86,6 +86,7 @@ import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.theme.CouiTheme
@@ -117,11 +118,11 @@ import org.bakasu.bakasu.ui.component.coui.rememberCouiTextStyle
 import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
 import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
-import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
 import org.bakasu.bakasu.ui.component.moduleAssetDetails
 import org.bakasu.bakasu.ui.component.rememberCustomDialog
 import org.bakasu.bakasu.ui.component.rememberRepositoryInstallDialog
 import org.bakasu.bakasu.ui.component.repositoryErrorText
+import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
@@ -182,7 +183,7 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                 visible = true,
                 onDismissRequest = dismiss,
                 title = appStringResource(R.string.repo_select_install_asset),
-                dismissAction = CouiDialogAction(
+                confirmAction = CouiDialogAction(
                     text = appStringResource(R.string.cancel),
                     onClick = dismiss,
                 ),

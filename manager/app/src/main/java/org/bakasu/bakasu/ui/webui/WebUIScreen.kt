@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,10 +42,10 @@ import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import org.bakasu.bakasu.R
-import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
 import org.bakasu.bakasu.ui.util.appStringResource
 
 @Composable
@@ -265,8 +264,8 @@ private fun HandleWebUIEvent(webUIState: WebUIState) {
                     ) {
                         UnderlinedTextField(
                             state = state,
-                            label = { Text(event.message) },
-                            lineLimits = TextFieldLineLimits.SingleLine,
+                            title = event.message,
+                            maxLines = 1,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }

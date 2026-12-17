@@ -60,8 +60,8 @@ import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import org.bakasu.bakasu.Natives.DynamicManagerConfig
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.domain.model.DynamicManagerConfig
 import org.bakasu.bakasu.ui.component.ConfirmResult
 import org.bakasu.bakasu.ui.component.DialogHandle
 import org.bakasu.bakasu.ui.component.PackageIcon
@@ -389,7 +389,7 @@ private fun DynamicManagerStatusSection(
     onManualConfig: () -> Unit,
     onClearConfig: () -> Unit,
 ) {
-    val currentStatus = if (config?.isValid == true) {
+    val currentStatus = if (config?.isValid() == true) {
         appStringResource(R.string.dynamic_manager_enabled_summary, config.size.toString())
     } else {
         appStringResource(R.string.dynamic_manager_disabled)
@@ -406,7 +406,7 @@ private fun DynamicManagerStatusSection(
             )
         }
 
-        item(visible = config?.isValid == true) {
+        item(visible = config?.isValid() == true) {
             CouiSegmentedListItem(
                 leadingContent = { Icon(Icons.TwoTone.Security, contentDescription = null) },
                 headlineContent = { Text(appStringResource(R.string.signature_hash)) },

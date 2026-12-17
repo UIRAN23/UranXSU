@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+
 package org.bakasu.bakasu.ui.screen.main
 
 import android.Manifest
@@ -68,6 +70,7 @@ import androidx.compose.material.icons.twotone.Refresh
 import androidx.compose.material.icons.twotone.Search
 import androidx.compose.material.icons.twotone.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -1661,10 +1664,7 @@ fun ModuleItem(
                         onClick = { onUpdate(module) },
                         enabled = !module.remove,
                         style = CouiButtonStyle.Primary,
-                        colors = CouiButtonDefaults.primaryColors(
-                            surface = CouiTheme.colorScheme.controlAccent,
-                            content = CouiTheme.colorScheme.onAccent,
-                        ),
+                        colors = CouiButtonDefaults.primaryColors(),
                         contentPadding = if (iconOnlyButtons) {
                             PaddingValues(0.dp)
                         } else {

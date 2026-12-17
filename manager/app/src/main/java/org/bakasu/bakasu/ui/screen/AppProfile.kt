@@ -181,10 +181,7 @@ fun AppProfileScreen(
                         ManagerActionButton(
                             onClick = { viewModel.dispatch(AppProfileUiAction.Load) },
                             style = CouiButtonStyle.Primary,
-                            colors = CouiButtonDefaults.primaryColors(
-                                surface = CouiTheme.colorScheme.controlAccent,
-                                content = CouiTheme.colorScheme.onAccent,
-                            ),
+                            colors = CouiButtonDefaults.primaryColors(),
                         ) {
                             Text(text = appStringResource(R.string.network_retry))
                         }
@@ -350,7 +347,6 @@ private fun AppProfileInner(
                     SettingsSwitchWidget(
                         icon = Icons.TwoTone.Security,
                         title = appStringResource(R.string.superuser),
-                        isOnBackground = false,
                         checked = isRootGranted,
                         onCheckedChange = { onProfileChange(profile.copy(allowSu = it)) },
                     )
@@ -595,7 +591,7 @@ private fun ProfileModeButton(
         modifier = modifier,
         style = if (selected) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
         colors = if (selected) {
-            CouiButtonDefaults.primaryColors(surface = schemeAccent, content = schemeOnAccent)
+            CouiButtonDefaults.primaryColors().copy(surface = schemeAccent, content = schemeOnAccent)
         } else {
             CouiButtonDefaults.secondaryColors()
         },

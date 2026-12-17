@@ -110,8 +110,8 @@ fun NomountExclusionsScreen() {
             UnderlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text(appStringResource(R.string.search_apps)) },
-                singleLine = true,
+                placeholder = appStringResource(R.string.search_apps),
+                maxLines = 1,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp),

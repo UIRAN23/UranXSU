@@ -627,6 +627,17 @@ private fun BackgroundLayer(
     settings: AppSettingsRepository,
     renderState: BackgroundRenderState,
 ) {
+    val context = LocalContext.current
+    val customizationRepository = koinInject<CustomizationRepository>()
+    val customization by customizationRepository.state.collectAsStateWithLifecycle()
+    val videoFile = remember(customization.backgroundVideoEnabled, customization.backgroundVideoPath) {
+        if (customization.backgroundVideoEnabled && !customization.backgroundVideoPath.isNullOrBlank()) {
+            File(customization.backgroundVideoPath!!).takeIf { it.isFile }
+        } else {
+            null
+        }
+    }
+    val hasVideoBackground = videoFile != null
     val backgroundUri = remember(themeConfig.customBackgroundUri) {
         themeConfig.customBackgroundUri
     }
@@ -690,16 +701,6 @@ private fun BackgroundLayer(
                 MaterialTheme.colorScheme.surfaceContainer,
             ),
     )
-
-    val customizationRepository = koinInject<CustomizationRepository>()
-    val customization by customizationRepository.state.collectAsStateWithLifecycle()
-    val videoFile = remember(customization.backgroundVideoEnabled, customization.backgroundVideoPath) {
-        if (customization.backgroundVideoEnabled && !customization.backgroundVideoPath.isNullOrBlank()) {
-            File(customization.backgroundVideoPath!!).takeIf { it.isFile }
-        } else {
-            null
-        }
-    }
 
     when {
         videoFile != null -> {

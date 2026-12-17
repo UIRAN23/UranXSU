@@ -344,12 +344,19 @@ private fun SettingsChooseDialogFrame(
                 style = CouiButtonStyle.Primary,
             )
         } else {
+            CouiDialogAction(
+                text = appStringResource(id = R.string.cancel),
+                onClick = onDismiss,
+            )
+        },
+        dismissAction = if (showConfirmButton) {
+            CouiDialogAction(
+                text = appStringResource(id = R.string.cancel),
+                onClick = onDismiss,
+            )
+        } else {
             null
         },
-        dismissAction = CouiDialogAction(
-            text = appStringResource(id = R.string.cancel),
-            onClick = onDismiss,
-        ),
         backdrop = backdrop,
         material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
             CouiDialogDefaults.material(CouiTheme.isDark)

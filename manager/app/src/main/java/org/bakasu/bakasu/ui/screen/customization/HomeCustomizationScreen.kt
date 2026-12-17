@@ -167,10 +167,7 @@ fun HomeCustomizationScreen() {
                         ManagerActionButton(
                             onClick = { repo.setWorkCardText(workTitleDraft.trim(), workBadgeDraft.trim()) },
                             style = CouiButtonStyle.Primary,
-                            colors = CouiButtonDefaults.primaryColors(
-                                surface = CouiTheme.colorScheme.controlAccent,
-                                content = CouiTheme.colorScheme.onAccent,
-                            ),
+                            colors = CouiButtonDefaults.primaryColors(),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(appStringResource(R.string.save))
@@ -509,10 +506,7 @@ fun HomeCustomizationScreen() {
                                 )
                             },
                             style = CouiButtonStyle.Primary,
-                            colors = CouiButtonDefaults.primaryColors(
-                                surface = CouiTheme.colorScheme.controlAccent,
-                                content = CouiTheme.colorScheme.onAccent,
-                            ),
+                            colors = CouiButtonDefaults.primaryColors(),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(appStringResource(R.string.save))

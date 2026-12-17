@@ -499,13 +499,10 @@ private fun CategoryFilterPill(
 ) {
     val scheme = CouiTheme.colorScheme
     val colors = if (selected) {
-        CouiButtonDefaults.primaryColors(
-            surface = scheme.controlAccent,
-            content = scheme.onAccent,
-        )
+        CouiButtonDefaults.primaryColors()
     } else {
-        CouiButtonDefaults.secondaryColors(
-            surface = scheme.fillSecondary,
+        CouiButtonDefaults.secondaryColors().copy(
+            surface = scheme.container,
             content = scheme.onSurface,
         )
     }
@@ -665,7 +662,7 @@ private fun CustomStringEditorDialog(
             )
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = scheme.fillSecondary,
+                color = scheme.container,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
@@ -702,7 +699,7 @@ private fun CustomStringEditorDialog(
 
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = scheme.fill,
+                color = scheme.card,
                 border = BorderStroke(1.dp, scheme.controlAccent.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth(),
             ) {

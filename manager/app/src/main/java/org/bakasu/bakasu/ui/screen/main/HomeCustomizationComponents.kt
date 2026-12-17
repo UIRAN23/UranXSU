@@ -46,7 +46,6 @@ import org.bakasu.bakasu.data.customization.CustomizationState
 import org.bakasu.bakasu.data.customization.SupportLinksStyle
 import org.bakasu.bakasu.domain.model.HomeSystemInfo
 import org.bakasu.bakasu.domain.model.KernelStatus
-import org.bakasu.bakasu.ui.component.LocalPagerState
 import org.bakasu.bakasu.ui.component.coui.CouiCardFrame
 import org.bakasu.bakasu.ui.component.coui.CouiSegmentedColumn
 import org.bakasu.bakasu.ui.component.coui.CouiSegmentedListItem
@@ -55,6 +54,7 @@ import org.bakasu.bakasu.ui.navigation.Navigator
 import org.bakasu.bakasu.ui.navigation.Route
 import org.bakasu.bakasu.ui.screen.BottomBarDestination
 import org.bakasu.bakasu.ui.screen.LabelText
+import org.bakasu.bakasu.ui.util.LocalPagerState
 import org.bakasu.bakasu.ui.util.appStringResource
 
 /**

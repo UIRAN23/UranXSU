@@ -195,7 +195,7 @@ fun HomePage(
             ) {
                 if (uiState.isCoreDataLoaded) {
                     if (uiState.systemStatus.isManager && !uiState.systemStatus.isFullFeatured) {
-                        if (uiState.systemStatus.kernelUAPIVersion > uiState.systemStatus.managerUAPIVersion) {
+                        if ((uiState.systemStatus.kernelUAPIVersion ?: 0) > uiState.systemStatus.managerUAPIVersion) {
                             WarningCard(
                                 message = appStringResource(R.string.require_manager_version),
                                 icon = {
@@ -531,7 +531,7 @@ private fun HomeTopBar(
             }
         }
 
-        KsuIsValid {
+        KsuIsValid(status = uiState.systemStatus) {
             val baseMethods = mapOf(
                 R.string.reboot to "",
                 R.string.reboot_soft to "soft_reboot",
@@ -653,14 +653,10 @@ private fun StatusCard(
                     }
                     if (systemStatus.isSELinuxPermissive) {
                         Spacer(Modifier.width(10.dp))
-                        val accent = CouiTheme.colorScheme.controlAccent
                         ManagerActionButton(
                             onClick = onClickJailbreak,
                             style = CouiButtonStyle.Primary,
-                            colors = CouiButtonDefaults.primaryColors(
-                                surface = accent,
-                                content = CouiTheme.colorScheme.onAccent,
-                            ),
+                            colors = CouiButtonDefaults.primaryColors(),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                         ) {
                             Text(appStringResource(R.string.home_jailbreak))

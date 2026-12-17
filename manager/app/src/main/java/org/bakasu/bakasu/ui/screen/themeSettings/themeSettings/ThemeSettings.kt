@@ -640,18 +640,13 @@ private fun AppearanceSettings(
             LanguageSetting(state, viewModel)
         }
 
-        item {
-            val modeItems = listOf(
-                appStringResource(R.string.theme_mode_system),
-                appStringResource(R.string.theme_mode_light),
-                appStringResource(R.string.theme_mode_dark),
-            )
+        item(visible = state.themeOptions.isNotEmpty()) {
+            val modeItems = state.themeOptions.map { appStringResource(it) }
             CouiSegmentedDropdownItem(
                 icon = Icons.TwoTone.DarkMode,
                 title = appStringResource(R.string.theme_mode),
-                summary = appStringResource(R.string.theme_mode_summary),
                 items = modeItems,
-                selectedIndex = state.currentThemeMode,
+                selectedIndex = state.themeMode.coerceIn(0, (modeItems.size - 1).coerceAtLeast(0)),
                 onItemSelected = { index ->
                     viewModel.dispatch(SettingsUiAction.SetThemeMode(index))
                 },
@@ -677,7 +672,7 @@ private fun AppearanceSettings(
         item {
             CouiSegmentedDropdownItem(
                 icon = Icons.TwoTone.Style,
-                title = appStringResource(R.string.theme_palette_style),
+                title = appStringResource(R.string.dynamic_palette_style),
                 items = paletteStyles.map { it.displayName() },
                 selectedIndex = paletteStyles.indexOf(state.dynamicPaletteStyle).coerceAtLeast(0),
                 onItemSelected = { index ->
@@ -693,7 +688,7 @@ private fun AppearanceSettings(
         item {
             CouiSegmentedDropdownItem(
                 icon = Icons.TwoTone.Tune,
-                title = appStringResource(R.string.theme_color_spec),
+                title = appStringResource(R.string.dynamic_color_spec),
                 items = ColorSpec.SpecVersion.entries.map { it.displayName() },
                 selectedIndex = ColorSpec.SpecVersion.entries.indexOf(state.dynamicColorSpec),
                 onItemSelected = { index ->
@@ -711,11 +706,11 @@ private fun AppearanceSettings(
         item {
             CouiSegmentedListItem(
                 leadingContent = { Icon(Icons.TwoTone.DesignServices, contentDescription = null) },
-                headlineContent = { Text(appStringResource(R.string.app_dpi_adjustment)) },
+                headlineContent = { Text(appStringResource(R.string.app_dpi_title)) },
                 supportingContent = {
                     Column(modifier = Modifier.padding(top = 6.dp)) {
                         Text(
-                            text = "${appStringResource(R.string.current_dpi)}: ${state.currentDpi}",
+                            text = "${appStringResource(R.string.app_dpi_summary)} (${state.currentDpi})",
                             style = MaterialTheme.typography.bodySmall,
                         )
                         DpiSliderControls(
@@ -1274,13 +1269,10 @@ private fun DpiSliderControls(
                 modifier = Modifier.weight(1f),
                 style = if (isSelected) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
                 colors = if (isSelected) {
-                    CouiButtonDefaults.primaryColors(
-                        surface = scheme.controlAccent,
-                        content = scheme.onAccent,
-                    )
+                    CouiButtonDefaults.primaryColors()
                 } else {
-                    CouiButtonDefaults.secondaryColors(
-                        surface = scheme.fillSecondary,
+                    CouiButtonDefaults.secondaryColors().copy(
+                        surface = scheme.container,
                         content = scheme.onSurface,
                     )
                 },
@@ -1326,10 +1318,7 @@ private fun DpiSliderControls(
             .padding(top = 8.dp),
         enabled = state.tempDpi != state.currentDpi,
         style = CouiButtonStyle.Primary,
-        colors = CouiButtonDefaults.primaryColors(
-            surface = CouiTheme.colorScheme.controlAccent,
-            content = CouiTheme.colorScheme.onAccent,
-        ),
+        colors = CouiButtonDefaults.primaryColors(),
     ) {
         Icon(
             Icons.TwoTone.Check,
@@ -1391,8 +1380,8 @@ private fun CouiSegmentedColumnScope.backgroundAdjustmentControls(
     item(visible = state.isCustomBackgroundEnabled && state.useDynamicColor) {
         CouiSegmentedSwitchItem(
             icon = Icons.TwoTone.FormatColorFill,
-            title = appStringResource(R.string.background_seed_color_title),
-            summary = appStringResource(R.string.background_seed_color_summary),
+            title = appStringResource(R.string.settings_config_use_custom_background_seed_color),
+            summary = appStringResource(R.string.settings_config_use_custom_background_seed_color_summary),
             checked = themeConfig.isUseBackgroundSeedColor,
             onCheckedChange = { isChecked ->
                 backgroundManager.saveUseBackgroundSeedColor(isChecked)
@@ -1403,8 +1392,8 @@ private fun CouiSegmentedColumnScope.backgroundAdjustmentControls(
     item {
         CouiSegmentedSwitchItem(
             icon = Icons.TwoTone.Contrast,
-            title = appStringResource(R.string.settings_enable_high_contrast_mode),
-            summary = appStringResource(R.string.settings_enable_high_contrast_mode_summary),
+            title = appStringResource(R.string.settings_custom_enable_high_contrast),
+            summary = appStringResource(R.string.settings_custom_enable_high_contrast_summary),
             checked = themeConfig.isHighContrastMode,
             onCheckedChange = { isChecked ->
                 backgroundManager.saveEnableHighContrastMode(isChecked)

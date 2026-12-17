@@ -63,6 +63,7 @@ import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.launch
@@ -81,7 +82,6 @@ import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
 import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
 import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
-import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.rememberCustomDialog
 import org.bakasu.bakasu.ui.component.repositoryErrorText
@@ -399,8 +399,8 @@ private fun RepositoryActions(
                 UnderlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(100) },
-                    label = { Text(appStringResource(R.string.repo_display_name)) },
-                    singleLine = true,
+                    title = appStringResource(R.string.repo_display_name),
+                    maxLines = 1,
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                 )

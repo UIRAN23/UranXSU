@@ -66,6 +66,7 @@ import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.theme.CouiTheme
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.SulogEntry
@@ -85,11 +86,11 @@ import org.bakasu.bakasu.ui.component.coui.SearchAppBar
 import org.bakasu.bakasu.ui.component.coui.rememberManagerOverscrollEffect
 import org.bakasu.bakasu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import org.bakasu.bakasu.ui.component.coui.withoutTopPadding
-import org.bakasu.bakasu.ui.component.dialog.rememberCouiWindowBackdrop
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
+import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
 import org.bakasu.bakasu.ui.util.LocalBlurState
 import org.bakasu.bakasu.ui.util.appStringResource
@@ -706,7 +707,7 @@ private fun SulogStatusSection(
                         ManagerActionButton(
                             onClick = actions.onEnableSulog,
                             style = CouiButtonStyle.Primary,
-                            colors = CouiButtonDefaults.primaryColors(
+                            colors = CouiButtonDefaults.primaryColors().copy(
                                 surface = MaterialTheme.colorScheme.error,
                                 content = MaterialTheme.colorScheme.onError,
                             ),

@@ -429,7 +429,7 @@ private fun SuperUserLoadError(
         ManagerActionButton(
             onClick = onRetry,
             style = CouiButtonStyle.Primary,
-            colors = CouiButtonDefaults.primaryColors(
+            colors = CouiButtonDefaults.primaryColors().copy(
                 surface = accent,
                 content = CouiTheme.colorScheme.onAccent,
             ),

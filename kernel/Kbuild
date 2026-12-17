@@ -1,3 +1,24 @@
+REPO_NAME := UranXSU
+
+KDIR := $(KDIR)
+
+GIT_BIN := /usr/bin/env PATH="$$PATH":/usr/bin:/usr/local/bin git
+
+KSU_SRC := $(realpath $(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+
+LOCAL_GIT_EXISTS := $(shell test -e $(KSU_SRC)/../.git && echo 1 || echo 0)
+
+ifeq ($(LOCAL_GIT_EXISTS),0)
+$(info -- Can't find $(REPO_NAME) git submodule!)
+$(info -- If you are using bazel to build this kernel,)
+$(info -- Please go to Kbuild and change KSU_SRC to the absolute path of the KSU kernel folder.)
+$(error You should use $(REPO_NAME) as a git submodule instead of copying code directly)
+endif
+
+ifdef KBUILD_EXTMOD
+include $(KSU_SRC)/tools/ddk_compatible.mk
+endif
+
 kernelsu-objs := core/init.o
 kernelsu-objs += policy/allowlist.o
 kernelsu-objs += policy/app_profile.o
@@ -55,27 +76,6 @@ ccflags-y += -I$(src) -I$(src)/include
 
 obj-$(CONFIG_KSU) += kernelsu.o
 
-REPO_NAME := BakaSU
-
-KDIR := $(KDIR)
-
-GIT_BIN := /usr/bin/env PATH="$$PATH":/usr/bin:/usr/local/bin git
-
-KSU_SRC := $(realpath $(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-
-LOCAL_GIT_EXISTS := $(shell test -e $(KSU_SRC)/../.git && echo 1 || echo 0)
-
-ifeq ($(LOCAL_GIT_EXISTS),0)
-$(info -- Can't find $(REPO_NAME) git submodule!)
-$(info -- If you are using bazel to build this kernel,)
-$(info -- Please go to Kbuild and change KSU_SRC to the absolute path of the KSU kernel folder.)
-$(error You should use $(REPO_NAME) as a git submodule instead of copying code directly)
-endif
-
-ifdef KBUILD_EXTMOD
-include $(KSU_SRC)/tools/ddk_compatible.mk
-endif
-
 $(shell cd $(KSU_SRC); [ -f ../.git/shallow ] && $(GIT_BIN) fetch --unshallow)
 KSU_LOCAL_VERSION := $(shell cd $(KSU_SRC); $(GIT_BIN) rev-list --count HEAD)
 KSU_VERSION := $(shell expr 30000 + $(KSU_LOCAL_VERSION) + 700)
@@ -102,7 +102,7 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
 ccflags-y += -DKSU_VERSION_FULL=\"$(KSU_VERSION_FULL)\"
 
 ifdef CONFIG_KSU_MULTI_MANAGER_SUPPORT
-$(info -- Supported Managers: KernelSU Official, KOWSU, BakaSU )
+$(info -- Supported Managers: UranXSU, BakaSU, KernelSU Official, KOWSU)
 endif
 
 KERNEL_VERSION := $(VERSION).$(PATCHLEVEL)
@@ -219,6 +219,118 @@ ifndef CONFIG_KSU_TRACEPOINT_HOOK
       kernelsu-objs += manager/pkg_observer.o
     endif
   endif
+endif
+
+ifdef CONFIG_KSU_SUSFS_LKM
+  $(info -- $(REPO_NAME): embedding SusFS-LKM v2.4.0-r22 (arm64 tracepoint LKM))
+  ccflags-y += -DKSU_SUSFS_MERGED -I$(src)/susfs_lkm -I$(src)/susfs_lkm/HooKern -I$(srctree)/fs
+  ccflags-y += -DHK_NO_KPROBE -DHK_NO_KRETPROBE -DHK_NO_PTR -DHK_NO_SIGHOOK -DHK_NO_REDIR
+  ccflags-y += $(call cc-disable-warning, gcc-compat) $(call cc-disable-warning, int-conversion)
+  asflags-y += -DKSU_SUSFS_MERGED
+  CFLAGS_hk.o := -fno-sanitize=cfi
+  CFLAGS_hk_ksym.o := -fno-sanitize=cfi
+  CFLAGS_hk_patch.o := -fno-sanitize=cfi
+  CFLAGS_hk_inline.o := -fno-sanitize=cfi
+  CFLAGS_core.o := -std=gnu11
+  CFLAGS_access.o := -std=gnu11
+  CFLAGS_discover.o := -std=gnu11
+  CFLAGS_symbol.o := -std=gnu11
+  CFLAGS_slide.o := -std=gnu11
+  CFLAGS_fastboot.o := -std=gnu11
+  CFLAGS_hint.o := -std=gnu11
+  CFLAGS_variant.o := -std=gnu11
+  kernelsu-objs += \
+    susfs_lkm/btf_layout.o \
+    susfs_lkm/fsnotify_lifetime.o \
+    susfs_lkm/ksu_allow_gate.o \
+    susfs_lkm/ksu_allow_gate_data.o \
+    susfs_lkm/ksu_umount_gate.o \
+    susfs_lkm/ksu_umount_gate_data.o \
+    susfs_lkm/lsm_hook.o \
+    susfs_lkm/patch_memory.o \
+    susfs_lkm/spoof_cmdline.o \
+    susfs_lkm/spoof_cmdline_data.o \
+    susfs_lkm/spoof_cmdline_phys.o \
+    susfs_lkm/spoof_cmdline_policy.o \
+    susfs_lkm/sus_dirent.o \
+    susfs_lkm/sus_map.o \
+    susfs_lkm/sus_mount.o \
+    susfs_lkm/sus_mount_identity.o \
+    susfs_lkm/sus_mount_identity_data.o \
+    susfs_lkm/sus_mount_identity_logic.o \
+    susfs_lkm/sus_mount_idmap.o \
+    susfs_lkm/sus_mount_ns_iter.o \
+    susfs_lkm/sus_mount_policy.o \
+    susfs_lkm/sus_mount_prefix.o \
+    susfs_lkm/sus_mount_view.o \
+    susfs_lkm/sus_path.o \
+    susfs_lkm/susfs_avc_data.o \
+    susfs_lkm/susfs_avc_policy.o \
+    susfs_lkm/susfs_avc_spoof.o \
+    susfs_lkm/susfs_avc_stub.o \
+    susfs_lkm/susfs_create_data.o \
+    susfs_lkm/susfs_create_gate.o \
+    susfs_lkm/susfs_create_policy.o \
+    susfs_lkm/susfs_create_vfs.o \
+    susfs_lkm/susfs_dirent_data.o \
+    susfs_lkm/susfs_dirent_phys.o \
+    susfs_lkm/susfs_dirent_policy.o \
+    susfs_lkm/susfs_enable_log.o \
+    susfs_lkm/susfs_enable_log_data.o \
+    susfs_lkm/susfs_enable_log_phys.o \
+    susfs_lkm/susfs_enable_log_policy.o \
+    susfs_lkm/susfs_fp_hook.o \
+    susfs_lkm/susfs_hide_data.o \
+    susfs_lkm/susfs_hide_phys.o \
+    susfs_lkm/susfs_hide_policy.o \
+    susfs_lkm/susfs_hide_stub.o \
+    susfs_lkm/susfs_hide_syms.o \
+    susfs_lkm/susfs_hook_engine.o \
+    susfs_lkm/susfs_hooks.o \
+    susfs_lkm/susfs_inode_perm_stub.o \
+    susfs_lkm/susfs_kstat.o \
+    susfs_lkm/susfs_ksu_stub.o \
+    susfs_lkm/susfs_layout_code.o \
+    susfs_lkm/susfs_lookup_stub.o \
+    susfs_lkm/susfs_main.o \
+    susfs_lkm/susfs_main_data.o \
+    susfs_lkm/susfs_main_phys.o \
+    susfs_lkm/susfs_mount_fp.o \
+    susfs_lkm/susfs_mount_mnt.o \
+    susfs_lkm/susfs_opath.o \
+    susfs_lkm/susfs_opath_data.o \
+    susfs_lkm/susfs_opath_phys.o \
+    susfs_lkm/susfs_open_redirect.o \
+    susfs_lkm/susfs_or_entry.o \
+    susfs_lkm/susfs_or_entry_data.o \
+    susfs_lkm/susfs_or_entry_phys.o \
+    susfs_lkm/susfs_priority_hooks.o \
+    susfs_lkm/susfs_priority_uid.o \
+    susfs_lkm/susfs_shutdown_stub.o \
+    susfs_lkm/susfs_supercall.o \
+    susfs_lkm/susfs_supercall_data.o \
+    susfs_lkm/susfs_supercall_phys.o \
+    susfs_lkm/susfs_supercall_policy.o \
+    susfs_lkm/susfs_uname.o \
+    susfs_lkm/susfs_uname_data.o \
+    susfs_lkm/susfs_uname_phys.o \
+    susfs_lkm/susfs_uname_policy.o \
+    susfs_lkm/symbol_resolver.o \
+    susfs_lkm/susfs_vfs_stub.o \
+    susfs_lkm/HooKern/hk.o \
+    susfs_lkm/HooKern/hk_flush.o \
+    susfs_lkm/HooKern/hk_inline.o \
+    susfs_lkm/HooKern/hk_ksym.o \
+    susfs_lkm/HooKern/hk_patch.o \
+    susfs_lkm/kallrecon/lib/access.o \
+    susfs_lkm/kallrecon/lib/anchor.o \
+    susfs_lkm/kallrecon/lib/core.o \
+    susfs_lkm/kallrecon/lib/discover.o \
+    susfs_lkm/kallrecon/lib/fastboot.o \
+    susfs_lkm/kallrecon/lib/hint.o \
+    susfs_lkm/kallrecon/lib/slide.o \
+    susfs_lkm/kallrecon/lib/symbol.o \
+    susfs_lkm/kallrecon/lib/variant.o
 endif
 
 include $(KSU_SRC)/tools/kernel_compat.mk

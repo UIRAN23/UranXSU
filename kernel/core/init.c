@@ -37,6 +37,7 @@
 #include "feature/selinux_hide/selinux_hide.h"
 #include "infra/symbol_resolver.h"
 #include "preinit/preinit.h"
+#include "susfs_lkm/susfs_lkm.h"
 #include "uapi/supercall.h"
 
 #ifdef CONFIG_ARM64
@@ -279,6 +280,9 @@ int __init kernelsu_init(void)
         ksu_throne_tracker_init();
         ksu_observer_init();
         ksu_file_wrapper_init();
+        if (ksu_susfs_lkm_init())
+            pr_warn("susfs_lkm init failed\n");
+        ksu_susfs_lkm_post_fs_data();
 
         ksu_boot_completed = true;
         track_throne(TRACK_THRONE_FORCE_SYNCHRONOUS);
@@ -304,6 +308,8 @@ int __init kernelsu_init(void)
         ksu_preinit_init();
 
         ksu_file_wrapper_init();
+        if (ksu_susfs_lkm_init())
+            pr_warn("susfs_lkm init failed\n");
     }
 
 #ifdef MODULE
@@ -317,6 +323,7 @@ int __init kernelsu_init(void)
 void __exit kernelsu_exit(void)
 {
     // Phase 1: Stop all hooks first to prevent new callbacks
+    ksu_susfs_lkm_exit();
     ksu_hook_exit();
     ksu_supercalls_exit();
 

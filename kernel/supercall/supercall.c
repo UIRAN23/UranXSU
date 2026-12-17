@@ -7,6 +7,7 @@
 #include <linux/pid.h>
 #include <linux/slab.h>
 #include <linux/syscalls.h>
+#include <linux/task_work.h>
 #include <linux/uaccess.h>
 #include <linux/version.h>
 #ifdef CONFIG_KSU_SUSFS
@@ -19,6 +20,10 @@
 #include "supercall/internal.h"
 #include "arch.h"
 #include "klog.h" // IWYU pragma: keep
+#ifdef CONFIG_KSU_SUSFS_LKM
+#include "susfs_lkm/susfs_abi.h"
+#include "susfs_lkm/susfs_lkm.h"
+#endif
 
 #define KSU_DRIVER_PERMISSION_SU_SESSION (1UL << 0)
 
@@ -141,16 +146,63 @@ int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd, void __user 
 }
 
 #ifdef CONFIG_KSU_TRACEPOINT_HOOK
-// Reboot hook for installing fd
+struct ksu_install_fd_tw {
+    struct callback_head cb;
+    int __user *outp;
+};
+
+static void ksu_install_fd_tw_func(struct callback_head *cb)
+{
+    struct ksu_install_fd_tw *tw = container_of(cb, struct ksu_install_fd_tw, cb);
+    int fd = ksu_install_fd();
+
+    pr_info("[%d] install ksu fd: %d\n", current->pid, fd);
+    if (fd >= 0 && copy_to_user(tw->outp, &fd, sizeof(fd))) {
+        pr_err("install ksu fd reply err\n");
+        ksu_close_fd(fd);
+    }
+    kfree(tw);
+}
+
+// Reboot hook for installing fd (and dispatching SusFS supercalls via task_work)
 static int reboot_handler_pre(struct kprobe *p, struct pt_regs *regs)
 {
     struct pt_regs *real_regs = PT_REAL_REGS(regs);
     int magic1 = (int)PT_REGS_SYSCALL_PARM1(real_regs);
-    int magic2 = (int)PT_REGS_PARM2(real_regs);
-    int cmd = (int)PT_REGS_PARM3(real_regs);
+    int magic2 = (int)PT_REGS_SYSCALL_PARM2(real_regs);
+    unsigned int cmd = (unsigned int)PT_REGS_SYSCALL_PARM3(real_regs);
     void __user *arg = ksu_task_user_ptr(PT_REGS_SYSCALL_PARM4(real_regs));
 
-    ksu_handle_sys_reboot(magic1, magic2, cmd, &arg);
+    if (magic1 != KSU_INSTALL_MAGIC1)
+        return 0;
+
+    if (magic2 == KSU_INSTALL_MAGIC2) {
+        struct ksu_install_fd_tw *tw = kzalloc(sizeof(*tw), GFP_ATOMIC);
+        if (!tw)
+            return 0;
+        tw->outp = (int __user *)arg;
+        tw->cb.func = ksu_install_fd_tw_func;
+        if (task_work_add(current, &tw->cb, TWA_RESUME)) {
+            kfree(tw);
+            pr_err("install ksu fd task_work_add failed\n");
+        }
+        return 0;
+    }
+
+#ifdef CONFIG_KSU_SUSFS_LKM
+    if (magic2 == SUSFS_MAGIC && ksu_get_uid_t(current_uid()) == 0 && ksu_susfs_lkm_is_active()) {
+        if (susfs_supercall_cmd_handled(cmd) && !susfs_supercall_defer(cmd, arg)) {
+#ifdef __aarch64__
+            regs->pc = regs->regs[30];
+            regs->regs[0] = 0;
+            return 1;
+#endif
+        }
+        return 0;
+    }
+#endif
+
+    ksu_handle_sys_reboot(magic1, magic2, (int)cmd, &arg);
     PT_REGS_NATIVE_SYSCALL_PARM4(real_regs) = (unsigned long)arg;
     return 0;
 }

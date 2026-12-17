@@ -238,4 +238,12 @@ config KSU_SUSFS_PRIORITY_UID_FILTER
 
 endmenu
 
+config KSU_SUSFS_LKM
+	bool "Embed SusFS-LKM-by-uran inside kernelsu.ko"
+	depends on KSU = m && KSU_TRACEPOINT_HOOK && ARM64
+	default y
+	help
+	  Embed the SusFS-LKM-by-uran runtime hiding engine directly into
+	  kernelsu.ko on ARM64 GKI 2.0 tracepoint LKM builds.
+
 endmenu

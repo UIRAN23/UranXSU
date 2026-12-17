@@ -12,6 +12,7 @@
 #include "runtime/ksud.h"
 #include "manager/manager_observer.h"
 #include "manager/throne_tracker.h"
+#include "susfs_lkm/susfs_lkm.h"
 
 bool ksu_module_mounted __read_mostly = false;
 bool ksu_boot_completed __read_mostly = false;
@@ -31,6 +32,7 @@ void on_post_fs_data(void)
     // sanity check, this may influence the performance
     ksu_stop_input_hook_runtime();
     ksu_selinux_hide_handle_post_fs_data();
+    ksu_susfs_lkm_post_fs_data();
 
     // retry forced features which failed at second stage
     ksu_feature_apply_forced();

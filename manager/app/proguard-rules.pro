@@ -45,3 +45,14 @@
 -keep interface com.yalantis.ucrop** { *; }
 
 -keep interface org.bakasu.rootService.** { *; }
+
+# Preserve R.string and R.plurals field names and IDs for Custom String Renaming catalog reflection
+-keep class org.bakasu.bakasu.R$string
+-keep class org.bakasu.bakasu.R$plurals
+-keepclassmembers class org.bakasu.bakasu.R$string {
+    public static int *;
+}
+-keepclassmembers class org.bakasu.bakasu.R$plurals {
+    public static int *;
+}
+

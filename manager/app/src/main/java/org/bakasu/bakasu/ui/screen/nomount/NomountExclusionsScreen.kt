@@ -185,6 +185,7 @@ fun NomountExclusionsScreen(
                 LoadingIndicator()
             }
         } else {
+            val appsSectionTitle = stringResource(R.string.nomount_exclusions_apps_header, selectedUids.size)
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -273,7 +274,7 @@ fun NomountExclusionsScreen(
 
                 lazySegmentColumn(
                     items = filteredGroups,
-                    title = stringResource(R.string.nomount_exclusions_apps_header, selectedUids.size),
+                    title = appsSectionTitle,
                     key = { _, group -> "${group.uid}_${group.mainApp.packageName}" },
                 ) { _, group ->
                     val checked = group.uid in selectedUids
@@ -298,7 +299,6 @@ fun NomountExclusionsScreen(
                     ) {
                         CouiCheckbox(
                             checked = checked,
-                            onCheckedChange = null,
                         )
                     }
                 }

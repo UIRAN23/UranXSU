@@ -149,6 +149,8 @@ fun FolkZygiskScreen(
             }
         } else {
             val status = uiState.status
+            val abiSectionTitle = stringResource(R.string.folkzygisk_abi_section)
+            val modulesSectionTitle = stringResource(R.string.folkzygisk_modules_section, status.modules.size)
             PullToRefreshBox(
                 state = pullRefreshState,
                 isRefreshing = uiState.isRefreshing,
@@ -306,7 +308,7 @@ fun FolkZygiskScreen(
                                     ) {
                                         StatusTagCoui(
                                             label = injectionLabel,
-                                            containerColor = if (status.isActive) {
+                                            backgroundColor = if (status.isActive) {
                                                 MaterialTheme.colorScheme.primaryContainer
                                             } else {
                                                 MaterialTheme.colorScheme.secondaryContainer
@@ -407,7 +409,7 @@ fun FolkZygiskScreen(
                         item { Spacer(Modifier.height(12.dp)) }
                         lazySegmentColumn(
                             items = abis,
-                            title = stringResource(R.string.folkzygisk_abi_section),
+                            title = abiSectionTitle,
                             key = { _, abi -> abi.abi },
                         ) { _, abi ->
                             val summary = buildString {
@@ -435,7 +437,7 @@ fun FolkZygiskScreen(
                         item { Spacer(Modifier.height(12.dp)) }
                         lazySegmentColumn(
                             items = status.modules,
-                            title = stringResource(R.string.folkzygisk_modules_section, status.modules.size),
+                            title = modulesSectionTitle,
                             key = { _, mod -> mod.id },
                         ) { _, mod ->
                             SettingsBaseWidget(

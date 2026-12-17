@@ -146,7 +146,6 @@ fun SettingsChooseWidget(
                         leadingContent = {
                             CouiRadioButton(
                                 selected = currentIndex == index,
-                                onClick = null,
                             )
                         },
                     ) {
@@ -195,7 +194,6 @@ fun SettingsChooseDialog(
                 leadingContent = {
                     CouiRadioButton(
                         selected = currentIndex == index,
-                        onClick = null,
                     )
                 },
             ) {
@@ -311,7 +309,6 @@ fun SettingsChooseWidget(
                     leadingContent = {
                         CouiCheckbox(
                             checked = isSelected,
-                            onCheckedChange = null,
                         )
                     },
                 ) {
@@ -358,12 +355,20 @@ private fun SettingsChooseDialogFrame(
                 style = CouiButtonStyle.Primary,
             )
         } else {
+            CouiDialogAction(
+                text = stringResource(id = R.string.ok),
+                onClick = onDismiss,
+                style = CouiButtonStyle.Primary,
+            )
+        },
+        dismissAction = if (showConfirmButton) {
+            CouiDialogAction(
+                text = stringResource(id = R.string.cancel),
+                onClick = onDismiss,
+            )
+        } else {
             null
         },
-        dismissAction = CouiDialogAction(
-            text = stringResource(id = R.string.cancel),
-            onClick = onDismiss,
-        ),
         backdrop = backdrop,
         material = material,
     ) {

@@ -167,6 +167,7 @@ fun NomountScreen(
                 stringResource(R.string.mount_mode_metamodule),
             )
             val selectedModeIndex = if (mount.configuredMode == MountBackendMode.NOMOUNT) 0 else 1
+            val nomountModulesTitle = stringResource(R.string.nomount_modules_section)
 
             PullToRefreshBox(
                 state = pullRefreshState,
@@ -321,7 +322,7 @@ fun NomountScreen(
                                             } else {
                                                 driverStateLabel
                                             },
-                                            containerColor = if (nomount.apiOk) {
+                                            backgroundColor = if (nomount.apiOk) {
                                                 MaterialTheme.colorScheme.primaryContainer
                                             } else {
                                                 MaterialTheme.colorScheme.errorContainer
@@ -431,7 +432,7 @@ fun NomountScreen(
                         }
                         lazySegmentColumn(
                             items = nomount.modules,
-                            title = stringResource(R.string.nomount_modules_section),
+                            title = nomountModulesTitle,
                             key = { _, entry -> entry.id },
                         ) { _, entry ->
                             SettingsBaseWidget(

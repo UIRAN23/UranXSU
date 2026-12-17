@@ -1464,13 +1464,16 @@ fun ModuleItem(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (module.hasActionScript) {
+                    val actionSource = remember { MutableInteractionSource() }
                     Surface(
                         modifier = Modifier
                             .padding(vertical = 5.dp)
                             .defaultMinSize(minWidth = 52.dp, minHeight = 32.dp)
                             .clip(ButtonDefaults.filledTonalShape)
-                            .couiButtonFeedback()
+                            .couiButtonFeedback(interactionSource = actionSource)
                             .combinedClickable(
+                                interactionSource = actionSource,
+                                indication = null,
                                 onClick = {
                                     navigator.push(Route.ExecuteModuleAction(module.dirId, false))
                                     viewModel.dispatch(ModuleUiAction.MarkNeedRefresh)

@@ -91,7 +91,6 @@ import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.menu.ProvideCouiMenuBackdrop
 import com.itos.coui.theme.CouiPresets
 import com.itos.coui.theme.CouiTheme
-import com.itos.coui.topappbar.ProvideCouiTopAppBarBlur
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 import com.materialkolor.dynamiccolor.ColorSpec
@@ -459,47 +458,43 @@ fun KernelSUTheme(
                 darkTheme = resolvedDarkTheme,
                 colorScheme = couiColorScheme,
             ) {
-                ProvideCouiTopAppBarBlur(
-                    enabled = capabilities.blurSurfaces && themeConfig.isEnableBlur,
-                ) {
-                    val backgroundMotionConnection = remember(backgroundRenderState) {
-                        object : NestedScrollConnection {
-                            override fun onPostScroll(
-                                consumed: Offset,
-                                available: Offset,
-                                source: NestedScrollSource,
-                            ): Offset {
-                                backgroundRenderState.scrollActive = true
-                                return Offset.Zero
-                            }
+                val backgroundMotionConnection = remember(backgroundRenderState) {
+                    object : NestedScrollConnection {
+                        override fun onPostScroll(
+                            consumed: Offset,
+                            available: Offset,
+                            source: NestedScrollSource,
+                        ): Offset {
+                            backgroundRenderState.scrollActive = true
+                            return Offset.Zero
+                        }
 
-                            override suspend fun onPostFling(
-                                consumed: Velocity,
-                                available: Velocity,
-                            ): Velocity {
-                                backgroundRenderState.scrollActive = false
-                                return Velocity.Zero
-                            }
+                        override suspend fun onPostFling(
+                            consumed: Velocity,
+                            available: Velocity,
+                        ): Velocity {
+                            backgroundRenderState.scrollActive = false
+                            return Velocity.Zero
                         }
                     }
-                    val rootContent: @Composable (Modifier) -> Unit = { windowModifier ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(windowModifier)
-                                .nestedScroll(backgroundMotionConnection),
-                        ) {
-                            BackgroundLayer(themeConfig, settings, backgroundRenderState)
-                            content()
-                        }
+                }
+                val rootContent: @Composable (Modifier) -> Unit = { windowModifier ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(windowModifier)
+                            .nestedScroll(backgroundMotionConnection),
+                    ) {
+                        BackgroundLayer(themeConfig, settings, backgroundRenderState)
+                        content()
                     }
-                    if (capabilities.api31Backdrop) {
-                        ProvideCouiMenuBackdrop { windowModifier ->
-                            rootContent(windowModifier)
-                        }
-                    } else {
-                        rootContent(Modifier)
+                }
+                if (capabilities.api31Backdrop) {
+                    ProvideCouiMenuBackdrop { windowModifier ->
+                        rootContent(windowModifier)
                     }
+                } else {
+                    rootContent(Modifier)
                 }
             }
         }

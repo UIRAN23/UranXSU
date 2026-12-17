@@ -389,7 +389,7 @@ private fun DynamicManagerStatusSection(
     onManualConfig: () -> Unit,
     onClearConfig: () -> Unit,
 ) {
-    val currentStatus = if (config?.isValid() == true) {
+    val currentStatus = if (config?.isValid == true) {
         appStringResource(R.string.dynamic_manager_enabled_summary, config.size.toString())
     } else {
         appStringResource(R.string.dynamic_manager_disabled)
@@ -406,7 +406,7 @@ private fun DynamicManagerStatusSection(
             )
         }
 
-        item(visible = config?.isValid() == true) {
+        item(visible = config?.isValid == true) {
             CouiSegmentedListItem(
                 leadingContent = { Icon(Icons.TwoTone.Security, contentDescription = null) },
                 headlineContent = { Text(appStringResource(R.string.signature_hash)) },

@@ -87,6 +87,7 @@ jobs:
   build-ksud:
     needs: [build-lkm, build-ksuinit]
     strategy:
+      fail-fast: false
       matrix:
         target:
           - aarch64-linux-android

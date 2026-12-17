@@ -82,7 +82,6 @@ jobs:
           save-if: ${{ github.event_name != 'pull_request' }}
 
       - name: Setup Android NDK
-        if: ${{ inputs.target != 'riscv64-linux-android' }}
         id: setup-ndk
         uses: nttld/setup-ndk@v1
         with:

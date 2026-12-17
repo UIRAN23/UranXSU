@@ -149,7 +149,7 @@ fun appStringResource(@StringRes id: Int, vararg formatArgs: Any): String {
     if (custom == null) {
         return stringResource(id, *formatArgs)
     }
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     return SafeStringFormatter.format(custom, locale, *formatArgs)
 }
 
@@ -165,7 +165,7 @@ fun appPluralStringResource(@PluralsRes id: Int, count: Int): String {
     if (pluralForms.isNullOrEmpty()) {
         return pluralStringResource(id, count)
     }
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     val template = AppStringsBridge.resolvePluralTemplate(pluralForms, locale, count)
     return template ?: pluralStringResource(id, count)
 }
@@ -182,7 +182,7 @@ fun appPluralStringResource(@PluralsRes id: Int, count: Int, vararg formatArgs: 
     if (pluralForms.isNullOrEmpty()) {
         return pluralStringResource(id, count, *formatArgs)
     }
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.ROOT
     val template = AppStringsBridge.resolvePluralTemplate(pluralForms, locale, count)
         ?: return pluralStringResource(id, count, *formatArgs)
     return SafeStringFormatter.format(template, locale, *formatArgs)

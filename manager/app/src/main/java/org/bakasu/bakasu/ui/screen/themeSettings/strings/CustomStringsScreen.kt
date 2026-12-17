@@ -652,7 +652,7 @@ private fun EditStringCouiDialog(
 ) {
     val configuration = LocalConfiguration.current
     val resources = LocalResources.current
-    val locale = configuration.locales[0] ?: Locale.getDefault()
+    val locale = configuration.locales[0] ?: Locale.ROOT
     val monoFont = monospaceFontFamily()
 
     // Raw original default string via androidx.compose.ui.res.stringResource (never overridden!)

@@ -39,6 +39,8 @@ import androidx.compose.material.icons.twotone.Fence
 import androidx.compose.material.icons.twotone.FolderDelete
 import androidx.compose.material.icons.twotone.FolderOff
 import androidx.compose.material.icons.twotone.Info
+import androidx.compose.material.icons.twotone.Layers
+import androidx.compose.material.icons.twotone.Memory
 import androidx.compose.material.icons.twotone.Policy
 import androidx.compose.material.icons.twotone.RemoveCircle
 import androidx.compose.material.icons.twotone.RemoveModerator
@@ -83,10 +85,13 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.bakasu.bakasu.BuildConfig
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.domain.model.MountBackendMode
+import org.bakasu.bakasu.domain.model.NomountDriverState
 import org.bakasu.bakasu.domain.usecase.GenerateBugreportUseCase
 import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.ConfirmResult
@@ -96,6 +101,7 @@ import org.bakasu.bakasu.ui.component.rememberLoadingDialog
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
+import org.bakasu.bakasu.ui.component.settings.SettingsDropdownWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
 import org.bakasu.bakasu.ui.component.settings.SettingsSwitchWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
@@ -108,7 +114,10 @@ import org.bakasu.bakasu.ui.util.LocalSelectedPage
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
 import org.bakasu.bakasu.ui.util.showReplacingSnackbar
+import org.bakasu.bakasu.ui.viewmodel.FolkZygiskViewModel
 import org.bakasu.bakasu.ui.viewmodel.HomeViewModel
+import org.bakasu.bakasu.ui.viewmodel.NomountUiEvent
+import org.bakasu.bakasu.ui.viewmodel.NomountViewModel
 import org.bakasu.bakasu.ui.viewmodel.SettingsUiAction
 import org.bakasu.bakasu.ui.viewmodel.SettingsViewModel
 import org.koin.compose.koinInject
@@ -130,12 +139,32 @@ fun SettingsPage(bottomPadding: Dp) {
     val snackBarHost = LocalSnackbarHost.current
     val settingsViewModel = koinViewModel<SettingsViewModel>()
     val homeViewModel = koinViewModel<HomeViewModel>()
+    val nomountViewModel = koinViewModel<NomountViewModel>()
+    val folkZygiskViewModel = koinViewModel<FolkZygiskViewModel>()
     val generateBugreport = koinInject<GenerateBugreportUseCase>()
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
+    val nomountUiState by nomountViewModel.uiState.collectAsStateWithLifecycle()
+    val folkZygiskUiState by folkZygiskViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         settingsViewModel.dispatch(SettingsUiAction.LoadFeatureSettings)
+    }
+
+    LaunchedEffect(homeState.systemStatus.isFullFeatured) {
+        if (homeState.systemStatus.isFullFeatured) {
+            nomountViewModel.refresh(showIndicator = false)
+            folkZygiskViewModel.refresh(showIndicator = false)
+        }
+    }
+
+    LaunchedEffect(nomountViewModel) {
+        nomountViewModel.events.collectLatest { event ->
+            when (event) {
+                is NomountUiEvent.Info -> snackBarHost.showReplacingSnackbar(event.message)
+                is NomountUiEvent.Error -> snackBarHost.showReplacingSnackbar(event.message)
+            }
+        }
     }
 
     Scaffold(
@@ -196,6 +225,92 @@ fun SettingsPage(bottomPadding: Dp) {
                 bottom = innerPadding.calculateBottomPadding() + bottomPadding + 15.dp,
             ),
         ) {
+            // 挂载与 Zygisk 卡片
+            if (homeState.systemStatus.isFullFeatured) {
+                item {
+                    val mount = nomountUiState.mountStatus
+                    val nomount = nomountUiState.nomountStatus
+                    val zygisk = folkZygiskUiState.status
+                    val mountModeOptions = listOf(
+                        stringResource(R.string.mount_mode_builtin_nomount),
+                        stringResource(R.string.mount_mode_metamodule),
+                    )
+                    val selectedMountModeIndex = if (mount.configuredMode == MountBackendMode.NOMOUNT) 0 else 1
+                    val modeChangedMessage = stringResource(R.string.mount_mode_changed_reboot)
+                    val nomountSummary = when {
+                        nomountUiState.isLoading -> stringResource(R.string.nomount_loading)
+
+                        mount.configuredMode != MountBackendMode.NOMOUNT -> stringResource(R.string.mount_mode_metamodule)
+
+                        nomount.driverState == NomountDriverState.READY -> stringResource(
+                            R.string.nomount_rules_summary,
+                            nomount.rulesApplied,
+                            nomount.rulesExpected,
+                        )
+
+                        else -> stringResource(R.string.nomount_summary_builtin)
+                    }
+                    val zygiskSummary = when {
+                        folkZygiskUiState.isLoading -> stringResource(R.string.nomount_loading)
+
+                        zygisk.externalProviders.isNotEmpty() -> stringResource(
+                            R.string.folkzygisk_state_external_short,
+                            zygisk.externalProviders.joinToString(", "),
+                        )
+
+                        zygisk.isActive -> stringResource(R.string.folkzygisk_state_active)
+
+                        zygisk.enabled -> stringResource(R.string.folkzygisk_enabled_next_boot)
+
+                        else -> stringResource(R.string.folkzygisk_state_inactive)
+                    }
+
+                    SegmentedColumn(
+                        title = stringResource(R.string.settings_mount_and_zygisk),
+                        content = {
+                            item {
+                                SettingsDropdownWidget(
+                                    icon = Icons.TwoTone.Layers,
+                                    title = stringResource(R.string.mount_mode_title),
+                                    description = stringResource(R.string.mount_mode_summary),
+                                    choice = selectedMountModeIndex,
+                                    data = mountModeOptions,
+                                    enabled = !nomountUiState.isOperating,
+                                    onChoiceChange = { idx ->
+                                        val nextMode = if (idx == 0) {
+                                            MountBackendMode.NOMOUNT
+                                        } else {
+                                            MountBackendMode.METAMODULE
+                                        }
+                                        if (nextMode != mount.configuredMode) {
+                                            nomountViewModel.setMountMode(nextMode, modeChangedMessage)
+                                        }
+                                    },
+                                )
+                            }
+
+                            item {
+                                SettingsJumpPageWidget(
+                                    icon = Icons.TwoTone.Memory,
+                                    title = stringResource(R.string.nomount_title),
+                                    description = nomountSummary,
+                                    onClick = { navigator.push(Route.Nomount) },
+                                )
+                            }
+
+                            item {
+                                SettingsJumpPageWidget(
+                                    icon = Icons.TwoTone.Extension,
+                                    title = stringResource(R.string.folkzygisk_title),
+                                    description = zygiskSummary,
+                                    onClick = { navigator.push(Route.FolkZygisk) },
+                                )
+                            }
+                        },
+                    )
+                }
+            }
+
             // 配置卡片
             if (homeState.systemStatus.isFullFeatured) {
                 item {

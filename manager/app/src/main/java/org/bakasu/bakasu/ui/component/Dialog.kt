@@ -1,5 +1,6 @@
 package org.bakasu.bakasu.ui.component
 
+import android.content.res.Configuration
 import android.graphics.text.LineBreaker
 import android.os.Build
 import android.os.Parcelable
@@ -12,18 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,14 +27,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.dialog.LoadingDialog as CouiLoadingDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.theme.CouiTheme
 import io.noties.markwon.Markwon
 import io.noties.markwon.ext.tables.TableAwareMovementMethod
 import io.noties.markwon.ext.tables.TablePlugin
@@ -58,6 +58,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.parcelize.Parcelize
 import org.bakasu.bakasu.domain.model.DocumentFormat
 import org.bakasu.bakasu.domain.model.ModuleReadme
+import org.bakasu.bakasu.ui.util.LocalBackgroundBlurProvided
 
 private const val TAG = "DialogComponent"
 
@@ -410,71 +411,113 @@ fun rememberCustomDialog(composable: @Composable (dismiss: () -> Unit) -> Unit):
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LoadingDialog() {
-    Dialog(
-        onDismissRequest = {},
-        properties = DialogProperties(dismissOnClickOutside = false, dismissOnBackPress = false),
-    ) {
-        Surface(
-            modifier = Modifier.size(100.dp),
-            shape = RoundedCornerShape(8.dp),
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-            ) {
-                LoadingIndicator()
-            }
-        }
+    val backdrop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        rememberCouiWindowBackdrop()
+    } else {
+        null
     }
+    val material = if (
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        backdrop != null &&
+        CouiDialogDefaults.isMaterialSupported()
+    ) {
+        CouiDialogDefaults.material(CouiTheme.isDark)
+    } else {
+        null
+    }
+    CouiLoadingDialog(
+        visible = true,
+        message = "",
+        backdrop = backdrop,
+        material = material,
+    )
 }
 
 @Composable
 private fun ConfirmDialog(visuals: ConfirmDialogVisuals, confirm: () -> Unit, dismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = {
-            dismiss()
-        },
-        title = {
-            Text(text = visuals.title)
-        },
-        text = {
-            LazyColumn(
-                modifier = Modifier
-                    .heightIn(max = 325.dp),
-            ) {
-                item {
-                    val document = visuals.document
-                    if (document != null) {
-                        GithubMarkdown(
-                            document = document,
-                            backgroundColor = MaterialTheme.colorScheme.surfaceContainer,
-                        )
-                    } else if (visuals.isMarkdown) {
-                        MarkdownContent(content = visuals.content)
-                    } else if (visuals.isHtml) {
-                        GithubMarkdown(
-                            document = ModuleReadme(visuals.content, "https://appassets.androidplatform.net/", DocumentFormat.HTML),
-                            backgroundColor = MaterialTheme.colorScheme.surfaceContainer,
-                        )
-                    } else {
-                        Text(text = visuals.content)
+    val backdrop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        rememberCouiWindowBackdrop()
+    } else {
+        null
+    }
+    val material = if (
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        backdrop != null &&
+        CouiDialogDefaults.isMaterialSupported()
+    ) {
+        CouiDialogDefaults.material(CouiTheme.isDark)
+    } else {
+        null
+    }
+    val useRichContent = visuals.document != null || visuals.isMarkdown || visuals.isHtml
+    CouiDialog(
+        visible = true,
+        onDismissRequest = dismiss,
+        title = visuals.title,
+        message = visuals.content.takeUnless { useRichContent },
+        confirmAction = CouiDialogAction(
+            text = visuals.confirm ?: stringResource(id = android.R.string.ok),
+            onClick = confirm,
+            style = CouiButtonStyle.Primary,
+        ),
+        dismissAction = CouiDialogAction(
+            text = visuals.dismiss ?: stringResource(id = android.R.string.cancel),
+            onClick = dismiss,
+        ),
+        backdrop = backdrop,
+        material = material,
+    ) {
+        if (useRichContent) {
+            val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val viewport = (
+                if (landscape) {
+                    CouiDialogDefaults.landscapeMaxHeight
+                } else {
+                    CouiDialogDefaults.maxHeight
+                }
+                ) - 160.dp
+            CompositionLocalProvider(LocalBackgroundBlurProvided provides true) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = viewport)
+                        .padding(
+                            start = CouiDialogDefaults.contentPadding,
+                            end = CouiDialogDefaults.contentPadding,
+                            top = CouiDialogDefaults.titleBottom,
+                            bottom = CouiDialogDefaults.messageBottom,
+                        ),
+                ) {
+                    LazyColumn {
+                        item {
+                            val document = visuals.document
+                            if (document != null) {
+                                GithubMarkdown(
+                                    document = document,
+                                    backgroundColor = MaterialTheme.colorScheme.surfaceContainer,
+                                )
+                            } else if (visuals.isMarkdown) {
+                                MarkdownContent(content = visuals.content)
+                            } else if (visuals.isHtml) {
+                                GithubMarkdown(
+                                    document = ModuleReadme(
+                                        visuals.content,
+                                        "https://appassets.androidplatform.net/",
+                                        DocumentFormat.HTML,
+                                    ),
+                                    backgroundColor = MaterialTheme.colorScheme.surfaceContainer,
+                                )
+                            } else {
+                                Text(text = visuals.content)
+                            }
+                        }
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = confirm) {
-                Text(text = visuals.confirm ?: stringResource(id = android.R.string.ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = dismiss) {
-                Text(text = visuals.dismiss ?: stringResource(id = android.R.string.cancel))
-            }
-        },
-    )
+        }
+    }
 }
 
 @Composable

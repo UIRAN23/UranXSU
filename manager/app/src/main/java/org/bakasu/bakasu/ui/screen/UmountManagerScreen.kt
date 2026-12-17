@@ -20,7 +20,6 @@ import androidx.compose.material.icons.twotone.Folder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
@@ -55,6 +54,7 @@ import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.ConfirmResult
 import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
 import org.bakasu.bakasu.ui.component.WarningCard
+import org.bakasu.bakasu.ui.component.coui.ManagerFloatingActionButton
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
@@ -122,11 +122,13 @@ fun UmountManagerScreen() {
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            ManagerFloatingActionButton(
+                expanded = false,
+                size = 52.dp,
+                label = stringResource(R.string.add_umount_path),
                 onClick = { showAddDialog = true },
-            ) {
-                Icon(Icons.TwoTone.Add, contentDescription = null)
-            }
+                icon = { Icon(Icons.TwoTone.Add, contentDescription = null) },
+            )
         },
         snackbarHost = { SwipeableSnackbarHost(hostState = snackBarHost) },
         containerColor = Color.Transparent,

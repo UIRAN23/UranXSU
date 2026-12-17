@@ -9,14 +9,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.layout.LayoutCoordinates
 import org.bakasu.bakasu.ui.activity.PermissionRequestInterface
 import org.bakasu.bakasu.ui.overscroll.StretchOverscrollCompensationScope
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
 
 val LocalSnackbarHost = compositionLocalOf<SnackbarHostState> {
     error("CompositionLocal LocalSnackbarController not present")
 }
-
-// Defaults to null so surfaces outside NavContainer (the crop activity, previews) simply skip blur.
-val LocalBlurState = compositionLocalOf<LayerBackdrop?> { null }
 
 val LocalPagerState = compositionLocalOf<PagerState> { error("No pager state") }
 val LocalPortraitState = compositionLocalOf<Boolean> { error("No portrait state") }

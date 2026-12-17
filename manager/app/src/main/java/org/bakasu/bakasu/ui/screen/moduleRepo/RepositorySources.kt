@@ -27,10 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Add
 import androidx.compose.material.icons.twotone.DeleteOutline
 import androidx.compose.material.icons.twotone.Edit
-import androidx.compose.material.icons.twotone.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -40,10 +37,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -72,6 +67,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.Menu as CouiMenu
+import com.itos.coui.menu.couiMenuAnchor
+import com.itos.coui.menu.rememberCouiMenuAnchor
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.bakasu.bakasu.R
@@ -81,6 +80,8 @@ import org.bakasu.bakasu.ui.component.CatalogCard
 import org.bakasu.bakasu.ui.component.CatalogCardHeading
 import org.bakasu.bakasu.ui.component.ConfirmResult
 import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
+import org.bakasu.bakasu.ui.component.coui.ManagerMoreIcon
+import org.bakasu.bakasu.ui.component.coui.rememberCouiMenuHeightModifier
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.rememberCustomDialog
 import org.bakasu.bakasu.ui.component.repositoryErrorText
@@ -386,36 +387,34 @@ private fun RepositoryActions(
             },
         )
     }
-    IconButton(onClick = { expanded = true }, enabled = !busy, modifier = Modifier.size(48.dp)) {
-        Icon(Icons.TwoTone.MoreVert, contentDescription = stringResource(R.string.repo_actions))
-        DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
-                SelectableDropdownMenuItem(
-                    selected = false,
-                    onClick = {
-                        expanded = false
-                        name = source.displayName
-                        edit.show()
-                    },
-                    text = { Text(stringResource(R.string.repo_edit_name)) },
-                    leadingIcon = { Icon(Icons.TwoTone.Edit, contentDescription = null) },
-                    shapes = MenuDefaults.itemShape(0, 2),
-                )
-                SelectableDropdownMenuItem(
-                    selected = false,
-                    onClick = {
-                        expanded = false
-                        scope.launch {
-                            if (confirm.isShown) return@launch
-                            val result = confirm.awaitConfirm(removeTitle, removeMessage, confirm = removeAction, dismiss = cancel)
-                            if (result == ConfirmResult.Confirmed) onRemove()
-                        }
-                    },
-                    text = { Text(removeAction, color = MaterialTheme.colorScheme.error) },
-                    leadingIcon = { Icon(Icons.TwoTone.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-                    shapes = MenuDefaults.itemShape(1, 2),
-                )
-            }
+    val anchor = rememberCouiMenuAnchor()
+    val editLabel = stringResource(R.string.repo_edit_name)
+    Box(modifier = Modifier.couiMenuAnchor(anchor)) {
+        IconButton(onClick = { expanded = true }, enabled = !busy, modifier = Modifier.size(48.dp)) {
+            ManagerMoreIcon(contentDescription = stringResource(R.string.repo_actions))
         }
+        CouiMenu(
+            anchor = anchor,
+            modifier = rememberCouiMenuHeightModifier(),
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            items = listOf(
+                CouiMenuItem(value = 0, text = editLabel, icon = Icons.TwoTone.Edit),
+                CouiMenuItem(value = 1, text = removeAction, icon = Icons.TwoTone.DeleteOutline),
+            ),
+            onItemClick = { item ->
+                expanded = false
+                if (item.value == 0) {
+                    name = source.displayName
+                    edit.show()
+                } else {
+                    scope.launch {
+                        if (confirm.isShown) return@launch
+                        val result = confirm.awaitConfirm(removeTitle, removeMessage, confirm = removeAction, dismiss = cancel)
+                        if (result == ConfirmResult.Confirmed) onRemove()
+                    }
+                }
+            },
+        )
     }
 }

@@ -51,7 +51,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -88,6 +87,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.menu.ProvideCouiMenuBackdrop
+import com.itos.coui.theme.CouiPresets
+import com.itos.coui.theme.CouiTheme
+import com.itos.coui.topappbar.ProvideCouiTopAppBarBlur
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 import com.materialkolor.dynamiccolor.ColorSpec
@@ -106,22 +110,19 @@ import org.bakasu.bakasu.data.AppSettingsRepository
 import org.bakasu.bakasu.data.theme.MonetCompatColorSource
 import org.bakasu.bakasu.data.theme.ThemeRepository
 import org.bakasu.bakasu.ui.overscroll.StretchOverscrollCompensationState
+import org.bakasu.bakasu.ui.theme.coui.CouiCapabilities
+import org.bakasu.bakasu.ui.theme.coui.CouiShapes
+import org.bakasu.bakasu.ui.theme.coui.LocalCouiBodyBackdrop
+import org.bakasu.bakasu.ui.theme.coui.LocalCouiCapabilities
+import org.bakasu.bakasu.ui.theme.coui.nativeCouiColorScheme
+import org.bakasu.bakasu.ui.theme.coui.uranCouiColorScheme
+import org.bakasu.bakasu.ui.theme.coui.withCouiSurfaces
 import org.bakasu.bakasu.ui.util.LocalBackgroundBlurAnchor
 import org.bakasu.bakasu.ui.util.LocalBackgroundBlurProvided
-import org.bakasu.bakasu.ui.util.LocalBlurState
 import org.bakasu.bakasu.ui.util.LocalPagerPage
 import org.bakasu.bakasu.ui.util.LocalPagerState
 import org.bakasu.bakasu.ui.util.LocalStretchOverscrollCompensationScope
 import org.koin.compose.koinInject
-import top.yukonga.miuix.kmp.blur.BackdropEffectScope
-import top.yukonga.miuix.kmp.blur.BlendColorEntry
-import top.yukonga.miuix.kmp.blur.BlurColors
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.progressiveBlur
-import top.yukonga.miuix.kmp.blur.runtimeShaderEffect
-import top.yukonga.miuix.kmp.blur.textureBlurEffect
 
 @Stable
 class ThemeConfig(
@@ -148,10 +149,14 @@ class ThemeConfig(
         }
     private val _isEnableBlurExp = mutableStateOf(false)
     var isEnableBlurExp: Boolean
-        get() = _isEnableBlurExp.value && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        get() = _isEnableBlurExp.value && customBackgroundUri != null
         set(value) {
             _isEnableBlurExp.value = value
         }
+    val rawEnableBlurExp: Boolean
+        get() = _isEnableBlurExp.value
+    val defaultSeedColorValue: Int
+        get() = defaultSeedColor()
     var isUseBackgroundSeedColor by mutableStateOf(false)
     var bottomBarStyle by mutableStateOf(BottomBarStyle.MATERIAL3_EXPRESSIVE)
     internal var preferGlassTopAppBar by mutableStateOf(false)
@@ -400,11 +405,30 @@ fun KernelSUTheme(
         settings = settings,
     )
 
-    val colorScheme = createColorScheme(
-        resolvedDarkTheme,
-        resolvedDynamicColor,
-        themeConfig,
-        backgroundRenderState,
+    val capabilities = remember(context) {
+        CouiCapabilities.from(context)
+    }
+
+    val useCustomAccent = resolvedDynamicColor || themeConfig.seedColor != themeConfig.defaultSeedColorValue
+    val colorScheme = if (useCustomAccent) {
+        createColorScheme(
+            resolvedDarkTheme,
+            resolvedDynamicColor,
+            themeConfig,
+            backgroundRenderState,
+        ).withCouiSurfaces(resolvedDarkTheme)
+    } else {
+        nativeCouiColorScheme(resolvedDarkTheme)
+    }
+
+    val customBackgroundActive = cardConfig.isCustomBackgroundEnabled && themeConfig.customBackgroundUri != null
+    val couiColorScheme = uranCouiColorScheme(
+        scheme = colorScheme,
+        accentScheme = colorScheme,
+        customBackgroundActive = customBackgroundActive,
+        cardAlpha = cardConfig.cardAlpha,
+        blurExpEnabled = themeConfig.isEnableBlurExp,
+        dark = resolvedDarkTheme,
     )
 
     SystemBarController(resolvedDarkTheme)
@@ -423,39 +447,60 @@ fun KernelSUTheme(
     CompositionLocalProvider(
         LocalDensity provides density,
         LocalBackgroundRenderState provides backgroundRenderState,
+        LocalCouiCapabilities provides capabilities,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
+            shapes = CouiShapes,
             motionScheme = MotionScheme.expressive(),
             typography = generateTypography(themeConfig),
         ) {
-            val backgroundMotionConnection = remember(backgroundRenderState) {
-                object : NestedScrollConnection {
-                    override fun onPostScroll(
-                        consumed: Offset,
-                        available: Offset,
-                        source: NestedScrollSource,
-                    ): Offset {
-                        backgroundRenderState.scrollActive = true
-                        return Offset.Zero
-                    }
+            CouiTheme(
+                darkTheme = resolvedDarkTheme,
+                colorScheme = couiColorScheme,
+            ) {
+                ProvideCouiTopAppBarBlur(
+                    enabled = capabilities.blurSurfaces && themeConfig.isEnableBlur,
+                ) {
+                    val backgroundMotionConnection = remember(backgroundRenderState) {
+                        object : NestedScrollConnection {
+                            override fun onPostScroll(
+                                consumed: Offset,
+                                available: Offset,
+                                source: NestedScrollSource,
+                            ): Offset {
+                                backgroundRenderState.scrollActive = true
+                                return Offset.Zero
+                            }
 
-                    override suspend fun onPostFling(
-                        consumed: Velocity,
-                        available: Velocity,
-                    ): Velocity {
-                        backgroundRenderState.scrollActive = false
-                        return Velocity.Zero
+                            override suspend fun onPostFling(
+                                consumed: Velocity,
+                                available: Velocity,
+                            ): Velocity {
+                                backgroundRenderState.scrollActive = false
+                                return Velocity.Zero
+                            }
+                        }
+                    }
+                    val rootContent: @Composable (Modifier) -> Unit = { windowModifier ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(windowModifier)
+                                .nestedScroll(backgroundMotionConnection),
+                        ) {
+                            BackgroundLayer(themeConfig, settings, backgroundRenderState)
+                            content()
+                        }
+                    }
+                    if (capabilities.api31Backdrop) {
+                        ProvideCouiMenuBackdrop { windowModifier ->
+                            rootContent(windowModifier)
+                        }
+                    } else {
+                        rootContent(Modifier)
                     }
                 }
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(backgroundMotionConnection),
-            ) {
-                BackgroundLayer(themeConfig, settings, backgroundRenderState)
-                content()
             }
         }
     }
@@ -493,7 +538,7 @@ private fun ThemeInitializer(
         themeConfig.dynamicPaletteStyle = themeRepository.loadDynamicPaletteStyle(
             themeConfig.dynamicColorSpec,
         )
-        themeConfig.isEnableBlur = settings.getBoolean("enable_blur", false)
+        themeConfig.isEnableBlur = settings.getBoolean("enable_blur", Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
         themeConfig.bottomBarStyle = BottomBarStyle.fromOrdinal(settings.getInt("bottom_bar_style", 0))
         cardConfig.load()
         backgroundManager.loadCustomBackground()
@@ -608,115 +653,23 @@ private const val BACKGROUND_BLUR_RADIUS = 45f
  */
 @Composable
 fun Modifier.blurSource(): Modifier {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return this
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
 
-    return LocalBlurState.current?.let {
-        this.then(Modifier.layerBackdrop(it))
+    return LocalCouiBodyBackdrop.current?.let {
+        this.then(Modifier.couiBackdrop(it))
     } ?: this
 }
 
-/**
- * Render blur when backdrop available
- * Falls back to redrawing the app background below the content so translucent bars do not show
- * scrolling content through them when blur is disabled or unavailable.
- * @param compensateHorizontalOverscroll reverse horizontal stretch in the sampled background
- * @param compensateVerticalOverscroll reverse vertical stretch in the sampled background
- * @param useFixedSurfaceBoundsForOverscroll use this surface's bounds with the published stretch
- * amount; fixed navigation surfaces use this to stay visually stationary outside the scroller
- * @param progressiveGradient optional direction and falloff for the backdrop blur
- * @param blurRadiusDp blur radius in dp at full strength
- * @return modified modifier
- */
 @Composable
 fun Modifier.blurEffect(
     compensateHorizontalOverscroll: Boolean = true,
     compensateVerticalOverscroll: Boolean = false,
     useFixedSurfaceBoundsForOverscroll: Boolean = false,
-    progressiveGradient: ProgressiveBlur? = null,
-    blurRadiusDp: Float = 25f,
-): Modifier {
-    val themeConfig = koinInject<ThemeConfig>()
-    val cardConfig = koinInject<CardConfig>()
-    if (!themeConfig.isEnableBlur || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        return renderBackgroundFallback(
-            compensateHorizontalOverscroll = compensateHorizontalOverscroll,
-            compensateVerticalOverscroll = compensateVerticalOverscroll,
-            useFixedSurfaceBoundsForOverscroll = useFixedSurfaceBoundsForOverscroll,
-        )
-    }
-
-    val renderState = LocalBackgroundRenderState.current
-    val backgroundAnchor = LocalBackgroundBlurAnchor.current
-    val stretchOverscrollState = LocalStretchOverscrollCompensationScope.current?.stateFor(LocalView.current)
-    var coordinates by remember {
-        mutableStateOf<LayoutCoordinates?>(null)
-    }
-    val panelBounds = remember { PanelLayoutBounds() }
-
-    return LocalBlurState.current?.let { backdrop ->
-        // 0.8f like haze, for material design without custom background enable
-        val blurTintAlpha = if (themeConfig.isGlassTopAppBarEnabled) {
-            0.0f
-        } else if (cardConfig.isCustomBackgroundEnabled) {
-            cardConfig.cardAlpha
-        } else {
-            0.8f
-        }
-
-        val blendColor =
-            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = blurTintAlpha)
-        val colors = BlurColors(blendColors = listOf(BlendColorEntry(color = blendColor)))
-
-        this.then(
-            Modifier
-                .onGloballyPositioned { newCoordinates ->
-                    coordinates = newCoordinates.takeIf { it.isAttached }
-                    panelBounds.update(newCoordinates)
-                }
-                .drawBackdrop(
-                    backdrop = backdrop,
-                    shape = { RectangleShape },
-                    progressiveGradient = progressiveGradient,
-                    effects = {
-                        renderState.blurFrameTick
-                        stretchOverscrollState?.version
-                        panelBounds.bounds
-
-                        if (progressiveGradient == null) {
-                            textureBlurEffect(blurRadiusX = blurRadiusDp, colors = colors)
-                        } else {
-                            progressiveBlur(
-                                radiusX = blurRadiusDp * density,
-                                gradient = progressiveGradient,
-                            )
-                        }
-
-                        val boundsInBackground =
-                            coordinates?.boundsInBackgroundNow(backgroundAnchor)
-                        val stretchCompensation = stretchOverscrollState
-                            ?.resolveBitmapCompensation(
-                                backgroundCoordinates = backgroundAnchor,
-                                compensateHorizontal = compensateHorizontalOverscroll,
-                                compensateVertical = compensateVerticalOverscroll,
-                                compensationCoordinates = coordinates
-                                    .takeIf { useFixedSurfaceBoundsForOverscroll },
-                            )
-
-                        if (boundsInBackground != null && stretchCompensation != null) {
-                            stretchOverscrollCompensationEffect(
-                                boundsInBackground = boundsInBackground,
-                                compensation = stretchCompensation,
-                            )
-                        }
-                    },
-                ),
-        )
-    } ?: renderBackgroundFallback(
-        compensateHorizontalOverscroll = compensateHorizontalOverscroll,
-        compensateVerticalOverscroll = compensateVerticalOverscroll,
-        useFixedSurfaceBoundsForOverscroll = useFixedSurfaceBoundsForOverscroll,
-    )
-}
+): Modifier = renderBackgroundFallback(
+    compensateHorizontalOverscroll = compensateHorizontalOverscroll,
+    compensateVerticalOverscroll = compensateVerticalOverscroll,
+    useFixedSurfaceBoundsForOverscroll = useFixedSurfaceBoundsForOverscroll,
+)
 
 @Composable
 private fun Modifier.renderBackgroundFallback(
@@ -919,7 +872,8 @@ fun Modifier.renderBackgroundBlur(
 
     val panelBounds = remember { PanelLayoutBounds() }
 
-    val tintColor = (tintColor ?: MaterialTheme.colorScheme.surfaceBright).copy(
+    val defaultCouiCard = if (CouiTheme.isDark) CouiPresets.Dark.card else CouiPresets.Light.card
+    val resolvedTintColor = (tintColor ?: defaultCouiCard).copy(
         alpha = cardConfig.cardAlpha,
     )
     val backgroundBlurAnchor = LocalBackgroundBlurAnchor.current
@@ -977,7 +931,7 @@ fun Modifier.renderBackgroundBlur(
                 }
 
                 drawRect(
-                    color = tintColor,
+                    color = resolvedTintColor,
                     blendMode = BlendMode.SrcOver,
                 )
             } else {
@@ -988,7 +942,7 @@ fun Modifier.renderBackgroundBlur(
                 // barely moves the average brightness, so the tint on its own stands in closely
                 // until the backdrop arrives.
                 drawRect(
-                    color = tintColor,
+                    color = resolvedTintColor,
                     blendMode = BlendMode.SrcOver,
                 )
             }
@@ -1141,48 +1095,6 @@ private fun StretchOverscrollCompensationState.resolveBitmapCompensation(
         verticalOrigin = verticalBounds?.top ?: 0f,
         verticalSize = verticalBounds?.height ?: 1f,
     )
-}
-
-private fun BackdropEffectScope.stretchOverscrollCompensationEffect(
-    boundsInBackground: Rect,
-    compensation: StretchBitmapCompensation,
-) {
-    val inputScale = downscaleFactor.coerceAtLeast(1f)
-    val inputPadding = padding
-
-    runtimeShaderEffect(
-        key = "StretchOverscrollCompensation",
-        shaderString = STRETCH_BACKGROUND_SHADER,
-        uniformShaderName = "background",
-    ) {
-        setFloatUniform(
-            "cardOrigin",
-            boundsInBackground.left - inputPadding,
-            boundsInBackground.top - inputPadding,
-        )
-        setFloatUniform("cardScale", inputScale, inputScale)
-        setFloatUniform(
-            "inputOrigin",
-            (-boundsInBackground.left + inputPadding) / inputScale,
-            (-boundsInBackground.top + inputPadding) / inputScale,
-        )
-        setFloatUniform("inputScale", 1f / inputScale, 1f / inputScale)
-        setFloatUniform(
-            "stretchAmount",
-            compensation.horizontalAmount,
-            compensation.verticalAmount,
-        )
-        setFloatUniform(
-            "stretchOrigin",
-            compensation.horizontalOrigin,
-            compensation.verticalOrigin,
-        )
-        setFloatUniform(
-            "stretchSize",
-            compensation.horizontalSize,
-            compensation.verticalSize,
-        )
-    }
 }
 
 private data class BitmapDrawSegment(
@@ -1856,37 +1768,34 @@ private fun Bitmap.softwareFastBlur(radius: Int): Bitmap {
     return outputBitmap
 }
 
-@RequiresApi(Build.VERSION_CODES.S)
 private fun Bitmap.blurBitmap(blurRadius: Float): Bitmap {
-    val outputBitmap = createBitmap(width, height)
-    val outputCanvas = Canvas(outputBitmap)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val outputBitmap = createBitmap(width, height)
+        val outputCanvas = Canvas(outputBitmap)
+        if (outputCanvas.isHardwareAccelerated) {
+            val renderNode = RenderNode("BlurEffectNode").apply {
+                setPosition(0, 0, width, height)
+                setRenderEffect(
+                    RenderEffect.createBlurEffect(
+                        blurRadius,
+                        blurRadius,
+                        Shader.TileMode.CLAMP,
+                    ),
+                )
+            }
 
-    if (outputCanvas.isHardwareAccelerated) {
-        val renderNode = RenderNode("BlurEffectNode").apply {
-            setPosition(0, 0, width, height)
-            setRenderEffect(
-                RenderEffect.createBlurEffect(
-                    blurRadius,
-                    blurRadius,
-                    Shader.TileMode.CLAMP,
-                ),
-            )
+            val recordingCanvas = renderNode.beginRecording()
+            recordingCanvas.drawBitmap(this, 0f, 0f, null)
+            renderNode.endRecording()
+
+            outputCanvas.drawRenderNode(renderNode)
+            return outputBitmap
         }
-
-        val recordingCanvas = renderNode.beginRecording()
-        recordingCanvas.drawBitmap(this, 0f, 0f, null)
-        renderNode.endRecording()
-
-        outputCanvas.drawRenderNode(renderNode)
-    } else {
-        val radiusInt = blurRadius.toInt().coerceIn(1, 25)
-        return this.softwareFastBlur(radiusInt)
     }
-
-    return outputBitmap
+    val radiusInt = blurRadius.toInt().coerceIn(1, 25)
+    return this.softwareFastBlur(radiusInt)
 }
 
-@RequiresApi(Build.VERSION_CODES.S)
 private suspend fun Bitmap.createBackgroundBlurImage(
     context: Context,
     viewportSize: IntSize,
@@ -1992,7 +1901,6 @@ private fun BackgroundInitializer(
 
     LaunchedEffect(themeConfig.isEnableBlurExp, renderState.blurViewportSize) {
         if (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             themeConfig.isEnableBlurExp &&
             renderState.blurViewportSize.width > 0 &&
             renderState.blurViewportSize.height > 0
@@ -2031,7 +1939,6 @@ private fun BackgroundInitializer(
             themeConfig.isThemeChanging = false
 
             if (
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 themeConfig.isEnableBlurExp &&
                 renderState.blurViewportSize.width > 0 &&
                 renderState.blurViewportSize.height > 0

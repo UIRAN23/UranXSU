@@ -51,14 +51,10 @@ import androidx.compose.material.icons.twotone.VolunteerActivism
 import androidx.compose.material.icons.twotone.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -81,6 +77,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.menu.CouiMenuItem
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -100,6 +97,7 @@ import org.bakasu.bakasu.ui.component.KsuIsValid
 import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
 import org.bakasu.bakasu.ui.component.TopBarIconPill
 import org.bakasu.bakasu.ui.component.WarningCard
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.rememberLoadingDialog
 import org.bakasu.bakasu.ui.component.settings.SegmentedColumn
@@ -471,21 +469,6 @@ private fun ManagerUpdateCardContent(updateInfo: ManagerUpdateInfo) {
     Spacer(modifier = Modifier.height(10.dp))
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun RebootDropdownItems(
-    items: Map<Int, String>,
-    onReboot: (String) -> Unit,
-) {
-    items.onEachIndexed { index, (id, reason) ->
-        DropdownMenuItem(
-            shape = MenuDefaults.itemShape(index, items.size).shape,
-            text = { Text(stringResource(id)) },
-            onClick = { onReboot(reason) },
-        )
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TopBar(
@@ -519,39 +502,34 @@ private fun TopBar(
                 var showDropdown by remember { mutableStateOf(false) }
                 KsuIsValid(uiState.systemStatus) {
                     if (uiState.systemStatus.isRootAvailable) {
-                        TopBarIconPill(onClick = {
-                            showDropdown = true
-                        }) {
+                        val pm = LocalContext.current.getSystemService(Context.POWER_SERVICE) as PowerManager?
+                        val rebootItems = buildList {
+                            add(CouiMenuItem(value = "", text = stringResource(R.string.reboot)))
+                            add(CouiMenuItem(value = "soft_reboot", text = stringResource(R.string.reboot_soft)))
+                            add(CouiMenuItem(value = "recovery", text = stringResource(R.string.reboot_recovery)))
+                            add(CouiMenuItem(value = "bootloader", text = stringResource(R.string.reboot_bootloader)))
+                            add(CouiMenuItem(value = "download", text = stringResource(R.string.reboot_download)))
+                            add(CouiMenuItem(value = "edl", text = stringResource(R.string.reboot_edl)))
+                            @Suppress("DEPRECATION")
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && pm?.isRebootingUserspaceSupported == true) {
+                                add(CouiMenuItem(value = "userspace", text = stringResource(R.string.reboot_userspace)))
+                            }
+                        }
+
+                        ManagerTopBarMenu(
+                            expanded = showDropdown,
+                            onExpandedChange = { showDropdown = it },
+                            items = rebootItems,
+                            showSelectionCheckmark = false,
+                            onItemClick = { reason ->
+                                showDropdown = false
+                                onReboot(reason)
+                            },
+                        ) {
                             Icon(
                                 imageVector = Icons.TwoTone.PowerSettingsNew,
                                 contentDescription = stringResource(id = R.string.reboot),
                             )
-
-                            DropdownMenuPopup(expanded = showDropdown, onDismissRequest = {
-                                showDropdown = false
-                            }) {
-                                DropdownMenuGroup(
-                                    shapes = MenuDefaults.groupShapes(),
-                                ) {
-                                    val pm =
-                                        LocalContext.current.getSystemService(Context.POWER_SERVICE) as PowerManager?
-                                    var methods = mapOf(
-                                        R.string.reboot to "",
-                                        R.string.reboot_soft to "soft_reboot",
-                                        R.string.reboot_recovery to "recovery",
-                                        R.string.reboot_bootloader to "bootloader",
-                                        R.string.reboot_download to "download",
-                                        R.string.reboot_edl to "edl",
-                                    )
-
-                                    @Suppress("DEPRECATION")
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && pm?.isRebootingUserspaceSupported == true) {
-                                        methods = methods + (R.string.reboot_userspace to "userspace")
-                                    }
-
-                                    RebootDropdownItems(methods, onReboot)
-                                }
-                            }
                         }
                     }
                 }

@@ -5,7 +5,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.DecayAnimationSpec
@@ -13,7 +12,6 @@ import androidx.compose.animation.core.animateTo
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -29,20 +27,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.twotone.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults.inputFieldColors
-import androidx.compose.material3.SearchBarDefaults.inputFieldShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -61,18 +55,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorProducer
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -87,19 +75,19 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import com.itos.coui.search.CouiSearchBarDefaults
+import com.itos.coui.theme.CouiPresets
+import com.itos.coui.theme.CouiTheme
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.bakasu.bakasu.ui.component.coui.couiCardSurface
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
-import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
-import org.bakasu.bakasu.ui.theme.ThemeConfig
-import org.bakasu.bakasu.ui.theme.blurEffect
-import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
+import org.bakasu.bakasu.ui.theme.coui.CouiIconMapping
 import org.bakasu.bakasu.ui.util.LocalPagerPage
 import org.bakasu.bakasu.ui.util.LocalSelectedPage
-import org.koin.compose.koinInject
 
 private val SearchBarInitialHeight = 77.dp
 
@@ -311,11 +299,6 @@ fun rememberSearchAppBarScrollBehavior(
     }
 }
 
-private fun Modifier.textFieldBackground(color: ColorProducer, shape: Shape): Modifier = this.drawWithCache {
-    val outline = shape.createOutline(size, layoutDirection, this)
-    onDrawBehind { drawOutline(outline, color = color()) }
-}
-
 private fun Modifier.collapseWithTopAppBar(
     scrollBehavior: SearchAppBarScrollBehavior?,
 ): Modifier = clipToBounds().layout { measurable, constraints ->
@@ -342,28 +325,20 @@ private fun CompactSearchBar(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
-    shape: Shape = inputFieldShape,
     requestFocus: Boolean = false,
     onFocusRequestHandled: () -> Unit = {},
 ) {
-    val themeConfig: ThemeConfig = koinInject()
-    val cardConfig: CardConfig = koinInject()
     val focusManager = LocalFocusManager.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val pressed by interactionSource.collectIsPressedAsState()
     val colors = inputFieldColors()
-    val glass = isGlassTopAppBarActive
-    val fieldBackground = if (glass) {
-        Modifier.glassTopBarSurface()
-    } else {
-        val color = MaterialTheme.colorScheme.surfaceContainerHighest
-        Modifier
-            .clip(CircleShape)
-            .renderBackgroundBlur(color)
-            .background(if (themeConfig.isEnableBlurExp) Color.Transparent else color.copy(alpha = cardConfig.cardAlpha))
-    }
+    val presetContainer = if (CouiTheme.isDark) CouiPresets.Dark.container else CouiPresets.Light.container
+    val fieldBackground = Modifier.couiCardSurface(
+        shape = CouiSearchBarDefaults.shape,
+        containerColor = presetContainer,
+    )
     val coroutineScope = rememberCoroutineScope()
 
     val isImeVisible = WindowInsets.isImeVisible
@@ -460,21 +435,7 @@ private fun CompactSearchBar(
                 },
             colors = colors,
             contentPadding = PaddingValues(),
-            container = {
-                if (!glass) {
-                    val containerColor =
-                        animateColorAsState(
-                            targetValue =
-                                colors.containerColor(
-                                    enabled = true,
-                                    isError = false,
-                                    focused = focused,
-                                ),
-                            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                        )
-                    Box(Modifier.textFieldBackground(containerColor::value, shape))
-                }
-            },
+            container = {},
             enabled = true,
             lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = interactionSource,
@@ -609,7 +570,7 @@ fun SearchAppBar(
             ) {
                 TopBarIconPill(onClick = state::open) {
                     Icon(
-                        imageVector = Icons.TwoTone.Search,
+                        imageVector = CouiIconMapping.search,
                         contentDescription = searchBarPlaceholder,
                     )
                 }
@@ -652,7 +613,7 @@ fun SearchBar(
                 },
                 leadingIcon = {
                     Icon(
-                        Icons.TwoTone.Search,
+                        imageVector = CouiIconMapping.search,
                         contentDescription = null,
                         modifier = Modifier.padding(start = 8.dp),
                     )

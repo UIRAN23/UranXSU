@@ -15,7 +15,6 @@ import androidx.compose.material.icons.twotone.Close
 import androidx.compose.material.icons.twotone.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,6 +31,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.ui.component.coui.ManagerFloatingActionButton
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.theme.blurSource
 import org.bakasu.bakasu.ui.theme.monospaceFontFamily
@@ -68,8 +68,10 @@ fun ModuleActionOutput(
         },
         floatingActionButton = {
             if (!running) {
-                ExtendedFloatingActionButton(
-                    text = { Text(text = stringResource(R.string.close)) },
+                ManagerFloatingActionButton(
+                    expanded = true,
+                    size = 52.dp,
+                    label = stringResource(R.string.close),
                     icon = { Icon(Icons.TwoTone.Close, contentDescription = null) },
                     onClick = onBack,
                 )

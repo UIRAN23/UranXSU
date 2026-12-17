@@ -20,7 +20,6 @@ import androidx.compose.material.icons.twotone.Error
 import androidx.compose.material.icons.twotone.Refresh
 import androidx.compose.material.icons.twotone.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -46,6 +45,7 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
+import org.bakasu.bakasu.ui.component.coui.ManagerFloatingActionButton
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.blurSource
@@ -97,9 +97,15 @@ fun FlashOutputScreen(
         },
         floatingActionButton = {
             if (state.showReboot) {
-                ExtendedFloatingActionButton(onClick = onReboot, icon = {
-                    Icon(Icons.TwoTone.Refresh, contentDescription = stringResource(R.string.reboot))
-                }, text = { Text(stringResource(R.string.reboot)) })
+                ManagerFloatingActionButton(
+                    onClick = onReboot,
+                    expanded = true,
+                    size = 52.dp,
+                    label = stringResource(R.string.reboot),
+                    icon = {
+                        Icon(Icons.TwoTone.Refresh, contentDescription = stringResource(R.string.reboot))
+                    },
+                )
             }
         },
         snackbarHost = { SwipeableSnackbarHost(hostState = snackbarHost) },

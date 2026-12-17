@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -60,6 +61,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.backdrop.rememberCouiBackdrop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
@@ -76,10 +78,10 @@ import org.bakasu.bakasu.ui.component.settings.SettingsChooseDialog
 import org.bakasu.bakasu.ui.component.settings.SettingsChooseWidget
 import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.navigation.Route
-import org.bakasu.bakasu.ui.rememberMaterial3BlurBackdrop
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurSource
-import org.bakasu.bakasu.ui.util.LocalBlurState
+import org.bakasu.bakasu.ui.theme.coui.LocalCouiBodyBackdrop
+import org.bakasu.bakasu.ui.theme.coui.LocalCouiWallpaperBackdrop
 import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
 import org.bakasu.bakasu.ui.viewmodel.InstallUiEvent
 import org.bakasu.bakasu.ui.viewmodel.InstallViewModel
@@ -149,12 +151,13 @@ fun InstallScreen(
                 .fillMaxSize()
                 .blurSource(),
         ) { page ->
+            val pageBackdrop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                rememberCouiBackdrop(parent = LocalCouiWallpaperBackdrop.current)
+            } else {
+                null
+            }
             CompositionLocalProvider(
-                LocalBlurState provides rememberMaterial3BlurBackdrop(
-                    enableBlur = themeConfig.isEnableBlur,
-                    pagerState = pagerState,
-                    pagerPage = page,
-                ),
+                LocalCouiBodyBackdrop provides pageBackdrop,
             ) {
                 if (installState.loading) {
                     LazyColumn(

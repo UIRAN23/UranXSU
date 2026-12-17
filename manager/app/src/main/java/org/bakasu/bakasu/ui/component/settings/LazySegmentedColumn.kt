@@ -1,22 +1,28 @@
 package org.bakasu.bakasu.ui.component.settings
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Divider as CouiDivider
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.theme.CouiTheme
+import org.bakasu.bakasu.ui.component.coui.CouiListSurface
+import org.bakasu.bakasu.ui.component.coui.LocalCouiItemEdges
+import org.bakasu.bakasu.ui.component.coui.couiGroupItemEdges
+import org.bakasu.bakasu.ui.component.coui.rememberCouiTextStyle
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
-import org.bakasu.bakasu.ui.theme.ThemeConfig
-import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 inline fun <T> LazyListScope.lazySegmentColumn(
@@ -25,18 +31,21 @@ inline fun <T> LazyListScope.lazySegmentColumn(
     noHorizontalPadding: Boolean = false,
     noinline key: ((index: Int, item: T) -> Any)? = null,
     crossinline contentType: (index: Int, item: T) -> Any? = { _, _ -> null },
+    @Suppress("UNUSED_PARAMETER")
     itemSpacing: Dp = ListItemDefaults.SegmentedGap,
     crossinline itemContent: @Composable LazyItemScope.(index: Int, item: T) -> Unit,
 ) {
     if (title != null) {
         item {
+            val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                style = rememberCouiTextStyle(CouiTextKind.GroupTitle),
+                color = colors.summary,
                 modifier = Modifier.padding(
                     top = 8.dp,
-                    start = if (noHorizontalPadding) 0.dp else 32.dp, // 16.dp + 16.dp
+                    start = if (noHorizontalPadding) CouiPageDefaults.rowPadding else ScreenEdgePadding + CouiPageDefaults.rowPadding,
+                    end = if (noHorizontalPadding) CouiPageDefaults.rowPadding else ScreenEdgePadding + CouiPageDefaults.rowPadding,
                     bottom = 8.dp,
                 ),
             )
@@ -49,45 +58,39 @@ inline fun <T> LazyListScope.lazySegmentColumn(
         contentType = { index: Int -> contentType(index, items[index]) },
     ) { index ->
         val item = items[index]
-        val themeConfig = koinInject<ThemeConfig>()
-        val continuous = themeConfig.isEnableBlurExp
-
         val isFirst = index == 0
         val isLast = index == items.lastIndex
-
-        val topRadius = if (isFirst) {
-            16.dp
-        } else if (continuous) {
-            0.dp
+        val radius = CouiPageDefaults.shape.radius
+        val shape = if (items.size == 1) {
+            CouiPageDefaults.shape
         } else {
-            5.dp
+            RoundedCornerShape(
+                topStart = if (isFirst) radius else 0.dp,
+                topEnd = if (isFirst) radius else 0.dp,
+                bottomStart = if (isLast) radius else 0.dp,
+                bottomEnd = if (isLast) radius else 0.dp,
+            )
         }
-        val bottomRadius = if (isLast) {
-            16.dp
-        } else if (continuous) {
-            0.dp
-        } else {
-            5.dp
-        }
-
-        val shape = RoundedCornerShape(
-            topStart = topRadius,
-            topEnd = topRadius,
-            bottomStart = bottomRadius,
-            bottomEnd = bottomRadius,
-        )
-
-        val topPadding = if (isFirst || continuous) 0.dp else itemSpacing
-
         val horizontalPadding = if (noHorizontalPadding) 0.dp else ScreenEdgePadding
 
-        Box(
+        Column(
             modifier = Modifier
-                .padding(top = topPadding)
+                .fillMaxWidth()
                 .padding(horizontal = horizontalPadding),
         ) {
-            CompositionLocalProvider(LocalSegmentedItemShape provides shape) {
-                itemContent(index, item)
+            CouiListSurface(
+                shape = shape,
+                isOnBackground = !noHorizontalPadding,
+            ) {
+                if (!isFirst) {
+                    CouiDivider(startIndent = CouiPageDefaults.rowPadding)
+                }
+                CompositionLocalProvider(
+                    LocalSegmentedItemShape provides shape,
+                    LocalCouiItemEdges provides couiGroupItemEdges(first = isFirst, last = isLast),
+                ) {
+                    itemContent(index, item)
+                }
             }
         }
     }

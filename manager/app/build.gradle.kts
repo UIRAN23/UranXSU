@@ -221,10 +221,12 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.foundation)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.compose.foundation)
+
+    implementation(libs.coui.material3)
+    implementation(libs.coui.icons)
 
     implementation(libs.androidx.compose.runtime.tracing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
@@ -234,8 +236,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    implementation(libs.miuix.blur)
-    implementation(libs.miuix.material)
     implementation(libs.miuix.nav)
 
     implementation(libs.aboutlibraries.core)
@@ -249,7 +249,6 @@ dependencies {
     implementation(libs.monet.compat)
     implementation(libs.material.components)
     implementation(libs.androidx.palette.ktx)
-    implementation(libs.capsule)
 
     implementation(libs.dev.rikka.rikkax.parcelablelist)
 

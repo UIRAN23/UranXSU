@@ -24,7 +24,7 @@
         android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         tools:node="remove" />
 
-    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
+    <uses-sdk tools:overrideLibrary="com.itos.coui,com.itos.coui.material3,com.itos.coui.icons" />
 
     <application
         android:name=".KernelSUApplication"

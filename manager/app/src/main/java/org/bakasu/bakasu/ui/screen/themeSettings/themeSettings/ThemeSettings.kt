@@ -39,7 +39,6 @@ import androidx.compose.material.icons.twotone.ColorLens
 import androidx.compose.material.icons.twotone.Contrast
 import androidx.compose.material.icons.twotone.DarkMode
 import androidx.compose.material.icons.twotone.DesignServices
-import androidx.compose.material.icons.twotone.Dock
 import androidx.compose.material.icons.twotone.Draw
 import androidx.compose.material.icons.twotone.FormatColorFill
 import androidx.compose.material.icons.twotone.FormatSize
@@ -110,7 +109,6 @@ import org.bakasu.bakasu.ui.screen.themeSettings.component.LanguageSelectionDial
 import org.bakasu.bakasu.ui.screen.themeSettings.component.ThemeSettingsDialogs
 import org.bakasu.bakasu.ui.screen.themeSettings.crop.BackgroundCropActivity
 import org.bakasu.bakasu.ui.theme.BackgroundManager
-import org.bakasu.bakasu.ui.theme.BottomBarStyle
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.TopBarBlurRadiusRange
@@ -621,7 +619,7 @@ private fun AppearanceSettings(
             }
         }
 
-        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        item(visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             SettingsSwitchWidget(
                 icon = Icons.TwoTone.BlurOn,
                 title = stringResource(id = R.string.settings_config_enable_blur),
@@ -629,22 +627,6 @@ private fun AppearanceSettings(
                 checked = themeConfig.isEnableBlur,
                 onCheckedChange = { isChecked ->
                     backgroundManager.saveEnableBlur(isChecked)
-                    if (!isChecked) {
-                        backgroundManager.saveEnableBlurExp(false)
-                    }
-                },
-            )
-        }
-
-        item(visible = isPortrait) {
-            SettingsSwitchWidget(
-                icon = Icons.TwoTone.Dock,
-                title = stringResource(R.string.enable_floating_bottom_bar),
-                description = stringResource(R.string.enable_floating_bottom_bar_summary),
-                checked = themeConfig.bottomBarStyle == BottomBarStyle.FLOATING,
-                onCheckedChange = { enabled ->
-                    val style = if (enabled) BottomBarStyle.FLOATING else BottomBarStyle.MATERIAL3_EXPRESSIVE
-                    backgroundManager.saveBottomBarStyle(style)
                 },
             )
         }
@@ -1019,7 +1001,7 @@ private fun SegmentedColumnScope.backgroundAdjustmentControls(
         )
     }
 
-    item(visible = themeConfig.isEnableBlur, topPadding = 1.dp) {
+    item(topPadding = 1.dp) {
         SettingsSwitchWidget(
             icon = Icons.TwoTone.Draw,
             title = stringResource(id = R.string.settings_exp_draw_background_to_blur),

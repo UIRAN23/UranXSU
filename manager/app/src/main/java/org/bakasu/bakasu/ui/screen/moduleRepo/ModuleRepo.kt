@@ -26,7 +26,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.twotone.Sort
 import androidx.compose.material.icons.twotone.Add
 import androidx.compose.material.icons.twotone.Check
 import androidx.compose.material.icons.twotone.Download
@@ -37,10 +36,7 @@ import androidx.compose.material.icons.twotone.Warning
 import androidx.compose.material.icons.twotone.WebAsset
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -48,7 +44,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
@@ -91,6 +86,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.menu.CouiMenuItem
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -111,6 +107,8 @@ import org.bakasu.bakasu.ui.component.SearchAppBar
 import org.bakasu.bakasu.ui.component.SearchBar
 import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
 import org.bakasu.bakasu.ui.component.TopBarIconPill
+import org.bakasu.bakasu.ui.component.coui.ManagerSortIcon
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
 import org.bakasu.bakasu.ui.component.moduleAssetDetails
 import org.bakasu.bakasu.ui.component.rememberCustomDialog
 import org.bakasu.bakasu.ui.component.rememberRepositoryInstallDialog
@@ -258,20 +256,12 @@ fun ModuleRepoScreen(repositoryUrl: String? = null) {
                             onSelect = viewModel::selectRepository,
                             onManage = { navigator.push(Route.AddRepository) },
                         )
-                        Box {
-                            TopBarIconPill(onClick = { showSortDropdown = true }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.TwoTone.Sort,
-                                    contentDescription = stringResource(R.string.repo_sort),
-                                )
-                            }
-                            ModuleRepoSortDropdown(
-                                expanded = showSortDropdown,
-                                onDismissRequest = { showSortDropdown = false },
-                                viewModel = viewModel,
-                                uiState = uiState,
-                            )
-                        }
+                        ModuleRepoSortDropdown(
+                            expanded = showSortDropdown,
+                            onExpandedChange = { showSortDropdown = it },
+                            viewModel = viewModel,
+                            uiState = uiState,
+                        )
                     },
                     state = searchBarState,
                     searchBarPlaceholder = searchPlaceholder,
@@ -487,29 +477,30 @@ private fun ModuleRepositorySelector(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ModuleRepoSortDropdown(
     expanded: Boolean,
-    onDismissRequest: () -> Unit,
+    onExpandedChange: (Boolean) -> Unit,
     viewModel: ModuleRepoViewModel,
     uiState: ModuleRepoUiState,
 ) {
-    DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismissRequest) {
-        DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
-            CheckableDropdownMenuItem(
-                checked = uiState.sortStargazerCountFirst,
-                onCheckedChange = {
-                    viewModel.dispatch(ModuleRepoUiAction.SetStarsFirst(it))
-                    onDismissRequest()
-                },
-                text = { Text(stringResource(R.string.module_sort_star_first)) },
-                shapes = MenuDefaults.itemShape(
-                    index = 0,
-                    count = 1,
-                ),
-            )
-        }
+    val items = listOf(
+        CouiMenuItem(
+            value = !uiState.sortStargazerCountFirst,
+            text = stringResource(R.string.module_sort_star_first),
+            checked = uiState.sortStargazerCountFirst,
+        ),
+    )
+    ManagerTopBarMenu(
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        items = items,
+        onItemClick = { starsFirst ->
+            viewModel.dispatch(ModuleRepoUiAction.SetStarsFirst(starsFirst))
+            onExpandedChange(false)
+        },
+    ) {
+        ManagerSortIcon(contentDescription = stringResource(R.string.repo_sort))
     }
 }
 

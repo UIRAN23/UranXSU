@@ -20,6 +20,7 @@ import org.bakasu.bakasu.domain.model.InstalledModule
 import org.bakasu.bakasu.domain.model.InstalledModulesState
 import org.bakasu.bakasu.domain.model.MetaModuleStatus
 import org.bakasu.bakasu.domain.model.ModuleUpdateMetadata
+import org.bakasu.bakasu.domain.model.NOMOUNT_VIRTUAL_META_ID
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -161,9 +162,10 @@ class ModuleRepository(
 
     private fun parseModules(raw: String): List<InstalledModule> {
         val array = JSONArray(raw)
-        return (0 until array.length()).map { index ->
+        return (0 until array.length()).mapNotNull { index ->
             val value = array.getJSONObject(index)
             val id = value.getString("id")
+            if (id == NOMOUNT_VIRTUAL_META_ID) return@mapNotNull null
             InstalledModule(
                 id = id,
                 name = value.optString("name"),

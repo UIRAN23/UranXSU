@@ -19,7 +19,9 @@ import org.bakasu.bakasu.data.count.CountRepository
 import org.bakasu.bakasu.data.download.DownloadRepository
 import org.bakasu.bakasu.data.file.ModuleFileRepository
 import org.bakasu.bakasu.data.flash.FlashRepository
+import org.bakasu.bakasu.data.kernel.FolkZygiskRepository
 import org.bakasu.bakasu.data.kernel.KernelRepository
+import org.bakasu.bakasu.data.kernel.NomountRepository
 import org.bakasu.bakasu.data.kernel.UmountRepository
 import org.bakasu.bakasu.data.logging.BugreportRepository
 import org.bakasu.bakasu.data.logging.SulogRepository
@@ -68,6 +70,7 @@ import org.bakasu.bakasu.domain.usecase.CheckFlashModuleMountUseCase
 import org.bakasu.bakasu.domain.usecase.CheckManagerUpdateUseCase
 import org.bakasu.bakasu.domain.usecase.CleanSulogUseCase
 import org.bakasu.bakasu.domain.usecase.ClearDynamicManagerUseCase
+import org.bakasu.bakasu.domain.usecase.ClearNomountRulesUseCase
 import org.bakasu.bakasu.domain.usecase.ConfigureSuLogUseCase
 import org.bakasu.bakasu.domain.usecase.ControlAppUseCase
 import org.bakasu.bakasu.domain.usecase.DeleteProfileTemplateUseCase
@@ -87,6 +90,7 @@ import org.bakasu.bakasu.domain.usecase.GetAppSepolicyUseCase
 import org.bakasu.bakasu.domain.usecase.GetBooleanPreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.GetCatalogModuleUseCase
 import org.bakasu.bakasu.domain.usecase.GetDefaultUmountModulesUseCase
+import org.bakasu.bakasu.domain.usecase.GetFolkZygiskStatusUseCase
 import org.bakasu.bakasu.domain.usecase.GetHomeBasicInfoUseCase
 import org.bakasu.bakasu.domain.usecase.GetInstallEnvironmentUseCase
 import org.bakasu.bakasu.domain.usecase.GetKernelFeatureSettingsUseCase
@@ -96,15 +100,21 @@ import org.bakasu.bakasu.domain.usecase.GetManagerRuntimeInfoUseCase
 import org.bakasu.bakasu.domain.usecase.GetModuleReadmeUseCase
 import org.bakasu.bakasu.domain.usecase.GetModuleReleaseDetailsUseCase
 import org.bakasu.bakasu.domain.usecase.GetModuleUpdateChangelogUseCase
+import org.bakasu.bakasu.domain.usecase.GetMountBackendStatusUseCase
+import org.bakasu.bakasu.domain.usecase.GetNomountStatusUseCase
 import org.bakasu.bakasu.domain.usecase.GetPlatformFeatureStatusUseCase
 import org.bakasu.bakasu.domain.usecase.GetProfileTemplateUseCase
 import org.bakasu.bakasu.domain.usecase.GetStringPreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.GetStringSetPreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.GetSuSFSStatusUseCase
 import org.bakasu.bakasu.domain.usecase.GetSuperUserAppGroupUseCase
+import org.bakasu.bakasu.domain.usecase.HotLoadNomountModuleUseCase
+import org.bakasu.bakasu.domain.usecase.HotUnloadNomountModuleUseCase
 import org.bakasu.bakasu.domain.usecase.ImportAllowlistUseCase
 import org.bakasu.bakasu.domain.usecase.ImportProfileTemplatesUseCase
 import org.bakasu.bakasu.domain.usecase.InitializeApplicationUseCase
+import org.bakasu.bakasu.domain.usecase.InjectNomountRulesUseCase
+import org.bakasu.bakasu.domain.usecase.InstallFolkZygiskEngineUseCase
 import org.bakasu.bakasu.domain.usecase.IsCatalogModuleCurrentUseCase
 import org.bakasu.bakasu.domain.usecase.IsLateLoadModeUseCase
 import org.bakasu.bakasu.domain.usecase.IsModuleUriAccessibleUseCase
@@ -132,6 +142,7 @@ import org.bakasu.bakasu.domain.usecase.ObserveUmountStateUseCase
 import org.bakasu.bakasu.domain.usecase.PeekOneshotScriptUseCase
 import org.bakasu.bakasu.domain.usecase.PrepareScriptUseCase
 import org.bakasu.bakasu.domain.usecase.RebootUseCase
+import org.bakasu.bakasu.domain.usecase.RecoverFolkZygiskUseCase
 import org.bakasu.bakasu.domain.usecase.RefreshDynamicManagerUseCase
 import org.bakasu.bakasu.domain.usecase.RefreshInstalledModulesUseCase
 import org.bakasu.bakasu.domain.usecase.RefreshModuleCatalogUseCase
@@ -144,6 +155,7 @@ import org.bakasu.bakasu.domain.usecase.RemoveModuleRepositoryUseCase
 import org.bakasu.bakasu.domain.usecase.RemovePreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.RemoveUmountPathUseCase
 import org.bakasu.bakasu.domain.usecase.RenameModuleRepositoryUseCase
+import org.bakasu.bakasu.domain.usecase.ResetFolkZygiskFailuresUseCase
 import org.bakasu.bakasu.domain.usecase.ResolveModuleUpdateUseCase
 import org.bakasu.bakasu.domain.usecase.RunScriptUseCase
 import org.bakasu.bakasu.domain.usecase.SaveModuleActionLogUseCase
@@ -153,10 +165,14 @@ import org.bakasu.bakasu.domain.usecase.SetAppProfileUseCase
 import org.bakasu.bakasu.domain.usecase.SetAppSepolicyUseCase
 import org.bakasu.bakasu.domain.usecase.SetBooleanPreferenceUseCase
 import org.bakasu.bakasu.domain.usecase.SetDefaultUmountModulesUseCase
+import org.bakasu.bakasu.domain.usecase.SetFolkZygiskEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetKernelUmountEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetManualDynamicManagerUseCase
 import org.bakasu.bakasu.domain.usecase.SetModuleEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetModuleRemovedUseCase
+import org.bakasu.bakasu.domain.usecase.SetMountBackendModeUseCase
+import org.bakasu.bakasu.domain.usecase.SetNomountExcludedUidsUseCase
+import org.bakasu.bakasu.domain.usecase.SetNomountIsolatedBlockedUseCase
 import org.bakasu.bakasu.domain.usecase.SetSelinuxHideEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetShellSuAdbOnlyEnabledUseCase
 import org.bakasu.bakasu.domain.usecase.SetStringPreferenceUseCase
@@ -180,6 +196,7 @@ import org.bakasu.bakasu.ui.viewmodel.AppProfileViewModel
 import org.bakasu.bakasu.ui.viewmodel.DynamicManagerViewModel
 import org.bakasu.bakasu.ui.viewmodel.ExecuteModuleActionViewModel
 import org.bakasu.bakasu.ui.viewmodel.FlashViewModel
+import org.bakasu.bakasu.ui.viewmodel.FolkZygiskViewModel
 import org.bakasu.bakasu.ui.viewmodel.HomeViewModel
 import org.bakasu.bakasu.ui.viewmodel.InstallViewModel
 import org.bakasu.bakasu.ui.viewmodel.KernelFlashViewModel
@@ -187,6 +204,7 @@ import org.bakasu.bakasu.ui.viewmodel.MainIntentViewModel
 import org.bakasu.bakasu.ui.viewmodel.ModuleDetailViewModel
 import org.bakasu.bakasu.ui.viewmodel.ModuleRepoViewModel
 import org.bakasu.bakasu.ui.viewmodel.ModuleViewModel
+import org.bakasu.bakasu.ui.viewmodel.NomountViewModel
 import org.bakasu.bakasu.ui.viewmodel.RepositorySourcesViewModel
 import org.bakasu.bakasu.ui.viewmodel.ScriptRunViewModel
 import org.bakasu.bakasu.ui.viewmodel.SettingsViewModel
@@ -277,6 +295,8 @@ val repositoryModule = module {
     singleOf(::DownloadRepository)
     single { FlashRepository(get(), get(applicationScopeQualifier), get(), get()) }
     singleOf(::KernelRepository)
+    singleOf(::NomountRepository)
+    singleOf(::FolkZygiskRepository)
     singleOf(::HomeRuntimeRepository)
     singleOf(::HomeStateRepository)
     singleOf(::NetworkStatusRepository)
@@ -432,6 +452,20 @@ val useCaseModule = module {
     factoryOf(::SetModuleEnabledUseCase)
     factoryOf(::SetModuleRemovedUseCase)
     factoryOf(::TransliterateTextUseCase)
+    factoryOf(::GetMountBackendStatusUseCase)
+    factoryOf(::SetMountBackendModeUseCase)
+    factoryOf(::GetNomountStatusUseCase)
+    factoryOf(::InjectNomountRulesUseCase)
+    factoryOf(::ClearNomountRulesUseCase)
+    factoryOf(::HotLoadNomountModuleUseCase)
+    factoryOf(::HotUnloadNomountModuleUseCase)
+    factoryOf(::SetNomountExcludedUidsUseCase)
+    factoryOf(::SetNomountIsolatedBlockedUseCase)
+    factoryOf(::GetFolkZygiskStatusUseCase)
+    factoryOf(::SetFolkZygiskEnabledUseCase)
+    factoryOf(::ResetFolkZygiskFailuresUseCase)
+    factoryOf(::RecoverFolkZygiskUseCase)
+    factoryOf(::InstallFolkZygiskEngineUseCase)
 }
 
 val viewModelModule = module {
@@ -475,6 +509,8 @@ val viewModelModule = module {
     viewModelOf(::SulogViewModel)
     viewModelOf(::DynamicManagerViewModel)
     viewModelOf(::FlashViewModel)
+    viewModelOf(::NomountViewModel)
+    viewModelOf(::FolkZygiskViewModel)
     viewModelOf(::UmountManagerScreenViewModel)
     viewModel { parameters ->
         ExecuteModuleActionViewModel(

@@ -1,13 +1,11 @@
 package org.bakasu.bakasu.ui.component.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.SelectableDropdownMenuItem
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,11 +14,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.Menu as CouiMenu
+import com.itos.coui.menu.couiMenuAnchor
+import com.itos.coui.menu.rememberCouiMenuAnchor
+import org.bakasu.bakasu.ui.component.coui.CouiPopupIcon
+import org.bakasu.bakasu.ui.component.coui.rememberCouiMenuHeightModifier
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsDropdownWidget(
     modifier: Modifier = Modifier,
@@ -36,66 +39,64 @@ fun SettingsDropdownWidget(
     leadingContent: (@Composable () -> Unit)? = null,
     onChoiceChange: (Int) -> Unit,
 ) {
-    var expanded by remember {
-        mutableStateOf(false)
+    var expanded by remember { mutableStateOf(false) }
+    val anchor = rememberCouiMenuAnchor()
+    val selectedLabel = data.getOrNull(choice)
+    val menuItems = remember(data, choice) {
+        data.mapIndexed { index, item ->
+            CouiMenuItem(
+                value = index,
+                text = item,
+                selected = index == choice,
+                icon = if (index == choice) Icons.Filled.Check else null,
+            )
+        }
     }
 
-    var touchPoint: Offset by remember { mutableStateOf(Offset.Zero) }
-
-    val (offsetX, offsetY) = with(LocalDensity.current) {
-        (touchPoint.x.toDp()) to (touchPoint.y.toDp())
-    }
-
-    Box {
+    Box(modifier = modifier.couiMenuAnchor(anchor)) {
         SettingsBaseWidget(
-            modifier = modifier,
             icon = icon,
             title = title,
             description = description,
             enabled = enabled,
             isOnBackground = renderBackgroundBlur,
             isError = isError,
-            onClick = { offest ->
-                touchPoint = offest
-
-                expanded = !expanded
+            onClick = {
+                if (data.isNotEmpty()) {
+                    expanded = true
+                }
             },
             leadingContent = leadingContent,
             iconPlaceholder = iconPlaceholder,
-        ) {}
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .offset(offsetX, offsetY),
         ) {
-            // Use DropdownMenuPopup to provide the foundation for building a custom menu
-            DropdownMenuPopup(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                // Use DropdownMenuGroup to create a visually distinct group
-                DropdownMenuGroup(
-                    shapes = MenuDefaults.groupShapes(),
-                ) {
-                    data.forEachIndexed { index, item ->
-                        val isSelected = index == choice
-
-                        SelectableDropdownMenuItem(
-                            selected = isSelected,
-                            onClick = {
-                                onChoiceChange(index)
-                                expanded = false
-                            },
-                            text = { Text(text = item) },
-                            shapes = MenuDefaults.itemShape(
-                                index = index,
-                                count = data.size,
-                            ),
-                        )
-                    }
+                if (!selectedLabel.isNullOrBlank()) {
+                    Text(
+                        text = selectedLabel,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 128.dp),
+                    )
                 }
+                CouiPopupIcon()
             }
         }
+
+        CouiMenu(
+            anchor = anchor,
+            modifier = Modifier
+                .widthIn(min = 192.dp)
+                .then(rememberCouiMenuHeightModifier()),
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            items = menuItems,
+            onItemClick = { item ->
+                expanded = false
+                onChoiceChange(item.value)
+            },
+        )
     }
 }

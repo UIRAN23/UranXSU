@@ -25,19 +25,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.Article
 import androidx.compose.material.icons.twotone.ChevronRight
-import androidx.compose.material.icons.twotone.MoreVert
 import androidx.compose.material.icons.twotone.SearchOff
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -64,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.menu.CouiMenuItem
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -80,6 +76,8 @@ import org.bakasu.bakasu.ui.component.SearchBar
 import org.bakasu.bakasu.ui.component.SwipeableSnackbarHost
 import org.bakasu.bakasu.ui.component.TopBarIconPill
 import org.bakasu.bakasu.ui.component.WarningCard
+import org.bakasu.bakasu.ui.component.coui.ManagerMoreIcon
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.rememberSearchAppBarScrollBehavior
 import org.bakasu.bakasu.ui.component.rememberSearchBarState
@@ -219,25 +217,18 @@ fun SuperUserPage(bottomPadding: Dp) {
                         }
                     },
                     dropdownContent = {
-                        TopBarIconPill(onClick = { showDropdown = true }) {
-                            Icon(
-                                imageVector = Icons.TwoTone.MoreVert,
-                                contentDescription = stringResource(id = R.string.settings),
-                            )
-
-                            SuperUserDropdown(
-                                expanded = showDropdown,
-                                onDismissRequest = { showDropdown = false },
-                                viewModel = viewModel,
-                                uiState = uiState,
-                                onBackupAllowlist = {
-                                    backupLauncher.launch(createAllowlistBackupFileName())
-                                },
-                                onRestoreAllowlist = {
-                                    restoreLauncher.launch(arrayOf("application/octet-stream"))
-                                },
-                            )
-                        }
+                        SuperUserDropdown(
+                            expanded = showDropdown,
+                            onExpandedChange = { showDropdown = it },
+                            viewModel = viewModel,
+                            uiState = uiState,
+                            onBackupAllowlist = {
+                                backupLauncher.launch(createAllowlistBackupFileName())
+                            },
+                            onRestoreAllowlist = {
+                                restoreLauncher.launch(arrayOf("application/octet-stream"))
+                            },
+                        )
                     },
                     state = searchBarState,
                     searchBarPlaceholder = searchPlaceholder,
@@ -425,7 +416,7 @@ private fun SuperUserContent(
 @Composable
 private fun SuperUserDropdown(
     expanded: Boolean,
-    onDismissRequest: () -> Unit,
+    onExpandedChange: (Boolean) -> Unit,
     viewModel: SuperUserViewModel,
     uiState: SuperUserUiState,
     onBackupAllowlist: () -> Unit,
@@ -465,48 +456,33 @@ private fun SuperUserDropdown(
         )
     }
 
-    DropdownMenuPopup(
+    val sortMenuItems = SortType.entries.map { sortType ->
+        CouiMenuItem<() -> Unit>(
+            value = { viewModel.dispatch(SuperUserUiAction.SetSort(sortType)) },
+            text = stringResource(sortType.displayNameRes),
+            checked = uiState.currentSortType == sortType,
+        )
+    }
+
+    val optionMenuItems = menuItems.map { menuItem ->
+        CouiMenuItem<() -> Unit>(
+            value = {
+                if (menuItem.closeOnClick) onExpandedChange(false)
+                menuItem.onClick()
+            },
+            text = stringResource(menuItem.titleRes),
+            checked = menuItem.checked,
+        )
+    }
+
+    ManagerTopBarMenu(
         expanded = expanded,
-        onDismissRequest = onDismissRequest,
+        onExpandedChange = onExpandedChange,
+        items = sortMenuItems,
+        trailingGroup = optionMenuItems,
+        onItemClick = { action -> action() },
     ) {
-        DropdownMenuGroup(
-            shapes = MenuDefaults.groupShapes(),
-        ) {
-            SortType.entries.forEachIndexed { index, sortType ->
-                SelectableDropdownMenuItem(
-                    selected = uiState.currentSortType == sortType,
-                    onClick = {
-                        viewModel.dispatch(SuperUserUiAction.SetSort(sortType))
-                    },
-                    text = { Text(stringResource(sortType.displayNameRes)) },
-                    shapes = MenuDefaults.itemShape(
-                        index = index,
-                        count = SortType.entries.size,
-                    ),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        DropdownMenuGroup(
-            shapes = MenuDefaults.groupShapes(),
-        ) {
-            menuItems.forEachIndexed { index, menuItem ->
-                SelectableDropdownMenuItem(
-                    selected = menuItem.checked,
-                    onClick = {
-                        if (menuItem.closeOnClick) onDismissRequest()
-                        menuItem.onClick()
-                    },
-                    text = { Text(stringResource(menuItem.titleRes)) },
-                    shapes = MenuDefaults.itemShape(
-                        index = index,
-                        count = menuItems.size,
-                    ),
-                )
-            }
-        }
+        ManagerMoreIcon(contentDescription = stringResource(id = R.string.settings))
     }
 }
 

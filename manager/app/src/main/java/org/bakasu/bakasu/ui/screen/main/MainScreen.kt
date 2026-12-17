@@ -1,15 +1,14 @@
 package org.bakasu.bakasu.ui.screen.main
 
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,28 +23,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.ui.component.HorizontalPagerWithInteraction
 import org.bakasu.bakasu.ui.component.NavigationBar
-import org.bakasu.bakasu.ui.rememberMaterial3BlurBackdrop
+import org.bakasu.bakasu.ui.component.coui.CouiFloatingBarReservedHeight
 import org.bakasu.bakasu.ui.screen.BottomBarDestination
-import org.bakasu.bakasu.ui.theme.ThemeConfig
-import org.bakasu.bakasu.ui.theme.blurSource
-import org.bakasu.bakasu.ui.util.LocalBlurState
+import org.bakasu.bakasu.ui.theme.coui.LocalCouiBodyBackdrop
+import org.bakasu.bakasu.ui.theme.coui.LocalCouiWallpaperBackdrop
 import org.bakasu.bakasu.ui.util.LocalHandlePageChange
 import org.bakasu.bakasu.ui.util.LocalPagerState
 import org.bakasu.bakasu.ui.util.LocalPortraitState
 import org.bakasu.bakasu.ui.util.LocalSelectedPage
 import org.bakasu.bakasu.ui.util.LocalSnackbarHost
 import org.bakasu.bakasu.ui.viewmodel.HomeViewModel
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
 import top.yukonga.miuix.kmp.utils.PagerInterceptionMode
@@ -56,7 +54,6 @@ import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 fun MainScreen(
     pagerInterceptionMode: Int = PagerInterceptionMode.CrossAxisInterceptor.ordinal,
 ) {
-    val themeConfig: ThemeConfig = koinInject()
     val homeViewModel = koinViewModel<HomeViewModel>()
     val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val pages = remember(homeState.systemStatus.isFullFeatured) {
@@ -78,9 +75,6 @@ fun MainScreen(
     }
     val interceptPagerGestures = pagerMode == PagerInterceptionMode.CrossAxisInterceptor
 
-    // A tap has no gesture behind it, so it crosses the whole page on its own: it travels on
-    // the theme's spatial spec rather than the spec a fling settles on, which is tuned for the
-    // last fraction of a page and lands a tap in about a tenth of a second.
     val navSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val handlePageChange: (Int) -> Unit = remember(pagerState, coroutineScope, pages, navSpec) {
         { page ->
@@ -102,8 +96,6 @@ fun MainScreen(
                 lastRequestedPage = page
                 animateJob = coroutineScope.launch {
                     try {
-                        // A held pager gesture owns the scroll mutation at UserInput
-                        // priority. Stop it explicitly so a navigation tap always wins.
                         pagerState.scroll(MutatePriority.PreventUserInput) { }
                         pagerState.animateScrollToPage(page = page, animationSpec = navSpec)
                     } finally {
@@ -127,6 +119,13 @@ fun MainScreen(
 
     BackHandler(pagerState.currentPage != 0) {
         handlePageChange(0)
+    }
+
+    val wallpaperBackdrop = LocalCouiWallpaperBackdrop.current
+    val navBackdrop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        rememberCouiBackdrop(parent = wallpaperBackdrop)
+    } else {
+        null
     }
 
     CompositionLocalProvider(
@@ -162,13 +161,14 @@ fun MainScreen(
                 if (pages.isEmpty()) return@HorizontalPagerWithInteraction
 
                 val snackBarHostState = remember { SnackbarHostState() }
+                val pageBodyBackdrop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    rememberCouiBackdrop(parent = wallpaperBackdrop)
+                } else {
+                    null
+                }
                 CompositionLocalProvider(
                     LocalSnackbarHost provides snackBarHostState,
-                    LocalBlurState provides rememberMaterial3BlurBackdrop(
-                        enableBlur = themeConfig.isEnableBlur,
-                        pagerState = pagerState,
-                        pagerPage = pageIndex,
-                    ),
+                    LocalCouiBodyBackdrop provides pageBodyBackdrop,
                 ) {
                     val destination = pages[pageIndex]
                     Box(
@@ -183,45 +183,56 @@ fun MainScreen(
         }
 
         if (LocalPortraitState.current) {
-            Scaffold(
-                contentWindowInsets = WindowInsets(),
-                modifier = Modifier.fillMaxSize(),
-                bottomBar = {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && navBackdrop != null) {
+                                Modifier.couiBackdrop(navBackdrop)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) {
+                    content(CouiFloatingBarReservedHeight, 0.dp)
+                }
+                CompositionLocalProvider(LocalCouiBodyBackdrop provides navBackdrop) {
                     NavigationBar(
+                        modifier = Modifier.align(Alignment.BottomCenter),
                         destinations = pages,
                         isBottomBar = true,
                     )
-                },
-                containerColor = Color.Transparent,
-            ) { innerPadding ->
-                Box(Modifier.blurSource()) {
-                    content(innerPadding.calculateBottomPadding(), 0.dp)
                 }
             }
         } else {
             var navWidth by remember { mutableIntStateOf(0) }
             val density = LocalDensity.current
 
-            Box(
-                modifier = Modifier.fillMaxSize(),
-            ) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .blurSource(),
+                        .then(
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && navBackdrop != null) {
+                                Modifier.couiBackdrop(navBackdrop)
+                            } else {
+                                Modifier
+                            },
+                        ),
                 ) {
                     content(0.dp, with(density) { navWidth.toDp() })
                 }
 
-                NavigationBar(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .onSizeChanged {
-                            navWidth = it.width
-                        },
-                    destinations = pages,
-                    isBottomBar = false,
-                )
+                CompositionLocalProvider(LocalCouiBodyBackdrop provides navBackdrop) {
+                    NavigationBar(
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .onSizeChanged { navWidth = it.width },
+                        destinations = pages,
+                        isBottomBar = false,
+                    )
+                }
             }
         }
     }

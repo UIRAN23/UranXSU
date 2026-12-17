@@ -1,17 +1,10 @@
 package org.bakasu.bakasu.ui.component.settings
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.twotone.Check
-import androidx.compose.material.icons.twotone.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -21,20 +14,11 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import com.itos.coui.switch.CouiSwitchDefaults
+import com.itos.coui.switch.Switch as CouiSwitch
+import com.itos.coui.theme.CouiTheme
+import org.bakasu.bakasu.ui.theme.coui.contrastRatio
 
-/**
- * A setting widget with a [Switch] trailing content.
- *
- * @param icon The [ImageVector] to be displayed at the start of the widget.
- * @param title The primary text displayed in the widget.
- * @param description Optional supporting text displayed below the title.
- * @param enabled Whether the widget is enabled and interactive.
- * @param checked Whether the switch is currently on or off.
- * @param descriptionColumnContent composable display below the description
- * @param onCheckedChange Callback to be invoked when the switch state changes.
- * @param isError If true, applies an error state to the widget.
- * @param containerColor Custom container color, if provided, selected/isError will be ignored.
- */
 @Composable
 fun SettingsSwitchWidget(
     icon: ImageVector? = null,
@@ -75,32 +59,35 @@ fun SettingsSwitchWidget(
         title = title,
         enabled = enabled,
         isError = isError,
-        onClick = {
-            rowClickAction()
-        },
+        onClick = { rowClickAction() },
         clickHaptic = null,
         description = description,
         descriptionColumnContent = descriptionColumnContent,
         containerColor = containerColor,
     ) { interactionSource ->
-        Switch(
+        val scheme = CouiTheme.colorScheme
+        val baseColors = CouiSwitchDefaults.colors(scheme.controlAccent, CouiTheme.isDark)
+        val switchColors = if (
+            checked &&
+            contrastRatio(baseColors.thumb.toArgb(), baseColors.checkedTrack.toArgb()) < 3.0
+        ) {
+            val thumb = if (contrastRatio(scheme.onAccent.toArgb(), baseColors.checkedTrack.toArgb()) >= 3.0) {
+                scheme.onAccent
+            } else {
+                Color.Black
+            }
+            baseColors.copy(thumb = thumb)
+        } else {
+            baseColors
+        }
+        CouiSwitch(
             modifier = Modifier.clearAndSetSemantics {},
-            enabled = enabled,
             checked = checked,
-            interactionSource = interactionSource,
-            colors = SwitchDefaults.colors(
-                checkedIconColor = MaterialTheme.colorScheme.primary,
-                uncheckedIconColor = MaterialTheme.colorScheme.surfaceBright,
-            ),
-            thumbContent = {
-                Icon(
-                    imageVector = if (checked) Icons.TwoTone.Check else Icons.TwoTone.Close,
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                )
-            },
-            // Pass null to disable internal touch handling and let BaseWidget calculate the exact ripple coordinates
+            enabled = enabled,
             onCheckedChange = null,
+            interactionSource = interactionSource,
+            onDragCheckedChange = handleCheckedChange,
+            colors = switchColors,
         )
     }
 }

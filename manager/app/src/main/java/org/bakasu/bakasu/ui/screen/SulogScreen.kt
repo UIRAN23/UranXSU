@@ -22,16 +22,12 @@ import androidx.compose.material.icons.twotone.FilterList
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,6 +62,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import com.itos.coui.menu.CouiMenuItem
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.SulogEntry
@@ -77,6 +74,7 @@ import org.bakasu.bakasu.ui.component.SearchAppBar
 import org.bakasu.bakasu.ui.component.SearchBar
 import org.bakasu.bakasu.ui.component.TopBarIconPill
 import org.bakasu.bakasu.ui.component.WarningCard
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
 import org.bakasu.bakasu.ui.component.rememberSearchAppBarScrollBehavior
 import org.bakasu.bakasu.ui.component.rememberSearchBarState
 import org.bakasu.bakasu.ui.component.settings.SettingsBaseWidget
@@ -86,8 +84,8 @@ import org.bakasu.bakasu.ui.navigation.LocalNavigator
 import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.blurSource
+import org.bakasu.bakasu.ui.theme.coui.LocalCouiBodyBackdrop
 import org.bakasu.bakasu.ui.util.ActivityResumeEffect
-import org.bakasu.bakasu.ui.util.LocalBlurState
 import org.bakasu.bakasu.ui.util.adaptiveScaffoldWindowInsets
 import org.bakasu.bakasu.ui.viewmodel.SulogActions
 import org.bakasu.bakasu.ui.viewmodel.SulogFileSelector
@@ -195,38 +193,26 @@ private fun SulogScreenContent(
                                 contentDescription = stringResource(R.string.sulog_clean_title),
                             )
                         }
-                        TopBarIconPill(onClick = { showFilterMenu = true }) {
+                        val filterItems = SulogEventFilter.entries.map { filter ->
+                            CouiMenuItem(
+                                value = filter,
+                                text = sulogFilterLabel(filter),
+                                checked = filter in state.selectedFilters,
+                            )
+                        }
+                        ManagerTopBarMenu(
+                            expanded = showFilterMenu,
+                            onExpandedChange = { showFilterMenu = it },
+                            items = filterItems,
+                            onItemClick = { filter ->
+                                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                actions.onToggleFilter(filter)
+                            },
+                        ) {
                             Icon(
                                 imageVector = Icons.TwoTone.FilterList,
                                 contentDescription = stringResource(R.string.sulog_filter_title),
                             )
-
-                            DropdownMenuPopup(
-                                expanded = showFilterMenu,
-                                onDismissRequest = { showFilterMenu = false },
-                            ) {
-                                DropdownMenuGroup(
-                                    shapes = MenuDefaults.groupShapes(),
-                                ) {
-                                    Spacer(modifier = Modifier.height(2.dp))
-
-                                    SulogEventFilter.entries.forEachIndexed { index, filter ->
-                                        SelectableDropdownMenuItem(
-                                            selected = filter in state.selectedFilters,
-                                            onClick = {
-                                                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                                actions.onToggleFilter(filter)
-                                            },
-                                            text = { Text(sulogFilterLabel(filter)) },
-                                            shapes = MenuDefaults.itemShape(
-                                                index = index,
-                                                count = SulogEventFilter.entries.size,
-                                            ),
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                    }
-                                }
-                            }
                         }
                     },
                     state = searchBarState,
@@ -334,7 +320,7 @@ private fun SulogScreenContent(
 @Composable
 private fun SulogScreenTranslationPreview() {
     CompositionLocalProvider(
-        LocalBlurState provides null,
+        LocalCouiBodyBackdrop provides null,
     ) {
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainer,
@@ -424,7 +410,7 @@ private fun SulogScreenTranslationPreview() {
 @Composable
 private fun SulogScreenPreview() {
     CompositionLocalProvider(
-        LocalBlurState provides null,
+        LocalCouiBodyBackdrop provides null,
     ) {
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainer,

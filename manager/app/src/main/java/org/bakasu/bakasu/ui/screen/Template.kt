@@ -21,15 +21,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Add
 import androidx.compose.material.icons.twotone.ImportExport
 import androidx.compose.material.icons.twotone.Sync
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -59,12 +54,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import com.itos.coui.menu.CouiMenuItem
 import kotlinx.coroutines.launch
 import org.bakasu.bakasu.R
 import org.bakasu.bakasu.domain.model.ProfileTemplate
 import org.bakasu.bakasu.ui.component.AppTopAppBar
 import org.bakasu.bakasu.ui.component.NetworkRefreshContent
 import org.bakasu.bakasu.ui.component.TopBarIconPill
+import org.bakasu.bakasu.ui.component.coui.ManagerFloatingActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
 import org.bakasu.bakasu.ui.component.settings.AppBackButton
 import org.bakasu.bakasu.ui.component.settings.SettingsJumpPageWidget
 import org.bakasu.bakasu.ui.component.settings.lazySegmentColumn
@@ -180,8 +178,11 @@ fun AppProfileTemplateScreen() {
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            ManagerFloatingActionButton(
                 modifier = Modifier.padding(WindowInsets.navigationBars.asPaddingValues()),
+                expanded = true,
+                size = 52.dp,
+                label = stringResource(id = R.string.app_profile_template_create),
                 onClick = {
                     navigator.navigateForResult(
                         Route.TemplateEditor(
@@ -193,8 +194,6 @@ fun AppProfileTemplateScreen() {
                     )
                 },
                 icon = { Icon(Icons.TwoTone.Add, null) },
-                text = { Text(stringResource(id = R.string.app_profile_template_create)) },
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             )
         },
         containerColor = Color.Transparent,
@@ -369,42 +368,24 @@ private fun TopBar(
             }
 
             var showDropdown by remember { mutableStateOf(false) }
-            TopBarIconPill(onClick = {
-                showDropdown = true
-            }) {
+            val items = listOf(
+                CouiMenuItem(value = 0, text = stringResource(id = R.string.app_profile_import_from_clipboard)),
+                CouiMenuItem(value = 1, text = stringResource(id = R.string.app_profile_export_to_clipboard)),
+            )
+            ManagerTopBarMenu(
+                expanded = showDropdown,
+                onExpandedChange = { showDropdown = it },
+                items = items,
+                showSelectionCheckmark = false,
+                onItemClick = { index ->
+                    showDropdown = false
+                    if (index == 0) onImport() else onExport()
+                },
+            ) {
                 Icon(
                     imageVector = Icons.TwoTone.ImportExport,
                     contentDescription = stringResource(id = R.string.app_profile_import_export),
                 )
-
-                DropdownMenuPopup(expanded = showDropdown, onDismissRequest = {
-                    showDropdown = false
-                }) {
-                    DropdownMenuGroup(
-                        shapes = MenuDefaults.groupShapes(),
-                    ) {
-                        DropdownMenuItem(
-                            shape = MenuDefaults.itemShape(0, 2).shape,
-                            text = {
-                                Text(stringResource(id = R.string.app_profile_import_from_clipboard))
-                            },
-                            onClick = {
-                                onImport()
-                                showDropdown = false
-                            },
-                        )
-                        DropdownMenuItem(
-                            shape = MenuDefaults.itemShape(1, 2).shape,
-                            text = {
-                                Text(stringResource(id = R.string.app_profile_export_to_clipboard))
-                            },
-                            onClick = {
-                                onExport()
-                                showDropdown = false
-                            },
-                        )
-                    }
-                }
             }
         },
         scrollBehavior = scrollBehavior,

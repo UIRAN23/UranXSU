@@ -50,30 +50,21 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.Undo
 import androidx.compose.material.icons.automirrored.twotone.Wysiwyg
-import androidx.compose.material.icons.twotone.Check
 import androidx.compose.material.icons.twotone.ChevronRight
-import androidx.compose.material.icons.twotone.Close
 import androidx.compose.material.icons.twotone.Cloud
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.Download
 import androidx.compose.material.icons.twotone.Extension
-import androidx.compose.material.icons.twotone.MoreVert
 import androidx.compose.material.icons.twotone.PlayArrow
 import androidx.compose.material.icons.twotone.Refresh
 import androidx.compose.material.icons.twotone.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CheckableDropdownMenuItem
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -82,8 +73,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -107,6 +96,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.FixedScale
@@ -122,7 +112,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kyant.capsule.ContinuousRoundedRectangle
+import com.itos.coui.effect.couiButtonFeedback
+import com.itos.coui.layout.Divider as CouiDivider
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.shape.CouiShape
+import com.itos.coui.switch.CouiSwitchDefaults
+import com.itos.coui.switch.Switch as CouiSwitch
+import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -151,6 +147,10 @@ import org.bakasu.bakasu.ui.component.WarningCard
 import org.bakasu.bakasu.ui.component.ZipFileDetector
 import org.bakasu.bakasu.ui.component.ZipFileInfo
 import org.bakasu.bakasu.ui.component.ZipType
+import org.bakasu.bakasu.ui.component.coui.ManagerFloatingActionButton
+import org.bakasu.bakasu.ui.component.coui.ManagerMoreIcon
+import org.bakasu.bakasu.ui.component.coui.ManagerTopBarMenu
+import org.bakasu.bakasu.ui.component.coui.couiCardSurface
 import org.bakasu.bakasu.ui.component.rememberConfirmDialog
 import org.bakasu.bakasu.ui.component.rememberLoadingDialog
 import org.bakasu.bakasu.ui.component.rememberSearchAppBarScrollBehavior
@@ -166,6 +166,7 @@ import org.bakasu.bakasu.ui.theme.CardConfig
 import org.bakasu.bakasu.ui.theme.ScreenEdgePadding
 import org.bakasu.bakasu.ui.theme.ThemeConfig
 import org.bakasu.bakasu.ui.theme.blurSource
+import org.bakasu.bakasu.ui.theme.coui.contrastRatio
 import org.bakasu.bakasu.ui.theme.renderBackgroundBlur
 import org.bakasu.bakasu.ui.util.LocalPermissionRequestInterface
 import org.bakasu.bakasu.ui.util.LocalSelectedPage
@@ -366,21 +367,12 @@ fun ModulePage(bottomPadding: Dp) {
                         }
                     },
                     dropdownContent = {
-                        TopBarIconPill(
-                            onClick = { showDropdown = true },
-                        ) {
-                            Icon(
-                                imageVector = Icons.TwoTone.MoreVert,
-                                contentDescription = stringResource(id = R.string.settings),
-                            )
-
-                            ModuleDropdown(
-                                expanded = showDropdown,
-                                onDismissRequest = { showDropdown = false },
-                                viewModel = viewModel,
-                                uiState = uiState,
-                            )
-                        }
+                        ModuleDropdown(
+                            expanded = showDropdown,
+                            onExpandedChange = { showDropdown = it },
+                            viewModel = viewModel,
+                            uiState = uiState,
+                        )
                     },
                     state = searchBarState,
                     searchBarPlaceholder = searchPlaceholder,
@@ -391,10 +383,11 @@ fun ModulePage(bottomPadding: Dp) {
         floatingActionButton = {
             if (hideInstallButton) return@Scaffold
 
-            FloatingActionButton(
+            ManagerFloatingActionButton(
                 modifier = Modifier.padding(bottom = bottomPadding + 5.dp),
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                containerColor = MaterialTheme.colorScheme.primary,
+                expanded = false,
+                size = 52.dp,
+                label = stringResource(id = R.string.install),
                 onClick = {
                     selectZipLauncher.launch(
                         Intent(Intent.ACTION_GET_CONTENT).apply {
@@ -403,7 +396,7 @@ fun ModulePage(bottomPadding: Dp) {
                         },
                     )
                 },
-                content = {
+                icon = {
                     Icon(
                         painter = painterResource(id = R.drawable.package_import),
                         contentDescription = null,
@@ -534,48 +527,41 @@ fun ModulePage(bottomPadding: Dp) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ModuleDropdown(
     expanded: Boolean,
-    onDismissRequest: () -> Unit,
+    onExpandedChange: (Boolean) -> Unit,
     viewModel: ModuleViewModel,
     uiState: ModuleUiState,
 ) {
-    DropdownMenuPopup(
+    val items = listOf(
+        CouiMenuItem<() -> Unit>(
+            value = {
+                viewModel.dispatch(
+                    ModuleUiAction.Sort(uiState.sortEnabledFirst, !uiState.sortActionFirst),
+                )
+            },
+            text = stringResource(R.string.module_sort_action_first),
+            checked = uiState.sortActionFirst,
+        ),
+        CouiMenuItem<() -> Unit>(
+            value = {
+                viewModel.dispatch(
+                    ModuleUiAction.Sort(!uiState.sortEnabledFirst, uiState.sortActionFirst),
+                )
+            },
+            text = stringResource(R.string.module_sort_enabled_first),
+            checked = uiState.sortEnabledFirst,
+        ),
+    )
+
+    ManagerTopBarMenu(
         expanded = expanded,
-        onDismissRequest = onDismissRequest,
+        onExpandedChange = onExpandedChange,
+        items = items,
+        onItemClick = { action -> action() },
     ) {
-        DropdownMenuGroup(
-            shapes = MenuDefaults.groupShapes(),
-        ) {
-            CheckableDropdownMenuItem(
-                checked = uiState.sortActionFirst,
-                onCheckedChange = {
-                    viewModel.dispatch(
-                        ModuleUiAction.Sort(uiState.sortEnabledFirst, it),
-                    )
-                },
-                text = { Text(stringResource(R.string.module_sort_action_first)) },
-                shapes = MenuDefaults.itemShape(
-                    index = 0,
-                    count = 2,
-                ),
-            )
-            CheckableDropdownMenuItem(
-                checked = uiState.sortEnabledFirst,
-                onCheckedChange = {
-                    viewModel.dispatch(
-                        ModuleUiAction.Sort(it, uiState.sortActionFirst),
-                    )
-                },
-                text = { Text(stringResource(R.string.module_sort_enabled_first)) },
-                shapes = MenuDefaults.itemShape(
-                    index = 1,
-                    count = 2,
-                ),
-            )
-        }
+        ManagerMoreIcon(contentDescription = stringResource(id = R.string.settings))
     }
 }
 
@@ -1085,7 +1071,7 @@ private fun ModuleList(
                     modifier = Modifier
                         .padding(vertical = 16.dp)
                         .size(100.dp)
-                        .clip(ContinuousRoundedRectangle(25.dp)),
+                        .clip(CouiShape(25.dp)),
                 ) {
                     val preview = shortcutPreviewIcon.value
                     if (preview != null) {
@@ -1282,17 +1268,11 @@ fun ModuleItem(
         isEnabled = module.enabled
     }
 
-    Surface(
+    val cardShape = remember { CouiShape(16.dp) }
+    Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .renderBackgroundBlur(),
-        color =
-            if (themeConfig.isEnableBlurExp) {
-                Color.Transparent
-            } else {
-                MaterialTheme.colorScheme.surfaceBright.copy(cardConfig.cardAlpha)
-            },
-        shape = RoundedCornerShape(16.dp),
+            .fillMaxWidth()
+            .couiCardSurface(shape = cardShape),
     ) {
         val textDecoration = if (!module.remove) null else TextDecoration.LineThrough
         val interactionSource = remember { MutableInteractionSource() }
@@ -1404,7 +1384,22 @@ fun ModuleItem(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    Switch(
+                    val scheme = CouiTheme.colorScheme
+                    val baseSwitchColors = CouiSwitchDefaults.colors(scheme.controlAccent, CouiTheme.isDark)
+                    val switchColors = if (
+                        isEnabled &&
+                        contrastRatio(baseSwitchColors.thumb.toArgb(), baseSwitchColors.checkedTrack.toArgb()) < 3.0
+                    ) {
+                        val thumb = if (contrastRatio(scheme.onAccent.toArgb(), baseSwitchColors.checkedTrack.toArgb()) >= 3.0) {
+                            scheme.onAccent
+                        } else {
+                            Color.Black
+                        }
+                        baseSwitchColors.copy(thumb = thumb)
+                    } else {
+                        baseSwitchColors
+                    }
+                    CouiSwitch(
                         enabled = !module.update && !isChangingEnabled,
                         checked = isEnabled,
                         onCheckedChange = { enabled ->
@@ -1420,23 +1415,7 @@ fun ModuleItem(
                             }
                         },
                         interactionSource = if (!module.hasWebUi) interactionSource else null,
-                        thumbContent = {
-                            if (isEnabled) {
-                                Icon(
-                                    imageVector = Icons.TwoTone.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.TwoTone.Close,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.surfaceBright,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                                )
-                            }
-                        },
+                        colors = switchColors,
                     )
                 }
             }
@@ -1478,7 +1457,7 @@ fun ModuleItem(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            HorizontalDivider(thickness = Dp.Hairline)
+            CouiDivider()
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1490,6 +1469,7 @@ fun ModuleItem(
                             .padding(vertical = 5.dp)
                             .defaultMinSize(minWidth = 52.dp, minHeight = 32.dp)
                             .clip(ButtonDefaults.filledTonalShape)
+                            .couiButtonFeedback()
                             .combinedClickable(
                                 onClick = {
                                     navigator.push(Route.ExecuteModuleAction(module.dirId, false))

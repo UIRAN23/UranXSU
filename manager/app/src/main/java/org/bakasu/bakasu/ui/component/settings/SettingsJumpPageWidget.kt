@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -15,6 +14,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.theme.CouiTheme
+import org.bakasu.bakasu.ui.component.coui.ManagerNextIcon
+import org.bakasu.bakasu.ui.component.coui.rememberCouiTextStyle
 
 @Composable
 fun SettingsJumpPageWidget(
@@ -23,7 +26,7 @@ fun SettingsJumpPageWidget(
     title: String,
     description: String? = null,
     descriptionColor: Color? = null,
-    descriptionStyle: TextStyle = MaterialTheme.typography.bodyMedium,
+    descriptionStyle: TextStyle = rememberCouiTextStyle(CouiTextKind.ItemSummary),
     enabled: Boolean = true,
     renderBackgroundBlur: Boolean = true,
     isError: Boolean = false,
@@ -52,11 +55,15 @@ fun SettingsJumpPageWidget(
         foreContent = foreContent,
         descriptionColumnContent = descriptionColumnContent,
     ) {
-        Icon(
-            imageVector = trailingIcon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp),
-        )
+        if (trailingIcon == Icons.Filled.ChevronRight) {
+            ManagerNextIcon()
+        } else {
+            Icon(
+                imageVector = trailingIcon,
+                contentDescription = null,
+                tint = CouiTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp),
+            )
+        }
     }
 }

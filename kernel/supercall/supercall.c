@@ -169,8 +169,8 @@ static int reboot_handler_pre(struct kprobe *p, struct pt_regs *regs)
 {
     struct pt_regs *real_regs = PT_REAL_REGS(regs);
     int magic1 = (int)PT_REGS_SYSCALL_PARM1(real_regs);
-    int magic2 = (int)PT_REGS_SYSCALL_PARM2(real_regs);
-    unsigned int cmd = (unsigned int)PT_REGS_SYSCALL_PARM3(real_regs);
+    int magic2 = (int)PT_REGS_PARM2(real_regs);
+    unsigned int cmd = (unsigned int)PT_REGS_PARM3(real_regs);
     void __user *arg = ksu_task_user_ptr(PT_REGS_SYSCALL_PARM4(real_regs));
 
     if (magic1 != KSU_INSTALL_MAGIC1)

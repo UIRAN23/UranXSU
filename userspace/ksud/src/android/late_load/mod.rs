@@ -154,7 +154,11 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
     }
 
     // 14. Execute boot-completed stage scripts (non-blocking)
-    crate::android::mount_guard::clear_if_ours(std::path::Path::new(defs::MOUNT_INFLIGHT));
+    if let Err(e) =
+        crate::android::mount_guard::clear_if_ours(std::path::Path::new(defs::MOUNT_INFLIGHT))
+    {
+        warn!("clear mount inflight guard failed: {e:#}");
+    }
     init_event::run_stage("boot-completed", ScriptWait::NoWait);
     if let Err(e) = crate::android::zygisk::boot_completed() {
         warn!("built-in zygisk late-load boot-completed failed: {e:#}");

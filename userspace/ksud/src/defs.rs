@@ -54,7 +54,6 @@ mod android {
     pub const DISABLE_FILE_NAME: &str = "disable";
     pub const UPDATE_FILE_NAME: &str = "update";
     pub const REMOVE_FILE_NAME: &str = "remove";
-    pub const SKIP_MOUNT_FILE_NAME: &str = "skip_mount";
     pub const MODULE_INIT_RC_DIR: &str = "initrc";
     pub const MODULE_PREINIT_DIR: &str = "preinit";
     pub const PREINIT_CONF: &str = "preinit.conf";

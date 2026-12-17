@@ -205,7 +205,9 @@ pub fn on_boot_completed() {
     info!("on_boot_completed triggered!");
 
     crate::android::preinit::on_boot_completed();
-    crate::android::mount_guard::clear_if_ours(Path::new(defs::MOUNT_INFLIGHT));
+    if let Err(e) = crate::android::mount_guard::clear_if_ours(Path::new(defs::MOUNT_INFLIGHT)) {
+        warn!("clear mount inflight guard failed: {e:#}");
+    }
 
     run_stage("boot-completed", ScriptWait::NoWait);
     if let Err(e) = crate::android::zygisk::boot_completed() {
